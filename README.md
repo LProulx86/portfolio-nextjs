@@ -69,7 +69,7 @@ The full breakdown is in [docs/issue-plan.md](docs/issue-plan.md). Live status i
 ## How the work is organized
 
 - Every change starts as an issue, and every pull request closes one.
-- Branches are named `<type>/<short-name>`, for example `feat/case-study-page`.
+- Branches are named `POR-<issue number>_<short-name>`, for example `POR-21_case-study-page`. The workflow is described in [docs/workflow.md](docs/workflow.md).
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/), and pull requests are squash merged.
 - Choices with real alternatives are recorded as short decision records in `docs/decisions/`, so the reasoning stays next to the code.
 - Issues, pull requests, commits and documentation are in English. Only the French site content is in French.
