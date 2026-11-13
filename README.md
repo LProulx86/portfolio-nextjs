@@ -108,7 +108,7 @@ Not available yet. The scaffold and the local environment (a SQLite file created
 
 ## Licence
 
-No licence has been chosen yet, so for now all rights are reserved. The plan is to license the code under MIT and keep the site content, which is not in this repository, under all rights reserved. This is tracked as an open decision.
+The code in this repository is under the [MIT licence](LICENSE). The site content (texts, case studies, CV) is not in this repository and stays all rights reserved. The reasoning is in [decision 0001](docs/decisions/0001-licence.md).
 
 ## Contact
 
