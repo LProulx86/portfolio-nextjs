@@ -1,0 +1,27 @@
+# Decision records
+
+Each file here records one decision that had real alternatives: what the situation was, what was considered, what was chosen and what follows from it. They keep the reasoning next to the code, so a choice can be understood, or revisited, later.
+
+## When to write one
+
+When a `decision` issue is settled, or when a pull request makes a choice that someone could reasonably have made differently (a library, a data shape, a hosting setting). A choice with no real alternative does not need one.
+
+## How to write one
+
+1. Copy [0000-template.md](0000-template.md) to the next free number, with a short name: `0003-architecture-and-stack.md`.
+2. Fill in each section. Keep it under a page. Plain sentences, no long dashes.
+3. Link the issue it settles.
+4. Add it in the pull request that closes that issue.
+
+## Status
+
+- **Accepted:** the decision in force.
+- **Superseded by NNNN:** replaced by a later record. The old record stays, with a link to the new one, so the history is not rewritten.
+
+A record is not edited after it is accepted, except to mark it superseded or to fix a typo.
+
+## Records
+
+| # | Decision | Status |
+| --- | --- | --- |
+| | | |

@@ -28,14 +28,14 @@ The principle: **the code is the structure, and the database holds the content.*
 ## How the backlog works
 
 - **One issue per change.** If an issue needs more than a few days of work, it gets split.
-- **Branches** are named `<type>/<short-name>`, for example `feat/case-study-page` or `content/case-study-a`.
+- **Branches** are named `POR-<issue number>_<short-name>`, for example `POR-21_case-study-page` or `POR-24_case-study-a`. `POR` stands for "portfolio".
 - **Pull requests** close their issue (`Closes #12`), stay small enough to review in one sitting, and include a preview link plus screenshots for anything visible.
 - **Commits** follow Conventional Commits: `feat`, `fix`, `docs`, `content`, `chore`, `ci`, `perf`, `test`, `refactor`. `content` is a project addition for copy and case studies. Pull requests are squash merged, so `main` reads like a changelog.
 - **Decisions** that have real alternatives get a `decision` issue and a short record in `docs/decisions/` (context, options, decision, consequences). The pull request that adds the record closes the issue.
 - **Responsive by default:** the site is mobile first and must be fully responsive. Every visible change is checked at 320px, 768px and 1280px wide, in both languages, and its pull request includes mobile and desktop screenshots. Page issues do not repeat this rule: it applies to all of them, the admin included.
 - **Data changes** start in the Drizzle schema and the zod schemas. The migration, the data layer and the pages follow from there.
 - **Language of the repository:** the site is available in English and French, but issues, pull requests, commits and documentation are written in English.
-- **Creating the issues:** create all of them in one pass, in the order of this file, before opening any pull request. The issue numbers then match the numbers below, and the "Depends on" lines stay correct.
+- **Creating the issues:** the issues were first created from an earlier version of this plan, with a separate API. `scripts/github/sync-issues.mjs` brings GitHub in line with this file: labels, milestones, and the title, body, labels and milestone of each issue, by number. Issues that no longer exist in the plan are closed as not planned. The issue numbers then match the numbers below, and the "Depends on" lines stay correct.
 
 ## Labels
 
