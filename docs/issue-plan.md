@@ -208,7 +208,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   2. **Entities:** profile, case study, skill, document (the CV) and, in v0.2, message.
   3. **Format:** text is Markdown, rendered safely, with no raw HTML.
   4. **Languages:** one translation record per language. The slug is the same in both languages. A case study needs English to be published, and French is optional.
-  5. **Workflow:** each item is `draft` or `published`. Case studies carry a `disclosure` field (`named` or `anonymized`).
+  5. **Workflow:** each item is `draft` or `published`. Case studies carry a `disclosure` field (`named` or `anonymized`), set per case study in issue 8.
   6. **Assets:** diagrams are stored as SVG text and the CV PDFs as small binary records in the database, both served with cache headers. No object storage in v0.1.
 - **Done when:**
   - [ ] An ADR records the answers.
@@ -237,6 +237,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Milestone:** Foundations
 - **Depends on:** none
 - **Options:** (A) Sober and clear, with typography and spacing doing the work. (B) More visual, with animation as a main feature.
+- **Mockup:** `docs/design portfolio.html` shows the home page and a case study page, on desktop and mobile. It sets the layout and where each element goes. Its text is placeholder and is not kept in sync with the content.
 - **Suggested default:** A as the base, plus a few deliberate moments of motion. The case studies are the content, and motion must not cost readability, speed or accessibility. French text is usually longer than English, so layouts must be checked with both.
 - **Done when:**
   - [ ] An ADR records the choice.
@@ -263,12 +264,17 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Milestone:** Foundations
 - **Depends on:** 4, 5
 - **Why:** client work is confidential. The rules must exist before the first case study is written.
+- **Disclosure per case study (settled):** I am not asking my employer for approval. What can be named depends on whether the project is public:
+  - Case study A (Moodle plugin) is my most recent project and is still in its final phase. It is `anonymized`: no client, no project name, no figures.
+  - Case study B (Brio, Université Laval) and case study C (Praxar) are public projects. They are `named`, and can be described in more detail.
 - **Done when:**
-  - [ ] `docs/content-rules.md` states: no confidential data; anonymized diagrams instead of screenshots; no client names, internal figures or screenshots without written approval; only claim real experience; concrete wording, no long dashes; no personal phone number.
+  - [ ] `docs/content-rules.md` states: no confidential data; anonymized diagrams instead of screenshots for anonymized projects; only claim real experience; concrete wording, no long dashes; no personal phone number.
+  - [ ] It defines what a `named` case study may contain: what is publicly visible about the project, and my own role, choices and results. Code, internal documentation, unpublished figures and screenshots of non-public screens stay out.
+  - [ ] It defines what an `anonymized` case study may contain: nothing that identifies the client or the project, and no more detail than my CV already gives.
   - [ ] The same file says where the source content lives: in a private place outside this repository, never committed. Only fake sample content is committed.
   - [ ] It covers French: the same style rules apply, the text follows Québec typography conventions (checked against the guidance of the Office québécois de la langue française), and every French text is written or reviewed by me, with no unreviewed machine translation.
-  - [ ] I have asked my employer for written approval to name clients and publish project figures, and the answer is recorded per case study in the `disclosure` field. The approval itself is not committed.
-  - [ ] If approval is slow, case studies publish as `anonymized` and are updated later.
+  - [ ] The `disclosure` value of each case study matches the list above.
+  - [ ] Before writing issues 24 to 26, I have reread the confidentiality clause of my employment contract.
 
 #### 9. Scaffold the Next.js app
 
@@ -478,9 +484,10 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Labels:** `content`, `needs-input`
 - **Milestone:** v0.1 Public site
 - **Depends on:** 8, 15
-- **Title:** Moodle plugin for recognition of prior learning. This is a working title. The real project name is used only if approved in issue 8.
-- **Known facts:** I was development lead on a team of 2 to 3. It is a Moodle plugin for recognition of prior learning and competencies (RAC). It was built in PHP, my first PHP project. It was delivered.
-- **Still needed from me:** the problem and who it is for; why a Moodle plugin; the main technical choices and trade-offs; what leading the team looked like while learning PHP; what shipped and what changed for users; final dates and delivery status, confirmed before publishing.
+- **Title:** Moodle plugin for recognition of prior learning. Working title.
+- **Disclosure:** `anonymized`. This is my most recent project, so no client, no project name and no figures appear, and the diagrams are generic.
+- **Known facts:** I was development lead on a team of 2 to 3. It is a Moodle plugin for recognition of prior learning and competencies (RAC). It was built in PHP, my first PHP project. It is in its final phase and not delivered yet.
+- **Still needed from me:** the problem and who it is for; why a Moodle plugin; the main technical choices and trade-offs; what leading the team looked like while learning PHP; what the result is so far; dates and delivery status, confirmed before publishing. If it is still not delivered at launch, the text says so plainly.
 - **Done when:**
   - [ ] The four sections are written, with at least one anonymized diagram.
   - [ ] The text is proofread and checked against the content rules.
@@ -492,20 +499,22 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Labels:** `content`, `needs-input`
 - **Milestone:** v0.1 Public site
 - **Depends on:** 8, 15
-- **Title:** learning platform built by Agile squads. Working title. Client name and project size figures are used only if approved in issue 8.
+- **Title:** Brio, the learning platform of Université Laval. Working title.
+- **Disclosure:** `named`. The project is public, so the client and the project can be named and described in more detail, within the content rules (no code, internal documentation, unpublished figures or screenshots of non-public screens).
 - **Known facts:** several Agile squads on a large learning platform. Front end in Vue.js and TypeScript. Back end in Java with Hibernate and Oracle. AWS S3 and OpenSearch.
-- **Still needed from me:** my role and squad; what I built myself; one technical problem I worked on, explained simply; the result.
-- **Done when:** same as issue 24.
+- **Still needed from me:** my role and squad; what I built myself; one or two technical problems I worked on, explained simply; the result; which public sources (the public site, announcements) the text can rely on; the screens I can show, if any are public.
+- **Done when:** same as issue 24, with real screenshots or diagrams allowed where they show only public screens.
 
 #### 26. Content: case study C, English
 
 - **Labels:** `content`, `needs-input`
 - **Milestone:** v0.1 Public site
 - **Depends on:** 8, 15
-- **Title:** administration interfaces redesign. Working title. Client name used only if approved in issue 8.
-- **Known facts:** redesign of the administration interfaces of a web learning platform. Angular and TypeScript on the front end, Java, Hibernate and Oracle on the back end, Docker. Team of 3.
-- **Still needed from me:** my role; what was wrong with the old interfaces; the key decisions; the result.
-- **Done when:** same as issue 24.
+- **Title:** redesigning the administration interfaces of Praxar. Working title.
+- **Disclosure:** `named`. Praxar is a public online training site, so it can be named and described in more detail, within the content rules.
+- **Known facts:** redesign of the administration interfaces of Praxar, an online training site. Angular and TypeScript on the front end, Java, Hibernate and Oracle on the back end, Docker. Team of 3.
+- **Still needed from me:** my role; what was wrong with the old interfaces; the key decisions; the result; whether the administration screens can be shown (they are usually not public, so diagrams or mockups may replace them).
+- **Done when:** same as issue 25.
 
 #### 27. Content: home and about, French
 

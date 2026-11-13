@@ -6,7 +6,7 @@ The source of my personal portfolio. I'm a full-stack developer based in Québec
 
 ## Why this repository exists
 
-**To show work I can't show elsewhere.** Most of my client work is confidential. The site describes it through case studies (the problem, my role, the technical choices, the result) using anonymized diagrams instead of screenshots.
+**To show work I can't show elsewhere.** The site describes my client work through case studies (the problem, my role, the technical choices, the result). Projects that are public are named and described in detail. The most recent one is not public yet, so it is anonymized, with generic diagrams instead of screenshots.
 
 **To show a complete system, not only a front end.** The content is not in the code. It lives in a database, in both languages, and the app reads it on the server, validates it, caches the pages and refreshes them when the content changes. The schema, the migrations, the data access, the admin with its authentication, and the backups are all in this repository.
 
@@ -41,7 +41,7 @@ The site content is not stored in this repository. It lives in the database and 
 
 Everything public is available in English and French, with a language switcher on every page. English is the default.
 
-Nothing confidential goes on the site. Client names appear only when I have written approval to use them.
+Nothing confidential goes on the site. A client or project is named only when the project is public, and even then only public facts and my own work are described.
 
 ## Roadmap
 
