@@ -17,12 +17,25 @@ This describes what the database holds, field by field, and the rules the data l
 | Locale | `en` or `fr`. |
 | Status | `draft` or `published`, on items that can be published and on their translations. |
 | Publishing | An item can be published only if its English translation exists and is published. The import script and the server actions check this, and a test covers it. |
-| Public reads | The site shows an item only if it is published. In French, it shows the French translation if it is published, and otherwise the English one with `fallback: true`, which makes the page show its notice. |
+| Public reads | The site shows an item only if it is published. See [Language fallback](#language-fallback) for what a French page shows when a text is missing. |
 | Slug | Lowercase letters, digits and hyphens. Unique per entity, the same in both languages, and stable once published, because it is part of the URL. |
 | Order | A `position` integer sets the order wherever a list is shown. |
 | Timestamps | `created_at` and `updated_at` on every main record, in UTC. |
 | Version | A `version` integer on every main record, incremented on each change. In v0.2 it prevents two edits from overwriting each other (issue #38). |
 | Markdown | See [Markdown](#markdown). |
+
+## Language fallback
+
+Decided in [decision 0004](decisions/0004-languages-and-i18n.md). French texts fall back to English one field at a time, not one page at a time.
+
+- **English is complete.** Every required field of an English translation must be filled before it can be published.
+- **French can be partial.** In a French translation, every field is optional, except the ones marked "required in French" below. A French translation can be published with some fields still empty.
+- **Reads, per field.** For a French page, the data layer returns each field from the published French translation when it is filled, and from the published English translation otherwise. It also returns `fallbackFields`, the list of fields that came from English.
+- **No French translation.** If the French translation is missing or still a draft, every field falls back, and `fallbackFields` lists them all.
+- **On the page.**
+  - Each block that fell back carries `lang="en"`.
+  - The page shows one notice in French, from the message files, when `fallbackFields` is not empty.
+- **Required in French.** A French translation needs the fields that name the item, so a list or a heading never mixes languages: `title` and `summary` for a case study, `headline` for the profile, `name` for a skill group, `alt` for an asset. Without them, the French translation cannot be published and the whole item falls back.
 
 ## Entities
 
@@ -124,7 +137,7 @@ Skills have no draft state. They are published with the profile.
 
 ### Asset
 
-An image: a diagram or a screenshot, or the profile photo.
+An image used in a case study: a diagram or a screenshot.
 
 **`asset`**
 
@@ -132,8 +145,8 @@ An image: a diagram or a screenshot, or the profile photo.
 | --- | --- | --- |
 | `id` | integer | |
 | `slug` | slug | Used to reference the asset from Markdown and in its URL. |
-| `case_study_id` | integer, optional | The case study it belongs to. Empty for the profile photo. |
-| `kind` | `diagram` or `screenshot` or `photo` | |
+| `case_study_id` | integer | The case study it belongs to. |
+| `kind` | `diagram` or `screenshot` | |
 | `mime_type` | text | `image/svg+xml`, `image/png`, `image/jpeg` or `image/webp`. |
 | `data` | blob | The file itself. |
 | `width`, `height` | integer | Read from the file at import, so the page reserves the space and nothing shifts. |
@@ -153,7 +166,7 @@ One file serves both languages. A screenshot of an interface that exists in only
 **Rules**
 
 - Size limits: 1 MB per image, and 4000 pixels on the longest side.
-- An asset is served only if it belongs to a published case study, or is the profile photo.
+- An asset is served only if it belongs to a published case study.
 - An `anonymized` case study may only have `diagram` assets. The import script refuses a screenshot on it.
 - SVG files are rejected if they contain `<script>`, `on*` attributes, `<foreignObject>`, or any reference to an external URL. They are never inlined, only shown through `<img>`.
 - PNG, JPEG and WebP files have their metadata (EXIF, location, software) removed at import.
@@ -236,5 +249,5 @@ The page replaces it with the `Figure` component. The alt text and the caption c
 | --- | --- |
 | Navigation and footer | "Work", "About", "CV", "Contact", the licence notice |
 | Fixed headings and labels | "Problem", "Role", "Technical choices", "Result", "Period", "Team", "Stack" |
-| Notes and states | The anonymized note, the English-only notice, "ongoing", the 404 page |
+| Notes and states | The anonymized note, the untranslated text notice, "ongoing", the 404 page |
 | Formats | "2 to 3 developers", dates, "last updated" |
