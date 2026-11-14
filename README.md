@@ -64,7 +64,7 @@ The full breakdown is in [docs/issue-plan.md](docs/issue-plan.md). Live status i
 | pnpm | Package manager and scripts | Planned |
 | English and French | Locale route segment, interface strings in message files, content translations in the database | Planned |
 | GitHub Actions | Lint, typecheck, tests and build on every pull request | Planned |
-| Hosting | The app and its database file, on a host with a persistent disk. Decision pending | Open |
+| Fly.io | The app and its database file on a persistent volume, in Toronto, with a Docker image. See [decision 0006](docs/decisions/0006-hosting-and-domain.md) | Planned |
 
 ## How the work is organized
 
