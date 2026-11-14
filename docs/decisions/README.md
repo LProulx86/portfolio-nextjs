@@ -26,3 +26,4 @@ A record is not edited after it is accepted, except to mark it superseded or to 
 | --- | --- | --- |
 | [0001](0001-licence.md) | MIT for the code, all rights reserved for the content | Accepted |
 | [0002](0002-architecture-and-stack.md) | One Next.js app with SQLite and Drizzle, no separate API | Accepted |
+| [0003](0003-content-model.md) | Editorial content and files in the database, interface strings in the code | Accepted |
