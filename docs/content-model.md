@@ -1,0 +1,240 @@
+# Content model
+
+This describes what the database holds, field by field, and the rules the data layer and the import script enforce. The reasoning behind it is in [decision 0003](decisions/0003-content-model.md). The Drizzle schema (issue #13) implements this file. If the two disagree, the schema is updated in the same pull request as this file.
+
+## Principles
+
+- **The code is the structure, the database holds the content.**
+  - The code holds the routes, the layout, the components and the interface strings, such as "Problem", "Next" or "Download CV".
+  - The database holds every text that describes me or my work.
+- **Two languages.** Every editorial text exists in English (`en`) and optionally in French (`fr`). Fields that do not depend on language, such as a URL, a date or a slug, live on the main record. Fields that do live on its translation.
+- **Nothing is published by accident.** Every item starts as `draft`.
+
+## Shared rules
+
+| Rule | Detail |
+| --- | --- |
+| Locale | `en` or `fr`. |
+| Status | `draft` or `published`, on items that can be published and on their translations. |
+| Publishing | An item can be published only if its English translation exists and is published. The import script and the server actions check this, and a test covers it. |
+| Public reads | The site shows an item only if it is published. In French, it shows the French translation if it is published, and otherwise the English one with `fallback: true`, which makes the page show its notice. |
+| Slug | Lowercase letters, digits and hyphens. Unique per entity, the same in both languages, and stable once published, because it is part of the URL. |
+| Order | A `position` integer sets the order wherever a list is shown. |
+| Timestamps | `created_at` and `updated_at` on every main record, in UTC. |
+| Version | A `version` integer on every main record, incremented on each change. In v0.2 it prevents two edits from overwriting each other (issue #38). |
+| Markdown | See [Markdown](#markdown). |
+
+## Entities
+
+### Profile
+
+There is a single profile record, about me.
+
+**`profile`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | integer | Always 1. |
+| `name` | text | "Laurent Proulx". |
+| `location` | text | Shown as written, for example "Québec". |
+| `email` | text | Public contact address. |
+| `github_url` | text | |
+| `linkedin_url` | text | |
+
+**`profile_translation`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile_id`, `locale` | | Together unique. |
+| `status` | status | |
+| `headline` | text | The home page heading, for example "I build learning platforms, from the interface to the database." |
+| `intro` | Markdown | The short text under the heading. |
+| `about` | Markdown | The about page text. |
+| `meta_description` | text | For search engines and share previews, 160 characters at most. |
+
+There is no phone number field, on purpose.
+
+### Case study
+
+**`case_study`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | integer | |
+| `slug` | slug | For example `brio`. The URL is `/en/work/brio` and `/fr/work/brio`. |
+| `status` | status | |
+| `disclosure` | `named` or `anonymized` | Required, no default. Set per case study in [content-rules.md](content-rules.md). |
+| `period_start` | text, `YYYY-MM` | |
+| `period_end` | text, `YYYY-MM`, optional | Empty while the project is ongoing. The page then shows "ongoing" from the message files. |
+| `team_min`, `team_max` | integer | Team size. The page formats it per language, for example "2 to 3 developers" or "Team of 3". |
+| `position` | integer | Order on the home page and the index. |
+
+**`case_study_translation`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `case_study_id`, `locale` | | Together unique. |
+| `status` | status | |
+| `title` | text | |
+| `summary` | text | One sentence, shown on the home page and the index, 200 characters at most. |
+| `role` | text | My role, for example "Development lead". |
+| `problem` | Markdown | The "Problem" section. |
+| `my_role` | Markdown | The "Role" section: what leading or contributing looked like. |
+| `choices` | Markdown | The "Technical choices" section. |
+| `result` | Markdown | The "Result" section. |
+| `meta_description` | text, optional | Falls back to `summary`. |
+
+**`case_study_tag`**
+
+The stack shown on the case study and on the cards, for example "Vue.js" or "Oracle". Technology names are not translated.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `case_study_id` | integer | |
+| `label` | text | |
+| `position` | integer | |
+
+The section headings ("Problem", "Role", "Technical choices", "Result") and the anonymized note ("Client details are general on purpose") are interface strings, in the message files.
+
+### Skills
+
+Skills are shown in groups, for example "Front end" or "Ways of working".
+
+**`skill_group`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | integer | |
+| `slug` | slug | |
+| `position` | integer | |
+
+**`skill_group_translation`**: `skill_group_id`, `locale`, `name`.
+
+**`skill`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | integer | |
+| `skill_group_id` | integer | |
+| `position` | integer | |
+
+**`skill_translation`**: `skill_id`, `locale`, `label`. Most labels are the same in both languages ("TypeScript"), and some are not ("Code review" and "Revue de code").
+
+Skills have no draft state. They are published with the profile.
+
+### Asset
+
+An image: a diagram or a screenshot, or the profile photo.
+
+**`asset`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | integer | |
+| `slug` | slug | Used to reference the asset from Markdown and in its URL. |
+| `case_study_id` | integer, optional | The case study it belongs to. Empty for the profile photo. |
+| `kind` | `diagram` or `screenshot` or `photo` | |
+| `mime_type` | text | `image/svg+xml`, `image/png`, `image/jpeg` or `image/webp`. |
+| `data` | blob | The file itself. |
+| `width`, `height` | integer | Read from the file at import, so the page reserves the space and nothing shifts. |
+| `byte_size` | integer | |
+| `sha256` | text | Used in the URL, so a changed file gets a new URL and the cache never serves an old one. |
+
+**`asset_translation`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `asset_id`, `locale` | | Together unique. |
+| `alt` | text | Required. Describes what the image shows, for someone who cannot see it. |
+| `caption` | text, optional | Shown under the figure, for example "Fig. 1 · Where the plugin sits in Moodle." |
+
+One file serves both languages. A screenshot of an interface that exists in only one language is fine. Its alt text and caption are translated.
+
+**Rules**
+
+- Size limits: 1 MB per image, and 4000 pixels on the longest side.
+- An asset is served only if it belongs to a published case study, or is the profile photo.
+- An `anonymized` case study may only have `diagram` assets. The import script refuses a screenshot on it.
+- SVG files are rejected if they contain `<script>`, `on*` attributes, `<foreignObject>`, or any reference to an external URL. They are never inlined, only shown through `<img>`.
+- PNG, JPEG and WebP files have their metadata (EXIF, location, software) removed at import.
+
+### Document
+
+The CV, one PDF per language.
+
+**`document`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | integer | |
+| `kind` | `cv` | The only kind for now. |
+| `locale` | locale | `kind` and `locale` are unique together. |
+| `status` | status | |
+| `filename` | text | The download name, for example `laurent-proulx-cv-en.pdf`. |
+| `data` | blob | The file itself. |
+| `byte_size` | integer | 4 MB at most. |
+| `sha256` | text | |
+| `updated_at` | timestamp | Shown as "last updated" next to the link. |
+
+A PDF is a file per language rather than a translated record, so there is no translation table. If the French CV is missing, the French pages link to the English one and say so.
+
+### Message (v0.2)
+
+A message sent through the contact form (issue #40).
+
+**`message`**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | integer | |
+| `name` | text | 100 characters at most. |
+| `email` | text | |
+| `body` | text | 5,000 characters at most. |
+| `locale` | locale | The language of the page it was sent from. |
+| `created_at` | timestamp | |
+| `read_at` | timestamp, optional | |
+
+Messages are deleted automatically after a retention period decided in issue #41. They never appear in logs.
+
+### Revision (v0.2)
+
+Every change made from the admin keeps the previous version of the record, so it can be restored (issue #38). The table is designed in that issue and is not part of the v0.1 schema.
+
+## Markdown
+
+Editorial text is written in Markdown (CommonMark, plus tables from GitHub Flavored Markdown), rendered on the server.
+
+**Allowed**
+
+- Paragraphs.
+- Emphasis.
+- Headings from level 3 down. Levels 1 and 2 belong to the page.
+- Lists.
+- Links.
+- Inline code and code blocks.
+- Tables.
+- Images, through the `asset:` reference below.
+
+**Not allowed**
+
+- Raw HTML. It is not rendered.
+- Images from any other URL.
+
+**Figures.** An image is placed by its asset slug:
+
+```markdown
+![](asset:rac-review-flow)
+```
+
+The page replaces it with the `Figure` component. The alt text and the caption come from the asset's translation in the page's language, not from the Markdown, so they cannot drift between languages.
+
+**Links.** Links to other sites open in the same tab and carry `rel="noopener noreferrer"`. Links between pages of the site are written as paths without the language, for example `/work/brio`, and the page adds the current language.
+
+## What lives in the code instead
+
+| In the message files | Examples |
+| --- | --- |
+| Navigation and footer | "Work", "About", "CV", "Contact", the licence notice |
+| Fixed headings and labels | "Problem", "Role", "Technical choices", "Result", "Period", "Team", "Stack" |
+| Notes and states | The anonymized note, the English-only notice, "ongoing", the 404 page |
+| Formats | "2 to 3 developers", dates, "last updated" |
