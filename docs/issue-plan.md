@@ -285,7 +285,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Done when:**
   - [ ] One Next.js app with the App Router, a `src/` directory, strict TypeScript and Tailwind CSS, with the default starter page and assets removed.
   - [ ] Drizzle ORM, Drizzle Kit and `better-sqlite3` are installed, with a `drizzle.config.ts` and an empty schema in `src/server/db/`.
-  - [ ] A `/api/health` route handler answers, and checks that the database opens.
+  - [ ] A test opens a SQLite file through the database client and runs a query. The `/api/health` route handler comes with the deploy, in issue 12, where Fly uses it.
   - [ ] ESLint and Prettier are set up.
   - [ ] `.nvmrc` and `engines` pin the Node.js version.
   - [ ] Scripts exist for `dev`, `build`, `lint`, `typecheck`, `test`, `format`, `db:generate` and `db:migrate`.
@@ -320,9 +320,10 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Labels:** `infra`, `needs-input`
 - **Milestone:** Foundations
 - **Depends on:** 7, 10, 11
-- **Note:** a scaffold with just the health check is enough to start. Production keeps its database file on a persistent volume. Previews get their own throwaway database, built at deploy time from the migrations and the fake sample content, so they never touch production data. If the chosen host cannot do per-pull-request previews at a reasonable price, a single staging environment replaces them, and the ADR from issue 7 says so.
+- **Note:** the scaffold from issue 9 is enough to start. Production keeps its database file on a persistent volume. Previews get their own throwaway database, built at deploy time from the migrations and the fake sample content, so they never touch production data. If the chosen host cannot do per-pull-request previews at a reasonable price, a single staging environment replaces them, and the ADR from issue 7 says so.
 - **Done when:**
   - [ ] The repository is connected to the chosen host, and the app runs there over HTTPS.
+  - [ ] A `/api/health` route handler runs a query on the database, and answers 503 if it fails. Fly checks it after each deploy and sends no traffic to a version that fails it.
   - [ ] The production database file is on a persistent volume and survives a redeploy.
   - [ ] Migrations run on deploy, before the new version takes traffic.
   - [ ] Every pull request gets a preview URL with sample content.

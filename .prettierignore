@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+drizzle/
+data/
+.next/
+# Hand-written documentation and the design mockup are not reformatted.
+*.md
+docs/design portfolio.html
