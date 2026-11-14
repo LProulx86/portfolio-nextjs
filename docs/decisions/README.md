@@ -28,3 +28,4 @@ A record is not edited after it is accepted, except to mark it superseded or to 
 | [0002](0002-architecture-and-stack.md) | One Next.js app with SQLite and Drizzle, no separate API | Accepted |
 | [0003](0003-content-model.md) | Editorial content and files in the database, interface strings in the code | Accepted |
 | [0004](0004-languages-and-i18n.md) | English and French with prefixed URLs, next-intl, fallback to English per text | Accepted |
+| [0005](0005-visual-direction.md) | Sober and clear, the mockup as the reference, sober motion | Accepted |
