@@ -1,8 +1,10 @@
 # Laurent Proulx, portfolio
 
+[![CI](https://github.com/LProulx86/portfolio-nextjs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LProulx86/portfolio-nextjs/actions/workflows/ci.yml)
+
 The source of my personal portfolio. I'm a full-stack developer based in Québec with more than four years of experience, and my recent work has been on e-learning platforms. The portfolio is a single Next.js application: it renders the pages, reads the content from a SQLite database on the server, and handles the admin editing and the contact form through server actions. It is available in English and French, and it is built in the open: the issues, pull requests and decision records in this repository are part of the portfolio.
 
-> **Status: planning.** There is no application code yet. The backlog is written and the first milestone is "Foundations". Nothing is deployed.
+> **Status: foundations.** The Next.js app is scaffolded and checked by CI on every pull request, but it has no pages yet. Nothing is deployed.
 
 ## Why this repository exists
 
@@ -63,7 +65,7 @@ The full breakdown is in [docs/issue-plan.md](docs/issue-plan.md). Live status i
 | zod | Validation of the import file, of every server action and route handler input, and of the content the pages receive | Planned |
 | pnpm | Package manager and scripts | Planned |
 | English and French | Locale route segment, interface strings in message files, content translations in the database | Planned |
-| GitHub Actions | Lint, typecheck, tests and build on every pull request | Planned |
+| GitHub Actions | Format, lint, typecheck, tests, migration check, build and dependency audit on every pull request | In place |
 | Fly.io | The app and its database file on a persistent volume, in Toronto, with a Docker image. See [decision 0006](docs/decisions/0006-hosting-and-domain.md) | Planned |
 
 ## How the work is organized
