@@ -1,10 +1,8 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { runMigrations } from "./migrate";
 import { openDatabase, type Db } from "./open";
-
-export const MIGRATIONS_FOLDER = join(process.cwd(), "drizzle");
 
 /**
  * Creates a SQLite file in a temporary folder and applies every migration
@@ -15,7 +13,7 @@ export function createTestDb(): { db: Db; path: string; cleanup: () => void } {
   const dir = mkdtempSync(join(tmpdir(), "portfolio-test-"));
   const path = join(dir, "test.db");
   const db = openDatabase(path);
-  migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+  runMigrations(db);
 
   return {
     db,
