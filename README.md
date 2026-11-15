@@ -106,7 +106,29 @@ docs/                issue plan, decision records, content model, content rules
 
 ## Run it locally
 
-Not available yet. The scaffold and the local environment (a SQLite file created by the migrations and filled with fake sample content, one command to start the app) land with the first milestone, and this section will then list the exact commands. It will need Node.js (LTS) and pnpm, and no database server.
+You need Node.js 26 (the version is in `.nvmrc`) and Corepack. No database server is needed: the database is a SQLite file.
+
+```sh
+npm install -g corepack   # Node.js 25 and later no longer include Corepack
+corepack enable           # pnpm then follows the version in package.json
+git clone https://github.com/LProulx86/portfolio-nextjs.git
+cd portfolio-nextjs
+pnpm install
+cp .env.example .env
+pnpm dev
+```
+
+The app opens on [http://localhost:3000](http://localhost:3000). On start, it creates the SQLite file named in `.env` (`data/local.db` by default) and applies the migrations. The file is ignored by git.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Starts the app in development mode |
+| `pnpm test` | Runs the tests, each on its own temporary database |
+| `pnpm lint`, `pnpm typecheck`, `pnpm format` | Checks and formats the code |
+| `pnpm build`, `pnpm start` | Builds and runs the production version |
+| `pnpm db:generate` | Writes a new migration in `drizzle/` after a schema change |
+| `pnpm db:migrate` | Applies the migrations to the local database |
+| `pnpm db:reset` | Deletes the local database and recreates it from the migrations |
 
 ## Licence
 

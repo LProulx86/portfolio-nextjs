@@ -308,11 +308,12 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Labels:** `chore`, `infra`, `docs`
 - **Milestone:** Foundations
 - **Depends on:** 9
+- **Note:** there are no tables before issue 13 and no content format before issue 15, so loading fake sample content moves to issue 15.
 - **Done when:**
   - [ ] The app opens its local SQLite file from a path in `.env`, and the file is ignored by git.
   - [ ] `.env.example` documents every variable.
   - [ ] `pnpm dev` starts the app.
-  - [ ] Scripts exist for running migrations and loading fake sample content.
+  - [ ] Scripts exist for running migrations and resetting the local database, and the app applies the migrations when it starts.
   - [ ] The README "Run it locally" section is real, and I have checked it from a fresh clone.
 
 #### 12. Deploy the app with preview environments
@@ -371,7 +372,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] The script reads a private content file from a path given by an environment variable.
   - [ ] It validates the file with the zod schemas and upserts in one transaction, without creating duplicates.
   - [ ] A dry-run mode prints what would change, without logging the content itself.
-  - [ ] Fake sample content is committed. The real file never is.
+  - [ ] Fake sample content is committed, with a script that loads it into the local database. The real file never is.
   - [ ] `docs/content-import.md` explains the file format and the steps, including how to run it against production.
 
 #### 16. Server security baseline

@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:reset": "node scripts/db-reset.mjs && drizzle-kit migrate"
   },
   "dependencies": {
     "better-sqlite3": "^13.1.1",
