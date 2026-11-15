@@ -295,12 +295,12 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Labels:** `chore`, `infra`
 - **Milestone:** Foundations
 - **Depends on:** 9
+- **Note:** making the check required on `main` needs branch protection, which GitHub Free does not offer on a private repository. It moves to issue 35, when the repository goes public.
 - **Done when:**
-  - [ ] A GitHub Actions workflow runs install (cached), lint, typecheck, test and build on pull requests and on `main`.
+  - [ ] A GitHub Actions workflow runs install (cached), format check, lint, typecheck, test and build on pull requests and on `main`.
   - [ ] Tests run against a SQLite file created and migrated by the test setup, with no database service.
   - [ ] CI fails if the Drizzle schema has changed without a generated migration (running `db:generate` must produce no new file).
-  - [ ] A dependency audit step reports known vulnerabilities.
-  - [ ] The check is required on `main`.
+  - [ ] A dependency audit step reports known vulnerabilities, and fails on high and critical ones in production dependencies.
   - [ ] The README shows the status badge.
 
 #### 11. Local development environment
@@ -633,6 +633,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] Language switching works from every page, and `hreflang` is validated.
   - [ ] Every page is checked on a real iPhone (Safari) and a real Android phone (Chrome), in both languages and both orientations.
   - [ ] In production, the health check, security headers, migrations, the refresh trigger and a backup restore are verified.
+  - [ ] The repository is public again, and the CI check is required on `main` through branch protection.
   - [ ] The `noindex` setting is removed, and only then is the link shared.
   - [ ] The README is updated: status, live URL, screenshots, real run instructions.
   - [ ] The `v0.1.0` tag and release notes link to the closed issues.

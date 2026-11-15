@@ -1,0 +1,8 @@
+# Every text file uses LF line endings, on Windows too, so Prettier and
+# the CI see the same files as the working copy.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
