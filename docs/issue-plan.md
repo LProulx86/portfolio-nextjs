@@ -316,22 +316,22 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] Scripts exist for running migrations and resetting the local database, and the app applies the migrations when it starts.
   - [ ] The README "Run it locally" section is real, and I have checked it from a fresh clone.
 
-#### 12. Deploy the app with preview environments
+#### 12. Deploy the app
 
 - **Labels:** `infra`, `needs-input`
 - **Milestone:** Foundations
 - **Depends on:** 7, 10, 11
-- **Note:** the scaffold from issue 9 is enough to start. Production keeps its database file on a persistent volume. Previews get their own throwaway database, built at deploy time from the migrations and the fake sample content, so they never touch production data. If the chosen host cannot do per-pull-request previews at a reasonable price, a single staging environment replaces them, and the ADR from issue 7 says so.
+- **Note:** the scaffold from issue 9 is enough to start. The site keeps its database file on a persistent volume. Previews per pull request are left out for now: one site, deployed from `main` and behind a password, is the test site until it goes public (decision 0007).
 - **Done when:**
   - [ ] The repository is connected to the chosen host, and the app runs there over HTTPS.
   - [ ] A `/api/health` route handler runs a query on the database, and answers 503 if it fails. Fly checks it after each deploy and sends no traffic to a version that fails it.
   - [ ] The production database file is on a persistent volume and survives a redeploy.
   - [ ] Migrations run on deploy, before the new version takes traffic.
-  - [ ] Every pull request gets a preview URL with sample content.
+  - [ ] Every page except `/api/health` asks for a password, set as Fly secrets, until the site goes public (decision 0007).
   - [ ] `main` deploys to the production URL.
   - [ ] Secrets come from environment variables only.
   - [ ] Logs are readable.
-  - [ ] Every environment is served with `noindex` and without links shared anywhere, until the launch issue removes it.
+  - [ ] The site is served with `noindex` and without links shared anywhere, until the launch issue removes it.
   - [ ] The README links to the live site.
 
 ### v0.1 Public site
@@ -635,7 +635,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] Every page is checked on a real iPhone (Safari) and a real Android phone (Chrome), in both languages and both orientations.
   - [ ] In production, the health check, security headers, migrations, the refresh trigger and a backup restore are verified.
   - [ ] The repository is public again, and the CI check is required on `main` through branch protection.
-  - [ ] The `noindex` setting is removed, and only then is the link shared.
+  - [ ] The password and the `noindex` setting are removed together, and only then is the link shared.
   - [ ] The README is updated: status, live URL, screenshots, real run instructions.
   - [ ] The `v0.1.0` tag and release notes link to the closed issues.
 

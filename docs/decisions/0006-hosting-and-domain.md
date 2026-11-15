@@ -51,7 +51,7 @@ Option A, Fly.io.
 - **Volume:** one 1 GB volume, mounted at `/data`, holds the SQLite file. Fly's daily volume snapshots are kept, but they are not the backup. Issue #34 adds a copy outside Fly with a tested restore.
 - **Migrations:** they run when the app starts, before the server accepts requests. Fly's release command runs in a temporary machine without the volume, so it cannot migrate the file.
 - **Node.js:** the Docker image pins Node.js 26, as decided in 0002, whatever the host supports natively.
-- **Previews:** a GitHub Actions workflow creates a Fly app for each pull request and deletes it when the pull request closes. Each preview gets its own throwaway database, built from the migrations and the fake sample content, and may stop when idle. If this proves too fragile or too costly, a single staging app replaces it, and this record is updated (issue #12).
+- **Previews:** replaced by one password-protected site, see [0007](0007-single-site-until-public.md). The original plan: a GitHub Actions workflow creates a Fly app for each pull request and deletes it when the pull request closes. Each preview gets its own throwaway database, built from the migrations and the fake sample content, and may stop when idle. If this proves too fragile or too costly, a single staging app replaces it, and this record is updated (issue #12).
 - **Expected cost:** about $4 a month for production, plus a few cents for previews. Today that is under the $5 waiver, so it may cost nothing, but the budget assumes it does not.
 
 **Domain**

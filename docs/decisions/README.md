@@ -30,3 +30,4 @@ A record is not edited after it is accepted, except to mark it superseded or to 
 | [0004](0004-languages-and-i18n.md) | English and French with prefixed URLs, next-intl, fallback to English per text | Accepted |
 | [0005](0005-visual-direction.md) | Sober and clear, the mockup as the reference, sober motion | Accepted |
 | [0006](0006-hosting-and-domain.md) | Fly.io in Toronto with a volume for SQLite, own domain before launch | Accepted |
+| [0007](0007-single-site-until-public.md) | One password-protected site deployed from main until the site goes public, no previews for now | Accepted |

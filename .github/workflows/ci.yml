@@ -6,9 +6,10 @@ on:
     branches: [main]
 
 # A new push to the same pull request cancels the run still in progress.
+# Runs on main are never cancelled, so a deploy is never cut off halfway.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -66,3 +67,27 @@ jobs:
       - name: Audit all dependencies (report only)
         run: pnpm audit
         continue-on-error: true
+
+  # Deploys main to Fly.io once every check has passed (decision 0006).
+  deploy:
+    name: Deploy to Fly.io
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One deploy at a time. A later one waits instead of cancelling.
+    concurrency:
+      group: deploy-fly
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: superfly/flyctl-actions/setup-flyctl@1.5
+
+      # Fly builds the image and rolls it out. The new version takes traffic
+      # only once /api/health answers, otherwise the deploy fails.
+      - name: Deploy
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
