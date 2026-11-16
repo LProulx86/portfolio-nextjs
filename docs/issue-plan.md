@@ -344,8 +344,9 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Done when:**
   - [ ] The schema is defined with Drizzle in `src/server/db/`, and Drizzle Kit generates the SQL migrations, which are committed.
   - [ ] Foreign keys are enforced (`PRAGMA foreign_keys = ON`) and WAL mode is enabled on every connection.
-  - [ ] Versioned migrations create the tables for profile, case studies, skills and documents, each with per-language translations.
-  - [ ] The schema enforces the rules from issue 4: draft or published, the `disclosure` field, and English required to publish.
+  - [ ] Versioned migrations create the tables for profile, case studies, skills, assets and documents, each with per-language translations. Images and PDFs are stored in the database (decision 0003).
+  - [ ] The schema enforces the rules from issue 4: draft or published, the `disclosure` field, and English required to publish. Rules on one row are CHECK constraints, and rules across two tables are triggers in a hand-written migration.
+  - [ ] Tests try to write invalid data and check that the database refuses it.
   - [ ] Migrations run forward from an empty database in CI.
 
 #### 14. Content data layer
@@ -357,7 +358,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] One server-only module, `src/server/content/`, is the only code that reads content. Pages and components call its functions and never use Drizzle directly.
   - [ ] It provides the profile, the case study list, a case study by slug, the skills and the CV document, each taking a locale.
   - [ ] Only published content is returned.
-  - [ ] A missing translation returns the English version with `fallback: true`.
+  - [ ] French falls back to English one field at a time, and the result lists the fields that did in `fallbackFields` (see `docs/content-model.md`).
   - [ ] An unknown slug returns nothing, and the page answers with `notFound()`.
   - [ ] Results are checked with zod schemas, which are also the types the pages use.
   - [ ] Integration tests run against a real migrated SQLite database with fake content, covering drafts, fallbacks and unknown slugs.
