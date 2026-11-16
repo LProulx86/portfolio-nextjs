@@ -1,0 +1,1123 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "738145c6-1d1e-4bf0-ad6d-8bcde44733af",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "asset": {
+      "name": "asset",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_study_id": {
+          "name": "case_study_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mime_type": {
+          "name": "mime_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "data": {
+          "name": "data",
+          "type": "blob",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "width": {
+          "name": "width",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "height": {
+          "name": "height",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "byte_size": {
+          "name": "byte_size",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "asset_slug_unique": {
+          "name": "asset_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "asset_case_study_id_case_study_id_fk": {
+          "name": "asset_case_study_id_case_study_id_fk",
+          "tableFrom": "asset",
+          "tableTo": "case_study",
+          "columnsFrom": [
+            "case_study_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "asset_slug": {
+          "name": "asset_slug",
+          "value": "(\"asset\".\"slug\" <> '' and \"asset\".\"slug\" not glob '*[^a-z0-9-]*' and \"asset\".\"slug\" not glob '-*' and \"asset\".\"slug\" not glob '*-')"
+        },
+        "asset_kind": {
+          "name": "asset_kind",
+          "value": "\"asset\".\"kind\" in ('diagram', 'screenshot')"
+        },
+        "asset_mime_type": {
+          "name": "asset_mime_type",
+          "value": "\"asset\".\"mime_type\" in ('image/svg+xml', 'image/png', 'image/jpeg', 'image/webp')"
+        },
+        "asset_dimensions": {
+          "name": "asset_dimensions",
+          "value": "\"asset\".\"width\" between 1 and 4000 and \"asset\".\"height\" between 1 and 4000"
+        },
+        "asset_byte_size": {
+          "name": "asset_byte_size",
+          "value": "\"asset\".\"byte_size\" = length(\"asset\".\"data\") and \"asset\".\"byte_size\" between 1 and 1048576"
+        },
+        "asset_sha256": {
+          "name": "asset_sha256",
+          "value": "(length(\"asset\".\"sha256\") = 64 and \"asset\".\"sha256\" not glob '*[^0-9a-f]*')"
+        }
+      }
+    },
+    "asset_translation": {
+      "name": "asset_translation",
+      "columns": {
+        "asset_id": {
+          "name": "asset_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "alt": {
+          "name": "alt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "caption": {
+          "name": "caption",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "asset_translation_asset_id_asset_id_fk": {
+          "name": "asset_translation_asset_id_asset_id_fk",
+          "tableFrom": "asset_translation",
+          "tableTo": "asset",
+          "columnsFrom": [
+            "asset_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "asset_translation_asset_id_locale_pk": {
+          "columns": [
+            "asset_id",
+            "locale"
+          ],
+          "name": "asset_translation_asset_id_locale_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "asset_translation_locale": {
+          "name": "asset_translation_locale",
+          "value": "\"asset_translation\".\"locale\" in ('en', 'fr')"
+        },
+        "asset_translation_alt": {
+          "name": "asset_translation_alt",
+          "value": "(\"asset_translation\".\"alt\" is not null and trim(\"asset_translation\".\"alt\") <> '')"
+        }
+      }
+    },
+    "case_study": {
+      "name": "case_study",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'draft'"
+        },
+        "disclosure": {
+          "name": "disclosure",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "period_start": {
+          "name": "period_start",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "period_end": {
+          "name": "period_end",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "team_min": {
+          "name": "team_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "team_max": {
+          "name": "team_max",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "case_study_slug_unique": {
+          "name": "case_study_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "case_study_slug": {
+          "name": "case_study_slug",
+          "value": "(\"case_study\".\"slug\" <> '' and \"case_study\".\"slug\" not glob '*[^a-z0-9-]*' and \"case_study\".\"slug\" not glob '-*' and \"case_study\".\"slug\" not glob '*-')"
+        },
+        "case_study_status": {
+          "name": "case_study_status",
+          "value": "\"case_study\".\"status\" in ('draft', 'published')"
+        },
+        "case_study_disclosure": {
+          "name": "case_study_disclosure",
+          "value": "\"case_study\".\"disclosure\" in ('named', 'anonymized')"
+        },
+        "case_study_period_start": {
+          "name": "case_study_period_start",
+          "value": "(\"case_study\".\"period_start\" glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]' and substr(\"case_study\".\"period_start\", 6, 2) between '01' and '12')"
+        },
+        "case_study_period_end": {
+          "name": "case_study_period_end",
+          "value": "\"case_study\".\"period_end\" is null or ((\"case_study\".\"period_end\" glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]' and substr(\"case_study\".\"period_end\", 6, 2) between '01' and '12') and \"case_study\".\"period_end\" >= \"case_study\".\"period_start\")"
+        },
+        "case_study_team": {
+          "name": "case_study_team",
+          "value": "\"case_study\".\"team_min\" >= 1 and \"case_study\".\"team_max\" >= \"case_study\".\"team_min\""
+        }
+      }
+    },
+    "case_study_tag": {
+      "name": "case_study_tag",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_study_id": {
+          "name": "case_study_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "case_study_tag_case_study_id_case_study_id_fk": {
+          "name": "case_study_tag_case_study_id_case_study_id_fk",
+          "tableFrom": "case_study_tag",
+          "tableTo": "case_study",
+          "columnsFrom": [
+            "case_study_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "case_study_tag_label": {
+          "name": "case_study_tag_label",
+          "value": "(\"case_study_tag\".\"label\" is not null and trim(\"case_study_tag\".\"label\") <> '')"
+        }
+      }
+    },
+    "case_study_translation": {
+      "name": "case_study_translation",
+      "columns": {
+        "case_study_id": {
+          "name": "case_study_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'draft'"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "problem": {
+          "name": "problem",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "my_role": {
+          "name": "my_role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "choices": {
+          "name": "choices",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "result": {
+          "name": "result",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "meta_description": {
+          "name": "meta_description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "case_study_translation_case_study_id_case_study_id_fk": {
+          "name": "case_study_translation_case_study_id_case_study_id_fk",
+          "tableFrom": "case_study_translation",
+          "tableTo": "case_study",
+          "columnsFrom": [
+            "case_study_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "case_study_translation_case_study_id_locale_pk": {
+          "columns": [
+            "case_study_id",
+            "locale"
+          ],
+          "name": "case_study_translation_case_study_id_locale_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "case_study_translation_locale": {
+          "name": "case_study_translation_locale",
+          "value": "\"case_study_translation\".\"locale\" in ('en', 'fr')"
+        },
+        "case_study_translation_status": {
+          "name": "case_study_translation_status",
+          "value": "\"case_study_translation\".\"status\" in ('draft', 'published')"
+        },
+        "case_study_translation_summary_length": {
+          "name": "case_study_translation_summary_length",
+          "value": "\"case_study_translation\".\"summary\" is null or length(\"case_study_translation\".\"summary\") <= 200"
+        },
+        "case_study_translation_required_to_publish": {
+          "name": "case_study_translation_required_to_publish",
+          "value": "\"case_study_translation\".\"status\" = 'draft'\n        or (\"case_study_translation\".\"locale\" = 'en' and (\"case_study_translation\".\"title\" is not null and trim(\"case_study_translation\".\"title\") <> '') and (\"case_study_translation\".\"summary\" is not null and trim(\"case_study_translation\".\"summary\") <> '') and (\"case_study_translation\".\"role\" is not null and trim(\"case_study_translation\".\"role\") <> '') and (\"case_study_translation\".\"problem\" is not null and trim(\"case_study_translation\".\"problem\") <> '') and (\"case_study_translation\".\"my_role\" is not null and trim(\"case_study_translation\".\"my_role\") <> '') and (\"case_study_translation\".\"choices\" is not null and trim(\"case_study_translation\".\"choices\") <> '') and (\"case_study_translation\".\"result\" is not null and trim(\"case_study_translation\".\"result\") <> ''))\n        or (\"case_study_translation\".\"locale\" = 'fr' and (\"case_study_translation\".\"title\" is not null and trim(\"case_study_translation\".\"title\") <> '') and (\"case_study_translation\".\"summary\" is not null and trim(\"case_study_translation\".\"summary\") <> ''))"
+        }
+      }
+    },
+    "document": {
+      "name": "document",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'draft'"
+        },
+        "filename": {
+          "name": "filename",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "data": {
+          "name": "data",
+          "type": "blob",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "byte_size": {
+          "name": "byte_size",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "document_kind_locale": {
+          "name": "document_kind_locale",
+          "columns": [
+            "kind",
+            "locale"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "document_kind": {
+          "name": "document_kind",
+          "value": "\"document\".\"kind\" in ('cv')"
+        },
+        "document_locale": {
+          "name": "document_locale",
+          "value": "\"document\".\"locale\" in ('en', 'fr')"
+        },
+        "document_status": {
+          "name": "document_status",
+          "value": "\"document\".\"status\" in ('draft', 'published')"
+        },
+        "document_filename": {
+          "name": "document_filename",
+          "value": "\"document\".\"filename\" glob '?*.pdf' and \"document\".\"filename\" not glob '*[/\\]*'"
+        },
+        "document_byte_size": {
+          "name": "document_byte_size",
+          "value": "\"document\".\"byte_size\" = length(\"document\".\"data\") and \"document\".\"byte_size\" between 1 and 4194304"
+        },
+        "document_sha256": {
+          "name": "document_sha256",
+          "value": "(length(\"document\".\"sha256\") = 64 and \"document\".\"sha256\" not glob '*[^0-9a-f]*')"
+        }
+      }
+    },
+    "profile": {
+      "name": "profile",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "github_url": {
+          "name": "github_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "linkedin_url": {
+          "name": "linkedin_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "profile_single_row": {
+          "name": "profile_single_row",
+          "value": "\"profile\".\"id\" = 1"
+        }
+      }
+    },
+    "profile_translation": {
+      "name": "profile_translation",
+      "columns": {
+        "profile_id": {
+          "name": "profile_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'draft'"
+        },
+        "headline": {
+          "name": "headline",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "intro": {
+          "name": "intro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "about": {
+          "name": "about",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "meta_description": {
+          "name": "meta_description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "profile_translation_profile_id_profile_id_fk": {
+          "name": "profile_translation_profile_id_profile_id_fk",
+          "tableFrom": "profile_translation",
+          "tableTo": "profile",
+          "columnsFrom": [
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "profile_translation_profile_id_locale_pk": {
+          "columns": [
+            "profile_id",
+            "locale"
+          ],
+          "name": "profile_translation_profile_id_locale_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "profile_translation_locale": {
+          "name": "profile_translation_locale",
+          "value": "\"profile_translation\".\"locale\" in ('en', 'fr')"
+        },
+        "profile_translation_status": {
+          "name": "profile_translation_status",
+          "value": "\"profile_translation\".\"status\" in ('draft', 'published')"
+        },
+        "profile_translation_meta_description_length": {
+          "name": "profile_translation_meta_description_length",
+          "value": "\"profile_translation\".\"meta_description\" is null or length(\"profile_translation\".\"meta_description\") <= 160"
+        },
+        "profile_translation_required_to_publish": {
+          "name": "profile_translation_required_to_publish",
+          "value": "\"profile_translation\".\"status\" = 'draft'\n        or (\"profile_translation\".\"locale\" = 'en' and (\"profile_translation\".\"headline\" is not null and trim(\"profile_translation\".\"headline\") <> '') and (\"profile_translation\".\"intro\" is not null and trim(\"profile_translation\".\"intro\") <> '') and (\"profile_translation\".\"about\" is not null and trim(\"profile_translation\".\"about\") <> '') and (\"profile_translation\".\"meta_description\" is not null and trim(\"profile_translation\".\"meta_description\") <> ''))\n        or (\"profile_translation\".\"locale\" = 'fr' and (\"profile_translation\".\"headline\" is not null and trim(\"profile_translation\".\"headline\") <> ''))"
+        }
+      }
+    },
+    "skill": {
+      "name": "skill",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "skill_group_id": {
+          "name": "skill_group_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "skill_skill_group_id_skill_group_id_fk": {
+          "name": "skill_skill_group_id_skill_group_id_fk",
+          "tableFrom": "skill",
+          "tableTo": "skill_group",
+          "columnsFrom": [
+            "skill_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "skill_group": {
+      "name": "skill_group",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "skill_group_slug_unique": {
+          "name": "skill_group_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "skill_group_slug": {
+          "name": "skill_group_slug",
+          "value": "(\"skill_group\".\"slug\" <> '' and \"skill_group\".\"slug\" not glob '*[^a-z0-9-]*' and \"skill_group\".\"slug\" not glob '-*' and \"skill_group\".\"slug\" not glob '*-')"
+        }
+      }
+    },
+    "skill_group_translation": {
+      "name": "skill_group_translation",
+      "columns": {
+        "skill_group_id": {
+          "name": "skill_group_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "skill_group_translation_skill_group_id_skill_group_id_fk": {
+          "name": "skill_group_translation_skill_group_id_skill_group_id_fk",
+          "tableFrom": "skill_group_translation",
+          "tableTo": "skill_group",
+          "columnsFrom": [
+            "skill_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "skill_group_translation_skill_group_id_locale_pk": {
+          "columns": [
+            "skill_group_id",
+            "locale"
+          ],
+          "name": "skill_group_translation_skill_group_id_locale_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "skill_group_translation_locale": {
+          "name": "skill_group_translation_locale",
+          "value": "\"skill_group_translation\".\"locale\" in ('en', 'fr')"
+        },
+        "skill_group_translation_name": {
+          "name": "skill_group_translation_name",
+          "value": "(\"skill_group_translation\".\"name\" is not null and trim(\"skill_group_translation\".\"name\") <> '')"
+        }
+      }
+    },
+    "skill_translation": {
+      "name": "skill_translation",
+      "columns": {
+        "skill_id": {
+          "name": "skill_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "skill_translation_skill_id_skill_id_fk": {
+          "name": "skill_translation_skill_id_skill_id_fk",
+          "tableFrom": "skill_translation",
+          "tableTo": "skill",
+          "columnsFrom": [
+            "skill_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "skill_translation_skill_id_locale_pk": {
+          "columns": [
+            "skill_id",
+            "locale"
+          ],
+          "name": "skill_translation_skill_id_locale_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "skill_translation_locale": {
+          "name": "skill_translation_locale",
+          "value": "\"skill_translation\".\"locale\" in ('en', 'fr')"
+        },
+        "skill_translation_label": {
+          "name": "skill_translation_label",
+          "value": "(\"skill_translation\".\"label\" is not null and trim(\"skill_translation\".\"label\") <> '')"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

@@ -16,13 +16,14 @@ This describes what the database holds, field by field, and the rules the data l
 | --- | --- |
 | Locale | `en` or `fr`. |
 | Status | `draft` or `published`, on items that can be published and on their translations. |
-| Publishing | An item can be published only if its English translation exists and is published. The import script and the server actions check this, and a test covers it. |
+| Publishing | An item can be published only if its English translation exists and is published, and that translation cannot be unpublished or deleted while the item is published. The database refuses it with a trigger, the import script and the server actions check it first to show a clear message, and tests cover it. |
 | Public reads | The site shows an item only if it is published. See [Language fallback](#language-fallback) for what a French page shows when a text is missing. |
 | Slug | Lowercase letters, digits and hyphens. Unique per entity, the same in both languages, and stable once published, because it is part of the URL. |
 | Order | A `position` integer sets the order wherever a list is shown. |
-| Timestamps | `created_at` and `updated_at` on every main record, in UTC. |
+| Timestamps | `created_at` and `updated_at` on every main record, stored as Unix time in seconds (UTC) and read as dates. |
 | Version | A `version` integer on every main record, incremented on each change. In v0.2 it prevents two edits from overwriting each other (issue #38). |
 | Markdown | See [Markdown](#markdown). |
+| Enforcement | Rules on a single row (allowed values, slug and date formats, lengths, required fields) are CHECK constraints in `src/server/db/schema.ts`. Rules across two tables are triggers in `drizzle/0001_publish_rules.sql`. |
 
 ## Language fallback
 
@@ -167,7 +168,7 @@ One file serves both languages. A screenshot of an interface that exists in only
 
 - Size limits: 1 MB per image, and 4000 pixels on the longest side.
 - An asset is served only if it belongs to a published case study.
-- An `anonymized` case study may only have `diagram` assets. The import script refuses a screenshot on it.
+- An `anonymized` case study may only have `diagram` assets. The database refuses a screenshot on it, and refuses to anonymize a case study that has one.
 - SVG files are rejected if they contain `<script>`, `on*` attributes, `<foreignObject>`, or any reference to an external URL. They are never inlined, only shown through `<img>`.
 - PNG, JPEG and WebP files have their metadata (EXIF, location, software) removed at import.
 
