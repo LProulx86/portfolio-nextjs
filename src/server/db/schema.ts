@@ -1,9 +1,3 @@
-// The Drizzle schema, following docs/content-model.md. If the two disagree,
-// both are updated in the same pull request.
-//
-// Rules that fit on one row are CHECK constraints here. Rules that span two
-// tables (English published before the item, diagrams only on anonymized case
-// studies) are triggers, in the hand-written migration drizzle/0001_*.sql.
 import { type SQL, sql } from "drizzle-orm";
 import {
   type AnySQLiteColumn,
@@ -32,8 +26,12 @@ export const MAX_ASSET_BYTES = 1024 * 1024;
 export const MAX_ASSET_SIDE = 4000;
 export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
 
-// SQL helpers for the CHECK constraints.
-
+/**
+ * Builds a check that a column holds one of a fixed list of values.
+ * @param column The column to check.
+ * @param values The allowed values.
+ * @returns The SQL condition.
+ */
 function oneOf(column: AnySQLiteColumn, values: readonly string[]): SQL {
   const list = sql.join(
     values.map((value) => sql.raw(`'${value}'`)),
@@ -42,39 +40,78 @@ function oneOf(column: AnySQLiteColumn, values: readonly string[]): SQL {
   return sql`${column} in (${list})`;
 }
 
-// A required text: present and not only spaces. Comparing a NULL gives NULL,
-// which a CHECK accepts, so NULL is ruled out explicitly.
+/**
+ * Builds a check that a text is present and not only spaces. A comparison
+ * with NULL gives NULL, which a CHECK accepts, so NULL is ruled out on its
+ * own.
+ * @param column The column to check.
+ * @returns The SQL condition.
+ */
 function filled(column: AnySQLiteColumn): SQL {
   return sql`(${column} is not null and trim(${column}) <> '')`;
 }
 
+/**
+ * Builds a check that several texts are all filled.
+ * @param columns The columns to check.
+ * @returns The SQL condition.
+ */
 function allFilled(columns: AnySQLiteColumn[]): SQL {
   return sql.join(columns.map(filled), sql` and `);
 }
 
-// Lowercase letters, digits and hyphens, with no hyphen at either end.
+/**
+ * Builds a check that a slug has lowercase letters, digits and hyphens only,
+ * with no hyphen at either end.
+ * @param column The column to check.
+ * @returns The SQL condition.
+ */
 function isSlug(column: AnySQLiteColumn): SQL {
   return sql`(${column} <> '' and ${column} not glob '*[^a-z0-9-]*' and ${column} not glob '-*' and ${column} not glob '*-')`;
 }
 
-// YYYY-MM, with a month from 01 to 12.
+/**
+ * Builds a check that a text is a month written YYYY-MM.
+ * @param column The column to check.
+ * @returns The SQL condition.
+ */
 function isYearMonth(column: AnySQLiteColumn): SQL {
   return sql`(${column} glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]' and substr(${column}, 6, 2) between '01' and '12')`;
 }
 
+/**
+ * Builds a check that a text is a SHA-256 hash in lowercase hexadecimal.
+ * @param column The column to check.
+ * @returns The SQL condition.
+ */
 function isSha256(column: AnySQLiteColumn): SQL {
   return sql`(length(${column}) = 64 and ${column} not glob '*[^0-9a-f]*')`;
 }
 
-// Columns shared by every table.
+/**
+ * Defines the language column of a translation.
+ * @returns The column, en or fr.
+ */
+function localeColumn() {
+  return text("locale", { enum: LOCALES }).notNull();
+}
 
-const locale = () => text("locale", { enum: LOCALES }).notNull();
-const status = () =>
-  text("status", { enum: STATUSES }).notNull().default("draft");
-const position = () => integer("position").notNull().default(0);
+/**
+ * Defines the publishing status column. Every item starts as a draft.
+ * @returns The column, draft or published.
+ */
+function statusColumn() {
+  return text("status", { enum: STATUSES }).notNull().default("draft");
+}
 
-// created_at, updated_at and version, on every main record. Dates are stored
-// as Unix time in seconds, UTC, and read back as Date objects.
+/**
+ * Defines the display order column.
+ * @returns The column, an integer.
+ */
+function positionColumn() {
+  return integer("position").notNull().default(0);
+}
+
 const tracking = {
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
@@ -85,8 +122,6 @@ const tracking = {
     .$onUpdate(() => new Date()),
   version: integer("version").notNull().default(1),
 };
-
-// Profile
 
 export const profile = sqliteTable(
   "profile",
@@ -108,8 +143,8 @@ export const profileTranslation = sqliteTable(
     profileId: integer("profile_id")
       .notNull()
       .references(() => profile.id, { onDelete: "cascade" }),
-    locale: locale(),
-    status: status(),
+    locale: localeColumn(),
+    status: statusColumn(),
     headline: text("headline"),
     intro: text("intro"),
     about: text("about"),
@@ -132,21 +167,18 @@ export const profileTranslation = sqliteTable(
   ],
 );
 
-// Case study
-
 export const caseStudy = sqliteTable(
   "case_study",
   {
     id: integer("id").primaryKey(),
     slug: text("slug").notNull().unique(),
-    status: status(),
-    // Required, with no default, so the choice is always explicit.
+    status: statusColumn(),
     disclosure: text("disclosure", { enum: DISCLOSURES }).notNull(),
     periodStart: text("period_start").notNull(),
     periodEnd: text("period_end"),
     teamMin: integer("team_min").notNull(),
     teamMax: integer("team_max").notNull(),
-    position: position(),
+    position: positionColumn(),
     ...tracking,
   },
   (table) => [
@@ -171,8 +203,8 @@ export const caseStudyTranslation = sqliteTable(
     caseStudyId: integer("case_study_id")
       .notNull()
       .references(() => caseStudy.id, { onDelete: "cascade" }),
-    locale: locale(),
-    status: status(),
+    locale: localeColumn(),
+    status: statusColumn(),
     title: text("title"),
     summary: text("summary"),
     role: text("role"),
@@ -207,7 +239,7 @@ export const caseStudyTag = sqliteTable(
       .notNull()
       .references(() => caseStudy.id, { onDelete: "cascade" }),
     label: text("label").notNull(),
-    position: position(),
+    position: positionColumn(),
   },
   (table) => [check("case_study_tag_label", filled(table.label))],
 );
@@ -217,7 +249,7 @@ export const skillGroup = sqliteTable(
   {
     id: integer("id").primaryKey(),
     slug: text("slug").notNull().unique(),
-    position: position(),
+    position: positionColumn(),
     ...tracking,
   },
   (table) => [check("skill_group_slug", isSlug(table.slug))],
@@ -229,7 +261,7 @@ export const skillGroupTranslation = sqliteTable(
     skillGroupId: integer("skill_group_id")
       .notNull()
       .references(() => skillGroup.id, { onDelete: "cascade" }),
-    locale: locale(),
+    locale: localeColumn(),
     name: text("name").notNull(),
   },
   (table) => [
@@ -244,7 +276,7 @@ export const skill = sqliteTable("skill", {
   skillGroupId: integer("skill_group_id")
     .notNull()
     .references(() => skillGroup.id, { onDelete: "cascade" }),
-  position: position(),
+  position: positionColumn(),
   ...tracking,
 });
 
@@ -254,7 +286,7 @@ export const skillTranslation = sqliteTable(
     skillId: integer("skill_id")
       .notNull()
       .references(() => skill.id, { onDelete: "cascade" }),
-    locale: locale(),
+    locale: localeColumn(),
     label: text("label").notNull(),
   },
   (table) => [
@@ -263,8 +295,6 @@ export const skillTranslation = sqliteTable(
     check("skill_translation_label", filled(table.label)),
   ],
 );
-
-// Asset: an image in a case study, stored in the database (decision 0003).
 
 export const asset = sqliteTable(
   "asset",
@@ -305,7 +335,7 @@ export const assetTranslation = sqliteTable(
     assetId: integer("asset_id")
       .notNull()
       .references(() => asset.id, { onDelete: "cascade" }),
-    locale: locale(),
+    locale: localeColumn(),
     alt: text("alt").notNull(),
     caption: text("caption"),
   },
@@ -316,15 +346,13 @@ export const assetTranslation = sqliteTable(
   ],
 );
 
-// Document: the CV, one PDF per language. No translation table.
-
 export const document = sqliteTable(
   "document",
   {
     id: integer("id").primaryKey(),
     kind: text("kind", { enum: DOCUMENT_KINDS }).notNull(),
-    locale: locale(),
-    status: status(),
+    locale: localeColumn(),
+    status: statusColumn(),
     filename: text("filename").notNull(),
     data: blob("data", { mode: "buffer" }).notNull(),
     byteSize: integer("byte_size").notNull(),

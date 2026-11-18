@@ -6,12 +6,20 @@ import * as schema from "./schema";
 
 export const DEFAULT_DATABASE_PATH = "data/local.db";
 
-/** The database file path, from `DATABASE_PATH` or the local default. */
+/**
+ * Reads the path of the database file.
+ * @returns DATABASE_PATH, or the local default.
+ */
 export function databasePath(): string {
   return process.env.DATABASE_PATH || DEFAULT_DATABASE_PATH;
 }
 
-/** Opens the SQLite file at `path`, creating its folder if needed. */
+/**
+ * Opens a SQLite file, creating its folder if needed, with WAL mode and
+ * foreign keys turned on.
+ * @param path The file to open, or ":memory:".
+ * @returns The Drizzle database.
+ */
 export function openDatabase(path: string) {
   if (path !== ":memory:") {
     mkdirSync(dirname(path), { recursive: true });

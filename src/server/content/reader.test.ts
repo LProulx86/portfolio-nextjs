@@ -22,21 +22,41 @@ type TestDb = ReturnType<typeof createTestDb>;
 let testDb: TestDb;
 let content: ContentReader;
 
-const sha256 = (data: Buffer) =>
-  createHash("sha256").update(data).digest("hex");
+/**
+ * Hashes a file the way the import script will.
+ * @param data The file.
+ * @returns Its SHA-256 hash, in hexadecimal.
+ */
+function sha256(data: Buffer): string {
+  return createHash("sha256").update(data).digest("hex");
+}
 
-const english = (title: string) => ({
-  locale: "en" as const,
-  status: "published" as const,
-  title,
-  summary: `${title}, in one sentence.`,
-  role: "Sample role",
-  problem: "Lorem ipsum problem.",
-  myRole: "Lorem ipsum role.",
-  choices: "Lorem ipsum choices.",
-  result: "Lorem ipsum result.",
-});
+/**
+ * Builds a complete, published English translation of a case study.
+ * @param title The title of the case study.
+ * @returns The translation values.
+ */
+function english(title: string) {
+  return {
+    locale: "en" as const,
+    status: "published" as const,
+    title,
+    summary: `${title}, in one sentence.`,
+    role: "Sample role",
+    problem: "Lorem ipsum problem.",
+    myRole: "Lorem ipsum role.",
+    choices: "Lorem ipsum choices.",
+    result: "Lorem ipsum result.",
+  };
+}
 
+/**
+ * Adds a draft case study.
+ * @param slug Its slug.
+ * @param position Its display order.
+ * @param disclosure Whether it is named or anonymized.
+ * @returns Its id.
+ */
 function addCaseStudy(
   slug: string,
   position: number,
@@ -58,6 +78,10 @@ function addCaseStudy(
   return row!.id;
 }
 
+/**
+ * Publishes a case study.
+ * @param id The case study to publish.
+ */
 function publish(id: number) {
   testDb.db
     .update(caseStudy)
@@ -66,6 +90,13 @@ function publish(id: number) {
     .run();
 }
 
+/**
+ * Adds an SVG image to a case study.
+ * @param caseStudyId The case study it belongs to.
+ * @param slug Its slug.
+ * @param kind Diagram or screenshot.
+ * @returns Its id.
+ */
 function addAsset(
   caseStudyId: number,
   slug: string,
@@ -92,6 +123,10 @@ function addAsset(
   return row!.id;
 }
 
+/**
+ * Adds the profile with a published English translation and a French one.
+ * @param frenchStatus The status of the French translation.
+ */
 function addProfile(frenchStatus: "draft" | "published" = "published") {
   testDb.db
     .insert(profile)
@@ -381,8 +416,20 @@ describe("getSkills", () => {
 });
 
 describe("CV", () => {
-  const pdf = (text: string) => Buffer.from(`%PDF-1.7 ${text}`);
+  /**
+   * Builds a fake PDF file.
+   * @param text The text inside it.
+   * @returns The file.
+   */
+  function pdf(text: string): Buffer {
+    return Buffer.from(`%PDF-1.7 ${text}`);
+  }
 
+  /**
+   * Adds a CV in one language.
+   * @param locale Its language.
+   * @param status Its status.
+   */
   function addCv(locale: "en" | "fr", status: "draft" | "published") {
     const data = pdf(locale);
     testDb.db

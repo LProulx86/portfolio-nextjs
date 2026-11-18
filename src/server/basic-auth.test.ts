@@ -2,8 +2,14 @@ import { describe, expect, it } from "vitest";
 import { credentialsFromEnv, isAuthorized } from "./basic-auth";
 
 const expected = { username: "preview", password: "correct horse" };
-const header = (text: string) =>
-  `Basic ${Buffer.from(text).toString("base64")}`;
+/**
+ * Builds a Basic Authorization header.
+ * @param text The "username:password" text to encode.
+ * @returns The header value.
+ */
+function header(text: string): string {
+  return `Basic ${Buffer.from(text).toString("base64")}`;
+}
 
 describe("credentialsFromEnv", () => {
   it("is off without a password", () => {

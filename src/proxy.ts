@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { credentialsFromEnv, isAuthorized } from "@/server/basic-auth";
 
-// Until the site goes public, every page asks for a password (decision 0006).
+/**
+ * Asks for the site password on every page until the site goes public
+ * (decision 0007). Without a password set, every request goes through.
+ * @param request The incoming request.
+ * @returns The request passed on, or a 401 asking for the password.
+ */
 export function proxy(request: NextRequest) {
   const expected = credentialsFromEnv();
   if (!expected) return NextResponse.next();
@@ -19,6 +24,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the health check, which Fly calls without a password.
+  // Fly calls the health check without a password.
   matcher: ["/((?!api/health$).*)"],
 };
