@@ -16,11 +16,11 @@ import { createTestDb } from "./testing";
 
 type TestDb = ReturnType<typeof createTestDb>;
 
-let t: TestDb;
+let testDb: TestDb;
 beforeEach(() => {
-  t = createTestDb();
+  testDb = createTestDb();
 });
-afterEach(() => t.cleanup());
+afterEach(() => testDb.cleanup());
 
 const sha256 = (data: Buffer) =>
   createHash("sha256").update(data).digest("hex");
@@ -28,7 +28,7 @@ const sha256 = (data: Buffer) =>
 function addCaseStudy(
   values: Partial<typeof caseStudy.$inferInsert> = {},
 ): number {
-  const [row] = t.db
+  const [row] = testDb.db
     .insert(caseStudy)
     .values({
       slug: "sample",
@@ -55,14 +55,14 @@ const fullEnglish = {
 };
 
 function addEnglish(caseStudyId: number, status: "draft" | "published") {
-  t.db
+  testDb.db
     .insert(caseStudyTranslation)
     .values({ caseStudyId, status, ...fullEnglish })
     .run();
 }
 
 function publish(caseStudyId: number) {
-  t.db
+  testDb.db
     .update(caseStudy)
     .set({ status: "published" })
     .where(eq(caseStudy.id, caseStudyId))
@@ -86,13 +86,17 @@ function assetValues(caseStudyId: number, kind: "diagram" | "screenshot") {
 
 describe("migrations", () => {
   it("create every table and trigger from an empty database", () => {
-    const names = t.db.$client
+    const names = testDb.db.$client
       .prepare(
         "select type, name from sqlite_master where type in ('table', 'trigger') and name not like 'sqlite_%' and name not like '__drizzle%' order by type, name",
       )
       .all() as { type: string; name: string }[];
 
-    expect(names.filter((n) => n.type === "table").map((n) => n.name)).toEqual([
+    expect(
+      names
+        .filter((entry) => entry.type === "table")
+        .map((entry) => entry.name),
+    ).toEqual([
       "asset",
       "asset_translation",
       "case_study",
@@ -106,14 +110,18 @@ describe("migrations", () => {
       "skill_group_translation",
       "skill_translation",
     ]);
-    expect(names.filter((n) => n.type === "trigger")).toHaveLength(7);
+    expect(names.filter((entry) => entry.type === "trigger")).toHaveLength(7);
   });
 });
 
 describe("shared rules", () => {
   it("starts every item as a draft, with tracking columns", () => {
     const id = addCaseStudy();
-    const row = t.db.select().from(caseStudy).where(eq(caseStudy.id, id)).get();
+    const row = testDb.db
+      .select()
+      .from(caseStudy)
+      .where(eq(caseStudy.id, id))
+      .get();
 
     expect(row?.status).toBe("draft");
     expect(row?.version).toBe(1);
@@ -124,12 +132,12 @@ describe("shared rules", () => {
   it("rejects an unknown status or locale", () => {
     const id = addCaseStudy();
     expect(() =>
-      t.db.$client
+      testDb.db.$client
         .prepare("update case_study set status = 'archived' where id = ?")
         .run(id),
     ).toThrow(/CHECK/);
     expect(() =>
-      t.db.$client
+      testDb.db.$client
         .prepare(
           "insert into case_study_translation (case_study_id, locale) values (?, 'de')",
         )
@@ -157,7 +165,7 @@ describe("shared rules", () => {
 
   it("enforces foreign keys and deletes translations with their item", () => {
     expect(() =>
-      t.db
+      testDb.db
         .insert(caseStudyTranslation)
         .values({ caseStudyId: 999, locale: "en" })
         .run(),
@@ -165,15 +173,15 @@ describe("shared rules", () => {
 
     const id = addCaseStudy();
     addEnglish(id, "draft");
-    t.db.delete(caseStudy).where(eq(caseStudy.id, id)).run();
-    expect(t.db.select().from(caseStudyTranslation).all()).toHaveLength(0);
+    testDb.db.delete(caseStudy).where(eq(caseStudy.id, id)).run();
+    expect(testDb.db.select().from(caseStudyTranslation).all()).toHaveLength(0);
   });
 });
 
 describe("case study", () => {
   it("requires a disclosure, with no default", () => {
     expect(() =>
-      t.db.$client
+      testDb.db.$client
         .prepare(
           "insert into case_study (slug, period_start, team_min, team_max) values ('x', '2024-01', 1, 1)",
         )
@@ -216,7 +224,7 @@ describe("English required to publish", () => {
 
   it("refuses a French translation in place of the English one", () => {
     const id = addCaseStudy();
-    t.db
+    testDb.db
       .insert(caseStudyTranslation)
       .values({
         caseStudyId: id,
@@ -233,7 +241,11 @@ describe("English required to publish", () => {
     const id = addCaseStudy();
     addEnglish(id, "published");
     publish(id);
-    const row = t.db.select().from(caseStudy).where(eq(caseStudy.id, id)).get();
+    const row = testDb.db
+      .select()
+      .from(caseStudy)
+      .where(eq(caseStudy.id, id))
+      .get();
     expect(row?.status).toBe("published");
   });
 
@@ -247,25 +259,25 @@ describe("English required to publish", () => {
     );
 
     expect(() =>
-      t.db
+      testDb.db
         .update(caseStudyTranslation)
         .set({ status: "draft" })
         .where(english)
         .run(),
     ).toThrow(/case_study_requires_published_english/);
     expect(() =>
-      t.db.delete(caseStudyTranslation).where(english).run(),
+      testDb.db.delete(caseStudyTranslation).where(english).run(),
     ).toThrow(/case_study_requires_published_english/);
 
     // Deleting the case study itself still removes everything.
-    t.db.delete(caseStudy).where(eq(caseStudy.id, id)).run();
-    expect(t.db.select().from(caseStudyTranslation).all()).toHaveLength(0);
+    testDb.db.delete(caseStudy).where(eq(caseStudy.id, id)).run();
+    expect(testDb.db.select().from(caseStudyTranslation).all()).toHaveLength(0);
   });
 
   it("requires every English field to publish the translation", () => {
     const id = addCaseStudy();
     expect(() =>
-      t.db
+      testDb.db
         .insert(caseStudyTranslation)
         .values({
           caseStudyId: id,
@@ -280,7 +292,7 @@ describe("English required to publish", () => {
   it("lets an English draft be incomplete", () => {
     const id = addCaseStudy();
     expect(() =>
-      t.db
+      testDb.db
         .insert(caseStudyTranslation)
         .values({ caseStudyId: id, locale: "en", title: "Draft" })
         .run(),
@@ -290,7 +302,7 @@ describe("English required to publish", () => {
   it("publishes a partial French translation, but not without its title and summary", () => {
     const id = addCaseStudy();
     expect(() =>
-      t.db
+      testDb.db
         .insert(caseStudyTranslation)
         .values({
           caseStudyId: id,
@@ -301,7 +313,7 @@ describe("English required to publish", () => {
         .run(),
     ).toThrow(/case_study_translation_required_to_publish/);
 
-    t.db
+    testDb.db
       .insert(caseStudyTranslation)
       .values({
         caseStudyId: id,
@@ -316,7 +328,7 @@ describe("English required to publish", () => {
   it("limits the summary to 200 characters", () => {
     const id = addCaseStudy();
     expect(() =>
-      t.db
+      testDb.db
         .insert(caseStudyTranslation)
         .values({ caseStudyId: id, locale: "en", summary: "a".repeat(201) })
         .run(),
@@ -335,9 +347,9 @@ describe("profile", () => {
   };
 
   it("has a single row", () => {
-    t.db.insert(profile).values(me).run();
+    testDb.db.insert(profile).values(me).run();
     expect(() =>
-      t.db
+      testDb.db
         .insert(profile)
         .values({ ...me, id: 2 })
         .run(),
@@ -345,9 +357,9 @@ describe("profile", () => {
   });
 
   it("requires the English texts to publish, and only the headline in French", () => {
-    t.db.insert(profile).values(me).run();
+    testDb.db.insert(profile).values(me).run();
     expect(() =>
-      t.db
+      testDb.db
         .insert(profileTranslation)
         .values({
           profileId: 1,
@@ -358,7 +370,7 @@ describe("profile", () => {
         .run(),
     ).toThrow(/profile_translation_required_to_publish/);
 
-    t.db
+    testDb.db
       .insert(profileTranslation)
       .values({
         profileId: 1,
@@ -370,9 +382,9 @@ describe("profile", () => {
   });
 
   it("limits the meta description to 160 characters", () => {
-    t.db.insert(profile).values(me).run();
+    testDb.db.insert(profile).values(me).run();
     expect(() =>
-      t.db
+      testDb.db
         .insert(profileTranslation)
         .values({
           profileId: 1,
@@ -386,19 +398,19 @@ describe("profile", () => {
 
 describe("skills", () => {
   it("requires a label in every translation", () => {
-    const [group] = t.db
+    const [group] = testDb.db
       .insert(skillGroup)
       .values({ slug: "front-end" })
       .returning()
       .all();
-    const [row] = t.db
+    const [row] = testDb.db
       .insert(skill)
       .values({ skillGroupId: group!.id })
       .returning()
       .all();
 
     expect(() =>
-      t.db.$client
+      testDb.db.$client
         .prepare(
           "insert into skill_translation (skill_id, locale, label) values (?, 'en', ' ')",
         )
@@ -410,14 +422,14 @@ describe("skills", () => {
 describe("asset", () => {
   it("stores the file with its size and hash", () => {
     const id = addCaseStudy();
-    const [row] = t.db
+    const [row] = testDb.db
       .insert(asset)
       .values(assetValues(id, "diagram"))
       .returning()
       .all();
     expect(Buffer.isBuffer(row?.data)).toBe(true);
 
-    t.db
+    testDb.db
       .insert(assetTranslation)
       .values({ assetId: row!.id, locale: "en", alt: "A placeholder diagram." })
       .run();
@@ -426,13 +438,13 @@ describe("asset", () => {
   it("rejects a size that does not match the file, or a bad hash", () => {
     const id = addCaseStudy();
     expect(() =>
-      t.db
+      testDb.db
         .insert(asset)
         .values({ ...assetValues(id, "diagram"), byteSize: 1 })
         .run(),
     ).toThrow(/asset_byte_size/);
     expect(() =>
-      t.db
+      testDb.db
         .insert(asset)
         .values({ ...assetValues(id, "diagram"), sha256: "abc" })
         .run(),
@@ -442,7 +454,7 @@ describe("asset", () => {
   it("rejects images over 4000 pixels on a side", () => {
     const id = addCaseStudy();
     expect(() =>
-      t.db
+      testDb.db
         .insert(asset)
         .values({ ...assetValues(id, "diagram"), width: 4001 })
         .run(),
@@ -452,16 +464,16 @@ describe("asset", () => {
   it("allows diagrams only on an anonymized case study", () => {
     const id = addCaseStudy({ disclosure: "anonymized" });
     expect(() =>
-      t.db.insert(asset).values(assetValues(id, "screenshot")).run(),
+      testDb.db.insert(asset).values(assetValues(id, "screenshot")).run(),
     ).toThrow(/anonymized_case_study_diagrams_only/);
 
-    const [diagram] = t.db
+    const [diagram] = testDb.db
       .insert(asset)
       .values(assetValues(id, "diagram"))
       .returning()
       .all();
     expect(() =>
-      t.db
+      testDb.db
         .update(asset)
         .set({ kind: "screenshot" })
         .where(eq(asset.id, diagram!.id))
@@ -471,9 +483,9 @@ describe("asset", () => {
 
   it("refuses to anonymize a case study that has screenshots", () => {
     const id = addCaseStudy();
-    t.db.insert(asset).values(assetValues(id, "screenshot")).run();
+    testDb.db.insert(asset).values(assetValues(id, "screenshot")).run();
     expect(() =>
-      t.db
+      testDb.db
         .update(caseStudy)
         .set({ disclosure: "anonymized" })
         .where(eq(caseStudy.id, id))
@@ -494,19 +506,19 @@ describe("document", () => {
   };
 
   it("keeps one CV per language", () => {
-    t.db.insert(document).values(cv).run();
-    t.db
+    testDb.db.insert(document).values(cv).run();
+    testDb.db
       .insert(document)
       .values({ ...cv, locale: "fr", filename: "sample-cv-fr.pdf" })
       .run();
-    expect(() => t.db.insert(document).values(cv).run()).toThrow(/UNIQUE/);
+    expect(() => testDb.db.insert(document).values(cv).run()).toThrow(/UNIQUE/);
   });
 
   it.each(["cv.docx", ".pdf", "folder/cv.pdf"])(
     "rejects the filename %j",
     (filename) => {
       expect(() =>
-        t.db
+        testDb.db
           .insert(document)
           .values({ ...cv, filename })
           .run(),

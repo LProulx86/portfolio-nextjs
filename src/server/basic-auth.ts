@@ -15,14 +15,11 @@ export function credentialsFromEnv(
   return { username: env.BASIC_AUTH_USERNAME || "preview", password };
 }
 
-// Hashing first gives both sides the same length, which timingSafeEqual needs,
-// so the comparison takes the same time whatever the input.
-function sameText(a: string, b: string): boolean {
+function sameText(received: string, expected: string): boolean {
   const hash = (text: string) => createHash("sha256").update(text).digest();
-  return timingSafeEqual(hash(a), hash(b));
+  return timingSafeEqual(hash(received), hash(expected));
 }
 
-/** Checks an `Authorization: Basic ...` header against the expected credentials. */
 export function isAuthorized(
   header: string | null,
   expected: Credentials,

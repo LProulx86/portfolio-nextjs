@@ -114,6 +114,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 | 12 | Deploy the app with preview environments | Foundations | yes |
 | 13 | Database schema and migrations | v0.1 | |
 | 14 | Content data layer | v0.1 | |
+| 68 | Document functions with JSDoc | v0.1 | |
 | 15 | Content import script | v0.1 | yes |
 | 16 | Server security baseline | v0.1 | |
 | 17 | Internationalization: routing, UI messages and language switcher | v0.1 | |
@@ -355,13 +356,29 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Milestone:** v0.1 Public site
 - **Depends on:** 13
 - **Done when:**
-  - [ ] One server-only module, `src/server/content/`, is the only code that reads content. Pages and components call its functions and never use Drizzle directly.
+  - [ ] One server-only module, `src/server/content/`, is the only code that reads content. Pages and components call its functions and never use Drizzle directly, which an ESLint rule enforces.
   - [ ] It provides the profile, the case study list, a case study by slug, the skills and the CV document, each taking a locale.
+  - [ ] A case study comes with its figures (texts and dimensions, without the file), and the files of images and CVs are available to the route handlers that will serve them. An image is available only if its case study is published.
+  - [ ] Skills are shown once the profile is published.
   - [ ] Only published content is returned.
   - [ ] French falls back to English one field at a time, and the result lists the fields that did in `fallbackFields` (see `docs/content-model.md`).
   - [ ] An unknown slug returns nothing, and the page answers with `notFound()`.
   - [ ] Results are checked with zod schemas, which are also the types the pages use.
   - [ ] Integration tests run against a real migrated SQLite database with fake content, covering drafts, fallbacks and unknown slugs.
+
+#### 68. Document functions with JSDoc
+
+- **Labels:** `server`, `docs`
+- **Milestone:** v0.1 Public site
+- **Depends on:** 14
+- **Note:** added after the plan, so its number comes from GitHub. It is done right after 14.
+- **Why:** names describe the code, and JSDoc describes the contract: what a function expects, what it returns, and when it returns `null` or throws. Editors show it on hover and in autocompletion.
+- **Done when:**
+  - [ ] Every exported function in `src/` has a JSDoc block: a one-sentence summary, `@param` for each parameter, `@returns` unless it returns nothing, and `@throws` where it can throw.
+  - [ ] Internal helpers whose behaviour is not obvious from their name get one too.
+  - [ ] Existing comments that repeat the JSDoc are merged into it.
+  - [ ] `docs/workflow.md` states the conventions for new code: JSDoc on exported functions, and descriptive names (no single-letter identifiers).
+  - [ ] No behaviour change: the tests are unchanged and pass.
 
 #### 15. Content import script
 
