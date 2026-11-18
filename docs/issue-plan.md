@@ -114,7 +114,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 | 12 | Deploy the app with preview environments | Foundations | yes |
 | 13 | Database schema and migrations | v0.1 | |
 | 14 | Content data layer | v0.1 | |
-| 68 | Document functions with JSDoc | v0.1 | |
+| 68 | Clean code pass: JSDoc, comments, names and small functions | v0.1 | |
 | 15 | Content import script | v0.1 | yes |
 | 16 | Server security baseline | v0.1 | |
 | 17 | Internationalization: routing, UI messages and language switcher | v0.1 | |
@@ -366,19 +366,22 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] Results are checked with zod schemas, which are also the types the pages use.
   - [ ] Integration tests run against a real migrated SQLite database with fake content, covering drafts, fallbacks and unknown slugs.
 
-#### 68. Document functions with JSDoc
+#### 68. Clean code pass: JSDoc, comments, names and small functions
 
 - **Labels:** `server`, `docs`
 - **Milestone:** v0.1 Public site
 - **Depends on:** 14
 - **Note:** added after the plan, so its number comes from GitHub. It is done right after 14.
-- **Why:** names describe the code, and JSDoc describes the contract: what a function expects, what it returns, and when it returns `null` or throws. Editors show it on hover and in autocompletion.
+- **Why:** the code should explain itself. Names say what things are, small functions say what they do, and JSDoc states the contract: what a function expects, what it returns, and when it returns `null` or throws. Editors show it on hover and in autocompletion.
 - **Done when:**
-  - [ ] Every exported function in `src/` has a JSDoc block: a one-sentence summary, `@param` for each parameter, `@returns` unless it returns nothing, and `@throws` where it can throw.
-  - [ ] Internal helpers whose behaviour is not obvious from their name get one too.
-  - [ ] Existing comments that repeat the JSDoc are merged into it.
-  - [ ] `docs/workflow.md` states the conventions for new code: JSDoc on exported functions, and descriptive names (no single-letter identifiers).
-  - [ ] No behaviour change: the tests are unchanged and pass.
+  - [ ] Every function has a JSDoc block: a one-sentence summary, `@param` for each parameter, `@returns` unless it returns nothing, and `@throws` where it can throw. Types stay in the TypeScript signature. In tests, named helpers are documented, and the callbacks of `describe` and `it` are not.
+  - [ ] ESLint fails on a function without JSDoc or with an undocumented parameter (`eslint-plugin-jsdoc`).
+  - [ ] Comments are kept only where they explain a reason the code cannot show.
+  - [ ] Every name describes itself, with no single-letter identifiers.
+  - [ ] Long functions are split into small functions that do one thing. `src/server/content/reader.ts` is split into one file per subject, and `src/server/content/index.ts` keeps the same exports.
+  - [ ] Applied migrations in `drizzle/` are not changed.
+  - [ ] `docs/workflow.md` states these conventions for new code.
+  - [ ] No behaviour change: the tests keep their assertions and pass.
 
 #### 15. Content import script
 

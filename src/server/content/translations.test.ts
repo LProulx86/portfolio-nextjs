@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickTranslation } from "./fallback";
+import { pickTranslation } from "./translations";
 
 const fields = ["title", "body", "note"] as const;
 const english = { title: "Title", body: "Body", note: null };

@@ -12,11 +12,16 @@ export type Locale = z.infer<typeof localeSchema>;
 const text = z.string().trim().min(1);
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 
-const fallbackFields = <
+/**
+ * Builds the schema of the fields that came from English on a French page.
+ * @param fields The fields that can fall back.
+ * @returns A list of those field names.
+ */
+function fallbackFields<
   const FieldNames extends readonly [string, ...string[]],
->(
-  fields: FieldNames,
-) => z.array(z.enum(fields));
+>(fields: FieldNames) {
+  return z.array(z.enum(fields));
+}
 
 export const PROFILE_TEXT_FIELDS = [
   "headline",

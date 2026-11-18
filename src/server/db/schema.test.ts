@@ -22,9 +22,20 @@ beforeEach(() => {
 });
 afterEach(() => testDb.cleanup());
 
-const sha256 = (data: Buffer) =>
-  createHash("sha256").update(data).digest("hex");
+/**
+ * Hashes a file the way the import script will.
+ * @param data The file.
+ * @returns Its SHA-256 hash, in hexadecimal.
+ */
+function sha256(data: Buffer): string {
+  return createHash("sha256").update(data).digest("hex");
+}
 
+/**
+ * Adds a draft case study with valid defaults.
+ * @param values The values to change from the defaults.
+ * @returns Its id.
+ */
 function addCaseStudy(
   values: Partial<typeof caseStudy.$inferInsert> = {},
 ): number {
@@ -54,6 +65,11 @@ const fullEnglish = {
   result: "Lorem ipsum.",
 };
 
+/**
+ * Adds a complete English translation to a case study.
+ * @param caseStudyId The case study to translate.
+ * @param status The status of the translation.
+ */
 function addEnglish(caseStudyId: number, status: "draft" | "published") {
   testDb.db
     .insert(caseStudyTranslation)
@@ -61,6 +77,10 @@ function addEnglish(caseStudyId: number, status: "draft" | "published") {
     .run();
 }
 
+/**
+ * Publishes a case study.
+ * @param caseStudyId The case study to publish.
+ */
 function publish(caseStudyId: number) {
   testDb.db
     .update(caseStudy)
@@ -69,6 +89,12 @@ function publish(caseStudyId: number) {
     .run();
 }
 
+/**
+ * Builds a valid SVG image for a case study.
+ * @param caseStudyId The case study it belongs to.
+ * @param kind Diagram or screenshot.
+ * @returns The values to insert.
+ */
 function assetValues(caseStudyId: number, kind: "diagram" | "screenshot") {
   const data = Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>");
   return {

@@ -47,6 +47,15 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 The summary is in English, in the imperative, and has no final period: `feat: add the case study page`.
 
+## Code conventions
+
+The code should explain itself.
+
+- **JSDoc on every function**, exported or not: a one-sentence summary, `@param` for each parameter, `@returns` unless it returns nothing, and `@throws` where it can throw. Types stay in the TypeScript signature. In tests, named helpers are documented, and the callbacks of `describe` and `it` are not. ESLint fails on a missing block or an undocumented parameter.
+- **Comments only when they are needed**, to explain a reason the code cannot show. A comment never repeats what the code says.
+- **Names that describe themselves.** No single-letter identifiers, type parameters included: `FieldName`, not `K`.
+- **Small functions** that do one thing. A long function is split into named steps.
+
 ## Pull requests
 
 - The description starts with `Closes #<issue number>`, so merging closes the issue.

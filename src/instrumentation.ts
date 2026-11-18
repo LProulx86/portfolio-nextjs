@@ -1,8 +1,10 @@
-// Next.js calls register() once when a server starts, before it accepts
-// requests. The app applies its database migrations here, in development
-// and in production alike (decision 0006).
+/**
+ * Applies the database migrations when a server starts, before it accepts
+ * requests, in development and in production alike (decision 0006). It does
+ * nothing in the Edge runtime, which has no file system, or during the build,
+ * which has no database.
+ */
 export async function register() {
-  // The Edge runtime has no file system, and the build has no database.
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   if (process.env.NEXT_PHASE === "phase-production-build") return;
 

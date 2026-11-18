@@ -1,3 +1,7 @@
+/**
+ * Renders the home page.
+ * @returns The home page.
+ */
 export default function Home() {
   return (
     <main>
