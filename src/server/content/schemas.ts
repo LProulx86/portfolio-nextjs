@@ -66,7 +66,6 @@ export type CaseStudySummary = z.infer<typeof caseStudySummarySchema>;
 
 export const FIGURE_TEXT_FIELDS = ["alt", "caption"] as const;
 
-
 export const figureSchema = z.object({
   slug: text,
   kind: z.enum(ASSET_KINDS),

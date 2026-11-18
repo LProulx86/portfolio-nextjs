@@ -212,7 +212,6 @@ export const caseStudyTag = sqliteTable(
   (table) => [check("case_study_tag_label", filled(table.label))],
 );
 
-
 export const skillGroup = sqliteTable(
   "skill_group",
   {
