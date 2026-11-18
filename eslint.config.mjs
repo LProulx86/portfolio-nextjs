@@ -6,7 +6,27 @@ import prettier from "eslint-config-prettier/flat";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Last, so formatting is left to Prettier.
+  {
+    files: ["src/app/**", "src/components/**"],
+    ignores: ["src/app/api/health/route.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["drizzle-orm", "drizzle-orm/*", "better-sqlite3"],
+              message: "Read content through @/server/content.",
+            },
+            {
+              group: ["@/server/db", "@/server/db/*", "**/server/db/*"],
+              message: "Read content through @/server/content.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
   globalIgnores([
     ".next/**",

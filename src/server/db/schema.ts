@@ -99,7 +99,7 @@ export const profile = sqliteTable(
     linkedinUrl: text("linkedin_url").notNull(),
     ...tracking,
   },
-  (t) => [check("profile_single_row", sql`${t.id} = 1`)],
+  (table) => [check("profile_single_row", sql`${table.id} = 1`)],
 );
 
 export const profileTranslation = sqliteTable(
@@ -115,19 +115,19 @@ export const profileTranslation = sqliteTable(
     about: text("about"),
     metaDescription: text("meta_description"),
   },
-  (t) => [
-    primaryKey({ columns: [t.profileId, t.locale] }),
-    check("profile_translation_locale", oneOf(t.locale, LOCALES)),
-    check("profile_translation_status", oneOf(t.status, STATUSES)),
+  (table) => [
+    primaryKey({ columns: [table.profileId, table.locale] }),
+    check("profile_translation_locale", oneOf(table.locale, LOCALES)),
+    check("profile_translation_status", oneOf(table.status, STATUSES)),
     check(
       "profile_translation_meta_description_length",
-      sql`${t.metaDescription} is null or length(${t.metaDescription}) <= 160`,
+      sql`${table.metaDescription} is null or length(${table.metaDescription}) <= 160`,
     ),
     check(
       "profile_translation_required_to_publish",
-      sql`${t.status} = 'draft'
-        or (${t.locale} = 'en' and ${allFilled([t.headline, t.intro, t.about, t.metaDescription])})
-        or (${t.locale} = 'fr' and ${filled(t.headline)})`,
+      sql`${table.status} = 'draft'
+        or (${table.locale} = 'en' and ${allFilled([table.headline, table.intro, table.about, table.metaDescription])})
+        or (${table.locale} = 'fr' and ${filled(table.headline)})`,
     ),
   ],
 );
@@ -149,18 +149,18 @@ export const caseStudy = sqliteTable(
     position: position(),
     ...tracking,
   },
-  (t) => [
-    check("case_study_slug", isSlug(t.slug)),
-    check("case_study_status", oneOf(t.status, STATUSES)),
-    check("case_study_disclosure", oneOf(t.disclosure, DISCLOSURES)),
-    check("case_study_period_start", isYearMonth(t.periodStart)),
+  (table) => [
+    check("case_study_slug", isSlug(table.slug)),
+    check("case_study_status", oneOf(table.status, STATUSES)),
+    check("case_study_disclosure", oneOf(table.disclosure, DISCLOSURES)),
+    check("case_study_period_start", isYearMonth(table.periodStart)),
     check(
       "case_study_period_end",
-      sql`${t.periodEnd} is null or (${isYearMonth(t.periodEnd)} and ${t.periodEnd} >= ${t.periodStart})`,
+      sql`${table.periodEnd} is null or (${isYearMonth(table.periodEnd)} and ${table.periodEnd} >= ${table.periodStart})`,
     ),
     check(
       "case_study_team",
-      sql`${t.teamMin} >= 1 and ${t.teamMax} >= ${t.teamMin}`,
+      sql`${table.teamMin} >= 1 and ${table.teamMax} >= ${table.teamMin}`,
     ),
   ],
 );
@@ -182,19 +182,19 @@ export const caseStudyTranslation = sqliteTable(
     result: text("result"),
     metaDescription: text("meta_description"),
   },
-  (t) => [
-    primaryKey({ columns: [t.caseStudyId, t.locale] }),
-    check("case_study_translation_locale", oneOf(t.locale, LOCALES)),
-    check("case_study_translation_status", oneOf(t.status, STATUSES)),
+  (table) => [
+    primaryKey({ columns: [table.caseStudyId, table.locale] }),
+    check("case_study_translation_locale", oneOf(table.locale, LOCALES)),
+    check("case_study_translation_status", oneOf(table.status, STATUSES)),
     check(
       "case_study_translation_summary_length",
-      sql`${t.summary} is null or length(${t.summary}) <= 200`,
+      sql`${table.summary} is null or length(${table.summary}) <= 200`,
     ),
     check(
       "case_study_translation_required_to_publish",
-      sql`${t.status} = 'draft'
-        or (${t.locale} = 'en' and ${allFilled([t.title, t.summary, t.role, t.problem, t.myRole, t.choices, t.result])})
-        or (${t.locale} = 'fr' and ${allFilled([t.title, t.summary])})`,
+      sql`${table.status} = 'draft'
+        or (${table.locale} = 'en' and ${allFilled([table.title, table.summary, table.role, table.problem, table.myRole, table.choices, table.result])})
+        or (${table.locale} = 'fr' and ${allFilled([table.title, table.summary])})`,
     ),
   ],
 );
@@ -209,10 +209,9 @@ export const caseStudyTag = sqliteTable(
     label: text("label").notNull(),
     position: position(),
   },
-  (t) => [check("case_study_tag_label", filled(t.label))],
+  (table) => [check("case_study_tag_label", filled(table.label))],
 );
 
-// Skills. They have no draft state: they are published with the profile.
 
 export const skillGroup = sqliteTable(
   "skill_group",
@@ -222,7 +221,7 @@ export const skillGroup = sqliteTable(
     position: position(),
     ...tracking,
   },
-  (t) => [check("skill_group_slug", isSlug(t.slug))],
+  (table) => [check("skill_group_slug", isSlug(table.slug))],
 );
 
 export const skillGroupTranslation = sqliteTable(
@@ -234,10 +233,10 @@ export const skillGroupTranslation = sqliteTable(
     locale: locale(),
     name: text("name").notNull(),
   },
-  (t) => [
-    primaryKey({ columns: [t.skillGroupId, t.locale] }),
-    check("skill_group_translation_locale", oneOf(t.locale, LOCALES)),
-    check("skill_group_translation_name", filled(t.name)),
+  (table) => [
+    primaryKey({ columns: [table.skillGroupId, table.locale] }),
+    check("skill_group_translation_locale", oneOf(table.locale, LOCALES)),
+    check("skill_group_translation_name", filled(table.name)),
   ],
 );
 
@@ -259,10 +258,10 @@ export const skillTranslation = sqliteTable(
     locale: locale(),
     label: text("label").notNull(),
   },
-  (t) => [
-    primaryKey({ columns: [t.skillId, t.locale] }),
-    check("skill_translation_locale", oneOf(t.locale, LOCALES)),
-    check("skill_translation_label", filled(t.label)),
+  (table) => [
+    primaryKey({ columns: [table.skillId, table.locale] }),
+    check("skill_translation_locale", oneOf(table.locale, LOCALES)),
+    check("skill_translation_label", filled(table.label)),
   ],
 );
 
@@ -285,19 +284,19 @@ export const asset = sqliteTable(
     sha256: text("sha256").notNull(),
     ...tracking,
   },
-  (t) => [
-    check("asset_slug", isSlug(t.slug)),
-    check("asset_kind", oneOf(t.kind, ASSET_KINDS)),
-    check("asset_mime_type", oneOf(t.mimeType, ASSET_MIME_TYPES)),
+  (table) => [
+    check("asset_slug", isSlug(table.slug)),
+    check("asset_kind", oneOf(table.kind, ASSET_KINDS)),
+    check("asset_mime_type", oneOf(table.mimeType, ASSET_MIME_TYPES)),
     check(
       "asset_dimensions",
-      sql`${t.width} between 1 and ${sql.raw(String(MAX_ASSET_SIDE))} and ${t.height} between 1 and ${sql.raw(String(MAX_ASSET_SIDE))}`,
+      sql`${table.width} between 1 and ${sql.raw(String(MAX_ASSET_SIDE))} and ${table.height} between 1 and ${sql.raw(String(MAX_ASSET_SIDE))}`,
     ),
     check(
       "asset_byte_size",
-      sql`${t.byteSize} = length(${t.data}) and ${t.byteSize} between 1 and ${sql.raw(String(MAX_ASSET_BYTES))}`,
+      sql`${table.byteSize} = length(${table.data}) and ${table.byteSize} between 1 and ${sql.raw(String(MAX_ASSET_BYTES))}`,
     ),
-    check("asset_sha256", isSha256(t.sha256)),
+    check("asset_sha256", isSha256(table.sha256)),
   ],
 );
 
@@ -311,10 +310,10 @@ export const assetTranslation = sqliteTable(
     alt: text("alt").notNull(),
     caption: text("caption"),
   },
-  (t) => [
-    primaryKey({ columns: [t.assetId, t.locale] }),
-    check("asset_translation_locale", oneOf(t.locale, LOCALES)),
-    check("asset_translation_alt", filled(t.alt)),
+  (table) => [
+    primaryKey({ columns: [table.assetId, table.locale] }),
+    check("asset_translation_locale", oneOf(table.locale, LOCALES)),
+    check("asset_translation_alt", filled(table.alt)),
   ],
 );
 
@@ -333,19 +332,19 @@ export const document = sqliteTable(
     sha256: text("sha256").notNull(),
     ...tracking,
   },
-  (t) => [
-    unique("document_kind_locale").on(t.kind, t.locale),
-    check("document_kind", oneOf(t.kind, DOCUMENT_KINDS)),
-    check("document_locale", oneOf(t.locale, LOCALES)),
-    check("document_status", oneOf(t.status, STATUSES)),
+  (table) => [
+    unique("document_kind_locale").on(table.kind, table.locale),
+    check("document_kind", oneOf(table.kind, DOCUMENT_KINDS)),
+    check("document_locale", oneOf(table.locale, LOCALES)),
+    check("document_status", oneOf(table.status, STATUSES)),
     check(
       "document_filename",
-      sql`${t.filename} glob '?*.pdf' and ${t.filename} not glob '*[/\\]*'`,
+      sql`${table.filename} glob '?*.pdf' and ${table.filename} not glob '*[/\\]*'`,
     ),
     check(
       "document_byte_size",
-      sql`${t.byteSize} = length(${t.data}) and ${t.byteSize} between 1 and ${sql.raw(String(MAX_DOCUMENT_BYTES))}`,
+      sql`${table.byteSize} = length(${table.data}) and ${table.byteSize} between 1 and ${sql.raw(String(MAX_DOCUMENT_BYTES))}`,
     ),
-    check("document_sha256", isSha256(t.sha256)),
+    check("document_sha256", isSha256(table.sha256)),
   ],
 );

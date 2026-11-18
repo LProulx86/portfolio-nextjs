@@ -134,7 +134,7 @@ Skills are shown in groups, for example "Front end" or "Ways of working".
 
 **`skill_translation`**: `skill_id`, `locale`, `label`. Most labels are the same in both languages ("TypeScript"), and some are not ("Code review" and "Revue de code").
 
-Skills have no draft state. They are published with the profile.
+Skills have no draft state. They are shown once the profile is published, that is once its English translation is. A group or a skill with no English text is left out.
 
 ### Asset
 
