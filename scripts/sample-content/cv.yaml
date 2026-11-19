@@ -1,0 +1,4 @@
+# Fake sample content. There is no French CV, so French pages link to the English one.
+en:
+  status: published
+  file: cv/sample-cv-en.pdf

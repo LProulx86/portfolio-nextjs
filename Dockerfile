@@ -17,7 +17,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 FROM builder-base AS build
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm build
+RUN pnpm build && pnpm content:build
 
 # Production dependencies only, for the final image.
 FROM builder-base AS prod-deps
@@ -35,6 +35,8 @@ COPY --from=build /app/.next ./.next
 COPY package.json next.config.ts ./
 # The app applies these migrations when it starts (src/instrumentation.ts).
 COPY drizzle ./drizzle
+# The content import script, run with fly ssh console (docs/content-import.md).
+COPY --from=build /app/dist ./dist
 USER node
 EXPOSE 3000
 CMD ["node_modules/.bin/next", "start"]

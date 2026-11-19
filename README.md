@@ -120,6 +120,8 @@ pnpm dev
 
 The app opens on [http://localhost:3000](http://localhost:3000). On start, it creates the SQLite file named in `.env` (`data/local.db` by default) and applies the migrations. The file is ignored by git.
 
+The database starts empty. Run `pnpm content:sample` to fill it with fake sample content.
+
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Starts the app in development mode |
@@ -129,6 +131,8 @@ The app opens on [http://localhost:3000](http://localhost:3000). On start, it cr
 | `pnpm db:generate` | Writes a new migration in `drizzle/` after a schema change |
 | `pnpm db:migrate` | Applies the migrations to the local database |
 | `pnpm db:reset` | Deletes the local database and recreates it from the migrations |
+| `pnpm content:sample` | Loads the fake sample content into the local database |
+| `pnpm content:import` | Imports the content folder named by `CONTENT_DIR`, see [content import](docs/content-import.md). Add `--dry-run` to see what would change |
 
 ## Licence
 

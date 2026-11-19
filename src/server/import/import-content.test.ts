@@ -1,0 +1,233 @@
+import { resolve } from "node:path";
+import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createContentReader } from "@/server/content/reader";
+import {
+  asset,
+  caseStudy,
+  caseStudyTranslation,
+  profileTranslation,
+  skill,
+} from "@/server/db/schema";
+import { createTestDb } from "@/server/db/testing";
+import { SAMPLE_CONTENT_DIR } from "./cli";
+import { ContentError } from "./content-error";
+import { importContent } from "./import-content";
+import { readContentSource } from "./read-source";
+import type { ImportReport } from "./report";
+import {
+  createContentFolder,
+  createTestContent,
+  writeTestContent,
+  type TestContent,
+} from "./testing";
+
+type TestDb = ReturnType<typeof createTestDb>;
+let testDb: TestDb;
+let contentFolder: ReturnType<typeof createContentFolder>;
+let content: TestContent;
+
+/**
+ * Writes the test content to its folder, reads it and imports it.
+ * @param dryRun Whether to roll everything back.
+ * @returns What changed.
+ */
+async function runImport(dryRun = false): Promise<ImportReport> {
+  await writeTestContent(contentFolder.folder, content);
+  const source = await readContentSource(contentFolder.folder);
+  return importContent(testDb.db, source, dryRun);
+}
+
+/**
+ * Finds the change of one record in a report.
+ * @param report The report.
+ * @param subject The record, such as "case study named-study".
+ * @returns Its change.
+ */
+function changeFor(report: ImportReport, subject: string) {
+  return report.changes.find((change) => change.subject === subject);
+}
+
+/**
+ * Gives the named case study of the test content, to change it.
+ * @returns Its description.
+ */
+function namedSource() {
+  return content.caseStudies["named-study"];
+}
+
+/**
+ * Reads the stored record of the named case study.
+ * @returns Its row.
+ */
+function namedStudy() {
+  return testDb.db
+    .select()
+    .from(caseStudy)
+    .where(eq(caseStudy.slug, "named-study"))
+    .get()!;
+}
+
+beforeEach(() => {
+  testDb = createTestDb();
+  contentFolder = createContentFolder();
+  content = createTestContent();
+});
+
+afterEach(() => {
+  testDb.cleanup();
+  contentFolder.cleanup();
+});
+
+describe("importContent", () => {
+  it("creates every record, readable from the site", async () => {
+    const report = await runImport();
+
+    expect(report.changes.every((change) => change.action === "created")).toBe(
+      true,
+    );
+    const reader = createContentReader(testDb.db);
+    expect(reader.getProfile("en")?.name).toBe("Test Person");
+    expect(reader.listCaseStudies("en").map((study) => study.slug)).toEqual([
+      "named-study",
+      "anonymized-study",
+    ]);
+    const french = reader.getCaseStudy("named-study", "fr");
+    expect(french?.title).toBe("Étude nommée");
+    expect(french?.fallbackFields).toContain("problem");
+    expect(french?.figures.map((figure) => figure.slug)).toEqual([
+      "named-screen",
+      "named-flow",
+    ]);
+    expect(reader.getCv("fr")).toMatchObject({ locale: "en", fallback: true });
+    expect(reader.getSkills("fr").map((group) => group.name)).toEqual([
+      "Front-end",
+      "Practices",
+    ]);
+  });
+
+  it("changes nothing and creates no duplicate on a second run", async () => {
+    await runImport();
+    const skillCount = testDb.db.select().from(skill).all().length;
+
+    const report = await runImport();
+
+    expect(
+      report.changes.every((change) => change.action === "unchanged"),
+    ).toBe(true);
+    expect(testDb.db.select().from(skill).all()).toHaveLength(skillCount);
+    expect(testDb.db.select().from(caseStudy).all()).toHaveLength(2);
+    expect(namedStudy().version).toBe(1);
+  });
+
+  it("updates what changed and counts a new version", async () => {
+    await runImport();
+    namedSource().tags = ["Vue.js", "Oracle", "Docker"];
+    namedSource().translations.fr!.role = "Développeur";
+
+    const report = await runImport();
+
+    expect(changeFor(report, "case study named-study")).toEqual({
+      subject: "case study named-study",
+      action: "updated",
+      parts: ["fr translation", "tags"],
+    });
+    expect(namedStudy().version).toBe(2);
+  });
+
+  it("writes nothing on a dry run, and reports the same changes", async () => {
+    const report = await runImport(true);
+
+    expect(changeFor(report, "case study named-study")?.action).toBe("created");
+    expect(testDb.db.select().from(caseStudy).all()).toEqual([]);
+  });
+
+  it("deletes a French translation the source no longer has", async () => {
+    await runImport();
+    delete content.profile!.translations.fr;
+
+    const report = await runImport();
+
+    expect(changeFor(report, "profile")).toMatchObject({
+      action: "updated",
+      parts: ["fr translation"],
+    });
+    const locales = testDb.db
+      .select({ locale: profileTranslation.locale })
+      .from(profileTranslation)
+      .all();
+    expect(locales).toEqual([{ locale: "en" }]);
+  });
+
+  it("keeps and reports a case study the folder no longer has", async () => {
+    await runImport();
+    delete content.caseStudies["anonymized-study"];
+
+    const report = await runImport();
+
+    expect(report.notInSource).toEqual([
+      "case study anonymized-study",
+      "image anonymized-flow",
+    ]);
+    expect(testDb.db.select().from(caseStudy).all()).toHaveLength(2);
+  });
+
+  it("leaves a section alone when its file is absent", async () => {
+    await runImport();
+    content.skills = undefined;
+
+    const report = await runImport();
+
+    expect(changeFor(report, "skill group front-end")).toBeUndefined();
+    expect(testDb.db.select().from(skill).all()).toHaveLength(3);
+  });
+
+  it("unpublishes a case study, then publishes it again", async () => {
+    await runImport();
+    namedSource().status = "draft";
+    namedSource().translations.en.status = "draft";
+    await runImport();
+    expect(namedStudy().status).toBe("draft");
+
+    namedSource().status = "published";
+    namedSource().translations.en.status = "published";
+    const report = await runImport();
+
+    expect(namedStudy().status).toBe("published");
+    expect(changeFor(report, "case study named-study")?.parts).toEqual([
+      "en translation",
+      "published",
+    ]);
+  });
+
+  it("explains a refusal of the database and writes nothing", async () => {
+    await runImport();
+    namedSource().disclosure = "anonymized";
+    namedSource().assets = namedSource().assets!.filter(
+      (image) => image.kind === "diagram",
+    );
+    namedSource().translations.en.title = "Changed title";
+
+    await expect(runImport()).rejects.toThrow(
+      new ContentError(
+        "An anonymized case study can only have diagrams, and the database still has a screenshot for it.",
+      ),
+    );
+    const titles = testDb.db
+      .select({ title: caseStudyTranslation.title })
+      .from(caseStudyTranslation)
+      .where(eq(caseStudyTranslation.caseStudyId, namedStudy().id))
+      .all()
+      .map((row) => row.title);
+    expect(titles).toContain("Named study");
+    expect(testDb.db.select().from(asset).all()).toHaveLength(3);
+  });
+});
+
+describe("the committed sample content", () => {
+  it("stays valid and imports without errors", async () => {
+    const source = await readContentSource(resolve(SAMPLE_CONTENT_DIR));
+    const report = importContent(testDb.db, source, false);
+    expect(report.changes.length).toBeGreaterThan(0);
+  });
+});

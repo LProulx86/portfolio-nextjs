@@ -5,3 +5,4 @@ data/
 # Hand-written documentation and the design mockup are not reformatted.
 *.md
 docs/design portfolio.html
+dist/
