@@ -1,0 +1,47 @@
+# Fake sample content. The folder name is the slug.
+status: published
+disclosure: named
+position: 1
+periodStart: "2023-01"
+periodEnd: "2024-06"
+teamMin: 2
+teamMax: 3
+tags: [Sample framework, TypeScript, SQLite]
+translations:
+  en:
+    status: published
+    title: Sample case study
+    summary: A sample case study, with a screenshot and a diagram, to develop the pages.
+    role: Sample role
+    problem: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+
+      ![](asset:sample-named-screen)
+    myRole: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    choices: |
+      Lorem ipsum dolor sit amet. See the [other sample](/work/sample-anonymized).
+
+      ![](asset:sample-named-flow)
+    result: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+  fr:
+    status: published
+    title: Étude de cas d'exemple
+    summary: Une étude de cas d'exemple, avec une capture d'écran et un diagramme.
+assets:
+  - slug: sample-named-screen
+    file: screen.png
+    kind: screenshot
+    translations:
+      en:
+        {
+          alt: Sample screenshot showing three empty rows.,
+          caption: Fig. 1 · Sample screenshot.,
+        }
+      fr: { alt: Capture d'écran d'exemple montrant trois rangées vides. }
+  - slug: sample-named-flow
+    file: flow.svg
+    kind: diagram
+    translations:
+      en: { alt: "Sample diagram with three boxes, A, B and C, in a row." }

@@ -1,0 +1,201 @@
+import { and, asc, eq, notInArray } from "drizzle-orm";
+import type { Db } from "@/server/db/open";
+import {
+  asset,
+  assetTranslation,
+  caseStudy,
+  caseStudyTag,
+  caseStudyTranslation,
+} from "@/server/db/schema";
+import type { AssetContent, CaseStudyContent } from "./read-source";
+import { changeOf, type Change, type ImportReport } from "./report";
+import { settleRecord, syncRow, syncTranslations } from "./rows";
+
+/**
+ * Replaces the tags of a case study when the source lists different ones.
+ * @param db The database to write.
+ * @param caseStudyId The case study.
+ * @param wanted The tags from the source, in order.
+ * @returns True when the tags were replaced.
+ */
+function syncTags(db: Db, caseStudyId: number, wanted: string[]): boolean {
+  const stored = db
+    .select({ label: caseStudyTag.label })
+    .from(caseStudyTag)
+    .where(eq(caseStudyTag.caseStudyId, caseStudyId))
+    .orderBy(asc(caseStudyTag.position), asc(caseStudyTag.id))
+    .all()
+    .map(({ label }) => label);
+  if (stored.join("\n") === wanted.join("\n")) return false;
+
+  db.delete(caseStudyTag)
+    .where(eq(caseStudyTag.caseStudyId, caseStudyId))
+    .run();
+  if (wanted.length > 0) {
+    db.insert(caseStudyTag)
+      .values(
+        wanted.map((label, position) => ({ caseStudyId, label, position })),
+      )
+      .run();
+  }
+  return true;
+}
+
+/**
+ * Writes one image of a case study and its texts.
+ * @param db The database to write.
+ * @param caseStudyId The case study it belongs to.
+ * @param source The image from case-study.yaml, with its prepared file.
+ * @returns What changed.
+ */
+function writeAsset(db: Db, caseStudyId: number, source: AssetContent): Change {
+  const where = eq(asset.slug, source.slug);
+  const row = syncRow(db, asset, where, {
+    slug: source.slug,
+    caseStudyId,
+    kind: source.kind,
+    ...source.image,
+  });
+  const { id } = db.select({ id: asset.id }).from(asset).where(where).get()!;
+
+  const changedParts = syncTranslations(
+    db,
+    assetTranslation,
+    (locale) =>
+      and(
+        eq(assetTranslation.assetId, id),
+        eq(assetTranslation.locale, locale),
+      )!,
+    (locale) => {
+      const translation = source.translations[locale];
+      return translation && { assetId: id, locale, ...translation };
+    },
+  );
+  if (row === "updated") changedParts.unshift("file or details");
+
+  const action = settleRecord(db, asset, where, row, changedParts);
+  return changeOf(`image ${source.slug}`, action, changedParts);
+}
+
+/**
+ * Writes the main record of a case study. It stays a draft until its
+ * translations are written, because the database refuses to publish a case
+ * study without a published English translation.
+ * @param db The database to write.
+ * @param source The case study.
+ * @returns What happened to the record, and whether it must be published once
+ * its translations are written.
+ */
+function writeCaseStudyFacts(db: Db, source: CaseStudyContent) {
+  const where = eq(caseStudy.slug, source.slug);
+  const stored = db
+    .select({ status: caseStudy.status })
+    .from(caseStudy)
+    .where(where)
+    .get();
+  const staysPublished =
+    stored?.status === "published" && source.status === "published";
+
+  const row = syncRow(db, caseStudy, where, {
+    slug: source.slug,
+    status: staysPublished ? "published" : "draft",
+    disclosure: source.disclosure,
+    position: source.position,
+    periodStart: source.periodStart,
+    periodEnd: source.periodEnd,
+    teamMin: source.teamMin,
+    teamMax: source.teamMax,
+  });
+  const publishAfter = source.status === "published" && !staysPublished;
+  return { where, row, publishAfter };
+}
+
+/**
+ * Writes one case study, its translations, tags and images.
+ * @param db The database to write.
+ * @param source The case study from its folder.
+ * @returns What changed, the case study first and then its images.
+ */
+function writeCaseStudy(db: Db, source: CaseStudyContent): Change[] {
+  const { where, row, publishAfter } = writeCaseStudyFacts(db, source);
+  const { id } = db
+    .select({ id: caseStudy.id })
+    .from(caseStudy)
+    .where(where)
+    .get()!;
+
+  const changedParts = syncTranslations(
+    db,
+    caseStudyTranslation,
+    (locale) =>
+      and(
+        eq(caseStudyTranslation.caseStudyId, id),
+        eq(caseStudyTranslation.locale, locale),
+      )!,
+    (locale) => {
+      const translation = source.translations[locale];
+      return translation && { caseStudyId: id, locale, ...translation };
+    },
+  );
+  if (row === "updated") changedParts.unshift("details");
+  if (syncTags(db, id, source.tags)) changedParts.push("tags");
+  if (publishAfter) {
+    db.update(caseStudy).set({ status: "published" }).where(where).run();
+    if (row !== "created") changedParts.push("published");
+  }
+
+  const action = settleRecord(db, caseStudy, where, row, changedParts);
+  const assetChanges = source.assets.map((image) => writeAsset(db, id, image));
+  return [
+    changeOf(`case study ${source.slug}`, action, changedParts),
+    ...assetChanges,
+  ];
+}
+
+/**
+ * Lists the case studies and images the database has and the source does not.
+ * @param db The database to read.
+ * @param studies The case studies from the source.
+ * @returns Their descriptions, for the report.
+ */
+function findNotInSource(db: Db, studies: CaseStudyContent[]): string[] {
+  const studySlugs = studies.map((study) => study.slug);
+  const assetSlugs = studies.flatMap((study) =>
+    study.assets.map((image) => image.slug),
+  );
+  const missingStudies = db
+    .select({ slug: caseStudy.slug })
+    .from(caseStudy)
+    .where(
+      studySlugs.length > 0
+        ? notInArray(caseStudy.slug, studySlugs)
+        : undefined,
+    )
+    .all()
+    .map(({ slug }) => `case study ${slug}`);
+  const missingImages = db
+    .select({ slug: asset.slug })
+    .from(asset)
+    .where(
+      assetSlugs.length > 0 ? notInArray(asset.slug, assetSlugs) : undefined,
+    )
+    .all()
+    .map(({ slug }) => `image ${slug}`);
+  return [...missingStudies, ...missingImages];
+}
+
+/**
+ * Writes every case study of the case-studies folder.
+ * @param db The database to write.
+ * @param studies The case studies.
+ * @returns What changed, and what the folder no longer has.
+ */
+export function writeCaseStudies(
+  db: Db,
+  studies: CaseStudyContent[],
+): ImportReport {
+  return {
+    changes: studies.flatMap((study) => writeCaseStudy(db, study)),
+    notInSource: findNotInSource(db, studies),
+  };
+}

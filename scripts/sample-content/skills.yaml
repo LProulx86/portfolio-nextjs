@@ -1,0 +1,11 @@
+# Fake sample content. The order of the groups and of the skills is the display order.
+- slug: sample-front-end
+  name: { en: Sample front end, fr: Front-end d'exemple }
+  skills:
+    - { en: TypeScript }
+    - { en: Sample framework }
+- slug: sample-ways-of-working
+  name: { en: Sample ways of working }
+  skills:
+    - { en: Code review, fr: Revue de code }
+    - { en: Sample practice }

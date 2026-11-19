@@ -1,0 +1,36 @@
+# Fake sample content. An anonymized case study can only have diagrams.
+status: published
+disclosure: anonymized
+position: 2
+periodStart: "2024-09"
+teamMin: 3
+teamMax: 3
+tags: [Sample platform, PHP]
+translations:
+  en:
+    status: published
+    title: Sample anonymized case study
+    summary: A sample anonymized case study, still ongoing, with one diagram.
+    role: Sample lead role
+    problem: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    myRole: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    choices: |
+      Lorem ipsum dolor sit amet.
+
+      ![](asset:sample-anonymized-architecture)
+    result: |
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    metaDescription: A sample anonymized case study.
+assets:
+  - slug: sample-anonymized-architecture
+    file: architecture.svg
+    kind: diagram
+    translations:
+      en:
+        {
+          alt: Sample diagram with three boxes in a row.,
+          caption: Fig. 1 · Sample architecture.,
+        }
+      fr: { alt: Diagramme d'exemple avec trois boîtes en rangée. }
