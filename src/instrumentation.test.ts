@@ -48,4 +48,40 @@ describe("onRequestError", () => {
     expect(line).not.toContain("ada@example.com");
     expect(line).not.toContain("secret");
   });
+
+  it("drops a request ID that is not safe", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    await onRequestError(
+      new Error("failed"),
+      { path: "/", method: "GET", headers: { "x-request-id": "a b" } },
+      CONTEXT,
+    );
+
+    expect(
+      JSON.parse(consoleError.mock.calls[0][0] as string),
+    ).not.toHaveProperty("requestId");
+  });
+
+  it("ignores the visitor's x-request-id when the proxy itself failed", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    await onRequestError(
+      new Error("failed"),
+      {
+        path: "/",
+        method: "GET",
+        headers: { "x-request-id": "forged", "fly-request-id": "01FLY-yul" },
+      },
+      { ...CONTEXT, routeType: "proxy" },
+    );
+
+    expect(JSON.parse(consoleError.mock.calls[0][0] as string)).toMatchObject({
+      requestId: "01FLY-yul",
+    });
+  });
 });

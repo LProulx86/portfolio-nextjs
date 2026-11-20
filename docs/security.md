@@ -16,15 +16,19 @@ the server, assuming the request was forged by hand.
 3. **Rate-limit** what a visitor can repeat, such as the contact form and
    sign-in. Create one limiter per action, at module level, with
    `createRateLimiter` and its rule (`CONTACT_RATE_LIMIT`,
-   `SIGN_IN_RATE_LIMIT`), keyed by `clientAddress(headers)`.
+   `SIGN_IN_RATE_LIMIT`), keyed by `clientKey(headers)`.
 4. **Return refusals without the values received.** `parseInput` gives the
-   field and the zod code only, which the page translates.
-5. **Log with `logger`** from `@/server/logger`, with the request ID read from
-   the `x-request-id` header. Never log a secret, a form value or a message,
-   even if the logger hides the usual keys.
-6. **Let unexpected errors throw.** The visitor sees the generic error page,
+   field and the zod code only, which the page translates. An empty field
+   means the whole input, such as an unknown field.
+5. **Limit the body of a route handler yourself.** The 100 KB limit only
+   covers Server Actions, and the proxy silently cuts a body past 200 KB.
+   Refuse a `Content-Length` over the expected size before reading the body.
+6. **Log with `logger`** from `@/server/logger`, with the request ID read from
+   the `x-request-id` header through `safeRequestId`. Never log a secret, a
+   form value or a message, even if the logger hides the usual keys.
+7. **Let unexpected errors throw.** The visitor sees the generic error page,
    and `onRequestError` logs the error with its digest and the request ID.
-7. **Add tests for rejected input**: missing fields, wrong types, unknown
+8. **Add tests for rejected input**: missing fields, wrong types, unknown
    fields, texts that are too long, too many attempts.
 
 ## What is in place
@@ -59,7 +63,10 @@ which Cache Components cannot prerender. Next.js needs `'unsafe-inline'` for
 its inline scripts and React needs `'unsafe-eval'` in development only.
 Everything else is strict: `default-src 'self'`, `object-src 'none'`,
 `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, no other
-origin. The risk of `'unsafe-inline'` stays low because the site renders no
+origin. It has no `upgrade-insecure-requests`: every source is the page's own
+origin, so HTTPS pages already load everything over HTTPS, and the directive
+would break a production build served over plain HTTP, such as the Docker
+image opened from another device. The risk of `'unsafe-inline'` stays low because the site renders no
 HTML written by visitors and no raw HTML from Markdown, and loads no third
 party script. Adding an outside service (analytics, fonts, embeds) means
 adding its origin here.
@@ -71,17 +78,29 @@ When the domain is bought (issue #35), HSTS gets `includeSubDomains`, and
 
 - Server Actions accept 100 KB bodies (`serverActions.bodySizeLimit` in
   `next.config.ts`). Raise it for the admin uploads (v0.2), leaving 10 to
-  20 KB for multipart overhead.
+  20 KB for multipart overhead, and raise `proxyClientMaxBodySize` with it.
+- The proxy keeps up to 200 KB of each body in memory
+  (`proxyClientMaxBodySize`) and silently cuts the rest. It stays above the
+  action limit, so a larger body is refused rather than cut.
+- Route handlers have no limit of their own: see the checklist.
 - Each schema sets the `max` of its texts and lists.
 
 ### Rate limits
 
 `createRateLimiter` counts attempts per key in fixed windows, in memory. That
 suits the single Fly machine: a restart resets the counts. With several
-machines, the counts would move to a SQLite table. The key is the address in
-`Fly-Client-IP`, which the Fly proxy sets. `X-Forwarded-For` is never read,
-since a visitor can write it. Outside Fly, every request shares the key
-`unknown`.
+machines, the counts would move to a SQLite table.
+
+- `clientKey` reads the address in `Fly-Client-IP`, which the Fly proxy sets.
+  `X-Forwarded-For` is never read, since a visitor can write it.
+- An IPv4 address is one key. An IPv6 address counts with its whole /64
+  network, since one host usually owns it and could otherwise change address
+  on every attempt.
+- Outside Fly, every request shares the key `local`. On Fly, a missing address
+  is logged and shares the key `unknown`.
+- A live window is never forgotten. Past 10,000 live keys, a new key is
+  refused until the oldest window ends, so a flood of new addresses cannot
+  reset the count of a blocked one.
 
 ### Errors
 
@@ -91,16 +110,34 @@ error with that digest, so no stack trace or database message reaches the
 visitor. Route handlers return a generic body, such as `{ "ok": false }` for
 the health check.
 
+### Health check
+
+`/api/health` runs a query on the database, and answers 503 when it fails. Fly
+calls it after each deploy and every 15 seconds, and sends no traffic to a
+machine that fails it. It is the only path the password does not cover, so
+Fly can call it.
+
+The handler calls `await connection()` before its query. better-sqlite3 is
+synchronous, so Next.js cannot tell that the handler reads data, and would
+otherwise run it once at build and serve that answer forever. Any route
+handler that reads the database without a request API (`headers()`,
+`cookies()`, the request body) needs the same call.
+
 ### Logs and request IDs
 
 - The proxy gives each request an ID: `Fly-Request-Id` on Fly, which the Fly
   logs show too, or a new UUID. An ID sent by the visitor is ignored. It is
-  passed to the app in `x-request-id` and returned in the response. The
-  health check, which the proxy skips, reads `Fly-Request-Id` itself.
+  passed to the app in `x-request-id` and returned in the response. The proxy
+  runs on every path, the health check included (without the password), so an
+  `x-request-id` sent by the visitor never gets through.
 - `logger` writes one JSON line per event to the console, which Fly
-  collects. It replaces the values of keys that hold secrets (`password`,
-  `secret`, `token`, `authorization`, `cookie`, `apikey`) or visitor text
-  (`body`, `message`, `content`, `text`, `email`), and cuts long texts.
+  collects. It hides a field when a word of its name marks a secret
+  (`password`, `secret`, `token`, `authorization`, `cookie`, `apikey`) or a
+  visitor's text (`body`, `message`, `content`, `text`, `email`, `phone`), so
+  `senderEmail` and `contactMessage` are hidden too. It cuts texts past 1,000
+  characters and lists past 50 items, and writes dates, addresses and binary
+  data in a short form. Its own `time`, `level` and `event` always win over a
+  field of the same name.
 - `onRequestError` in `src/instrumentation.ts` logs every server error with
   the request ID, the method, the path without its query string, the route
   and the error.

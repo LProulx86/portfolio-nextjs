@@ -90,4 +90,40 @@ describe("formDataToObject", () => {
       issues: [{ field: "email", code: "invalid_type" }],
     });
   });
+
+  it("keeps __proto__ as a field, which a strict schema refuses", () => {
+    for (const values of [["x"], ["x", "y"]]) {
+      const formData = new FormData();
+      formData.append("name", "Ada");
+      formData.append("email", "ada@example.com");
+      formData.append("message", "Hello");
+      for (const value of values) formData.append("__proto__", value);
+
+      const fields = formDataToObject(formData);
+
+      expect(Object.getPrototypeOf(fields)).toBe(Object.prototype);
+      expect(Object.keys(fields)).toContain("__proto__");
+      expect(parseInput(contactSchema, fields)).toEqual({
+        ok: false,
+        issues: [{ field: "", code: "unrecognized_keys" }],
+      });
+    }
+  });
+});
+
+describe("parseInput, on a record schema", () => {
+  it("does not repeat a key that is not a field name", () => {
+    const labels = z.record(z.string(), z.string().max(5));
+    const result = parseInput(labels, {
+      title: "too long",
+      [`${SECRET_VALUE} with spaces`]: "too long",
+    });
+    expect(result).toEqual({
+      ok: false,
+      issues: [
+        { field: "title", code: "too_big" },
+        { field: "*", code: "too_big" },
+      ],
+    });
+  });
 });

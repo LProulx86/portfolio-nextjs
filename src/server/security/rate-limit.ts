@@ -30,31 +30,24 @@ export const SIGN_IN_RATE_LIMIT: RateLimitRule = {
   windowMs: 15 * MINUTE,
 };
 
-/** Past this many keys, the oldest are forgotten, so memory stays bounded. */
+/** Past this many live windows, new keys are refused. */
 export const MAX_TRACKED_KEYS = 10_000;
 
 /**
- * Removes the windows that are over, then the oldest ones if there are still
- * too many.
- * @param windows The windows, by key, oldest first.
+ * Gives the seconds left before a time.
+ * @param resetAt The time.
  * @param now The current time.
+ * @returns The seconds, rounded up.
  */
-function forgetOldWindows(windows: Map<string, Window>, now: number): void {
-  for (const [key, window] of windows) {
-    if (window.resetAt <= now) windows.delete(key);
-  }
-  for (const key of windows.keys()) {
-    if (windows.size < MAX_TRACKED_KEYS) break;
-    windows.delete(key);
-  }
+function secondsUntil(resetAt: number, now: number): number {
+  return Math.ceil((resetAt - now) / 1000);
 }
 
 /**
- * Creates a rate limiter that counts attempts per key, in fixed windows. It
- * keeps its counts in memory, which suits the single Fly machine: a restart
- * resets them.
+ * Creates a rate limiter that counts attempts per key, in fixed windows, in
+ * memory.
  * @param rule How many attempts per window.
- * @param clock Gives the current time, to control it in tests.
+ * @param clock Gives the current time.
  * @returns The limiter. check() counts one attempt and says whether it may go
  * on.
  */
@@ -65,23 +58,42 @@ export function createRateLimiter(
   const windows = new Map<string, Window>();
 
   /**
+   * Removes the windows that have ended, from the front of the map.
+   * @param now The current time.
+   */
+  function removeEndedWindows(now: number): void {
+    for (const [key, window] of windows) {
+      if (window.resetAt > now) return;
+      windows.delete(key);
+    }
+  }
+
+  /**
    * Counts one attempt of a key.
-   * @param key Who is trying, usually the client address.
+   * @param key Who is trying, from clientKey().
    * @returns Whether the attempt may go on.
    */
   function check(key: string): RateLimitResult {
     const now = clock();
+    removeEndedWindows(now);
+
     let window = windows.get(key);
-    if (!window || window.resetAt <= now) {
-      if (windows.size >= MAX_TRACKED_KEYS) forgetOldWindows(windows, now);
-      windows.delete(key);
+    if (!window) {
+      if (windows.size >= MAX_TRACKED_KEYS) {
+        const [oldest] = windows.values();
+        return {
+          allowed: false,
+          retryAfterSeconds: secondsUntil(oldest.resetAt, now),
+        };
+      }
       window = { count: 0, resetAt: now + rule.windowMs };
       windows.set(key, window);
     }
+
     if (window.count >= rule.limit) {
       return {
         allowed: false,
-        retryAfterSeconds: Math.ceil((window.resetAt - now) / 1000),
+        retryAfterSeconds: secondsUntil(window.resetAt, now),
       };
     }
     window.count += 1;

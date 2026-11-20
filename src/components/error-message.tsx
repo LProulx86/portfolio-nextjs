@@ -1,6 +1,7 @@
+"use client";
+
 /**
- * Reads the digest Next.js gives a server error, which matches the line the
- * server logged.
+ * Reads the digest Next.js gives a server error.
  * @param error What was thrown.
  * @returns The digest, or undefined.
  */
@@ -10,8 +11,7 @@ export function errorReference(error: unknown): string | undefined {
 }
 
 /**
- * Shows a generic message, never the error itself, so no stack trace or
- * database message reaches the visitor. Styled with the design (issue #18).
+ * Shows a generic message and the error digest, never the error itself.
  * @param props The message props.
  * @param props.error What was thrown.
  * @param props.retry Renders the page again.
