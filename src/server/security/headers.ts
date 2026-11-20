@@ -3,10 +3,7 @@ export type Header = { key: string; value: string };
 const ONE_YEAR_IN_SECONDS = 365 * 24 * 60 * 60;
 
 /**
- * Builds the Content Security Policy. It has no nonce: a nonce makes every page
- * dynamic, which Cache Components cannot prerender. Next.js needs
- * 'unsafe-inline' for its inline scripts, and React needs 'unsafe-eval' in
- * development only.
+ * Builds the Content Security Policy, without a nonce.
  * @param production Whether the site runs in production.
  * @returns The policy, on one line.
  */
@@ -26,14 +23,11 @@ export function contentSecurityPolicy(production: boolean): string {
     "form-action 'self'",
     "frame-ancestors 'none'",
   ];
-  // Local development runs on plain HTTP.
-  if (production) directives.push("upgrade-insecure-requests");
   return directives.join("; ");
 }
 
 /**
- * Lists the security headers of every response. docs/security.md explains each
- * one.
+ * Lists the security headers of every response.
  * @param production Whether the site runs in production.
  * @returns The headers.
  */
@@ -43,7 +37,6 @@ export function securityHeaders(production: boolean): Header[] {
       key: "Content-Security-Policy",
       value: contentSecurityPolicy(production),
     },
-    // includeSubDomains and preload wait for the domain (issue #35).
     {
       key: "Strict-Transport-Security",
       value: `max-age=${ONE_YEAR_IN_SECONDS}`,
@@ -55,7 +48,6 @@ export function securityHeaders(production: boolean): Header[] {
       value:
         "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
     },
-    // Older browsers ignore frame-ancestors.
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   ];

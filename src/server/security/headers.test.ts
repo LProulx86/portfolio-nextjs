@@ -28,9 +28,8 @@ describe("contentSecurityPolicy", () => {
     expect(contentSecurityPolicy(false)).toContain("'unsafe-eval'");
   });
 
-  it("upgrades insecure requests in production only", () => {
-    expect(contentSecurityPolicy(true)).toContain("upgrade-insecure-requests");
-    expect(contentSecurityPolicy(false)).not.toContain(
+  it("does not upgrade requests, so a production build works over HTTP", () => {
+    expect(contentSecurityPolicy(true)).not.toContain(
       "upgrade-insecure-requests",
     );
   });

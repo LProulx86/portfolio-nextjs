@@ -3,8 +3,7 @@
 import { ErrorMessage } from "@/components/error-message";
 
 /**
- * Replaces the whole document when the root layout fails, so it brings its own
- * html and body.
+ * Replaces the whole document when the root layout fails.
  * @param props The error props from Next.js.
  * @param props.error What was thrown.
  * @param props.retry Renders the page again.

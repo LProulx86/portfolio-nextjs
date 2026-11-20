@@ -67,16 +67,33 @@ describe("createRateLimiter", () => {
     expect(limiter.check("1.2.3.4")).toEqual({ allowed: true, remaining: 2 });
   });
 
-  it("forgets the oldest keys past its maximum", () => {
-    const { clock } = createClock();
+  it("keeps a blocked key blocked through a flood of new keys", () => {
+    const { clock, advance } = createClock();
     const limiter = createRateLimiter({ limit: 1, windowMs: 60_000 }, clock);
-    limiter.check("first");
-    expect(limiter.check("first").allowed).toBe(false);
+    limiter.check("blocked");
 
+    for (let index = 0; index < MAX_TRACKED_KEYS; index++) {
+      advance(1);
+      limiter.check(`key-${index}`);
+    }
+
+    expect(limiter.check("blocked").allowed).toBe(false);
+  });
+
+  it("refuses new keys while full, until the oldest window ends", () => {
+    const { clock, advance } = createClock();
+    const limiter = createRateLimiter({ limit: 1, windowMs: 60_000 }, clock);
     for (let index = 0; index < MAX_TRACKED_KEYS; index++) {
       limiter.check(`key-${index}`);
     }
 
-    expect(limiter.check("first").allowed).toBe(true);
+    advance(20_000);
+    expect(limiter.check("newcomer")).toEqual({
+      allowed: false,
+      retryAfterSeconds: 40,
+    });
+
+    advance(40_000);
+    expect(limiter.check("newcomer")).toEqual({ allowed: true, remaining: 0 });
   });
 });

@@ -7,14 +7,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     serverActions: {
-      // Nothing uploads through a Server Action yet. Raise it for the admin
-      // uploads (v0.2).
       bodySizeLimit: "100kb",
     },
+    proxyClientMaxBodySize: "200kb",
   },
   /**
-   * Sets the response headers of every page. Nothing is indexed until the
-   * site goes public (issue #35).
+   * Sets the security and no-index headers of every path.
    * @returns The header rules.
    */
   async headers() {

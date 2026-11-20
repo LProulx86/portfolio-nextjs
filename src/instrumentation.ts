@@ -1,10 +1,8 @@
 import type { Instrumentation } from "next";
 
 /**
- * Applies the database migrations when a server starts, before it accepts
- * requests, in development and in production alike (decision 0006). It does
- * nothing in the Edge runtime, which has no file system, or during the build,
- * which has no database.
+ * Applies the database migrations when a Node.js server starts, before it
+ * accepts requests. It does nothing in the Edge runtime or during the build.
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
@@ -16,9 +14,8 @@ export async function register() {
 }
 
 /**
- * Logs every error the server catches, with the request ID. The visitor only
- * sees the generic error page, with the digest to match this line. The query
- * string is left out, since it may carry what a visitor typed.
+ * Logs every error the server catches, with the request ID, the method, the
+ * path without its query string, the route and the error.
  * @param error What was thrown.
  * @param request The request that failed.
  * @param context Where it failed.
@@ -30,10 +27,14 @@ export const onRequestError: Instrumentation.onRequestError = async (
 ) => {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
-  const { logger } = await import("./server/logger");
-  const { REQUEST_ID_HEADER } = await import("./server/security/request");
+  const [{ logger }, { REQUEST_ID_HEADER, safeRequestId }] = await Promise.all([
+    import("./server/logger"),
+    import("./server/security/request"),
+  ]);
+  const idHeader =
+    context.routeType === "proxy" ? "fly-request-id" : REQUEST_ID_HEADER;
   logger.error("request_failed", {
-    requestId: request.headers[REQUEST_ID_HEADER],
+    requestId: safeRequestId(request.headers[idHeader]),
     method: request.method,
     path: request.path.split("?")[0],
     routePath: context.routePath,
