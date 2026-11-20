@@ -1,3 +1,4 @@
+import "server-only";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/server/db/open";
 import { document } from "@/server/db/schema";

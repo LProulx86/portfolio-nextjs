@@ -1,3 +1,4 @@
+import "server-only";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/server/db/open";
 import { profile, profileTranslation } from "@/server/db/schema";

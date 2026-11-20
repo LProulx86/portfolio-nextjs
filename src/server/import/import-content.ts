@@ -1,3 +1,4 @@
+import "server-only";
 import type { Db } from "@/server/db/open";
 import { ContentError } from "./content-error";
 import type { ContentSource } from "./read-source";
