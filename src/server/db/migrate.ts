@@ -1,3 +1,4 @@
+import "server-only";
 import { join } from "node:path";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import type { Db } from "./open";

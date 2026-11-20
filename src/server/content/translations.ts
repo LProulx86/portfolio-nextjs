@@ -1,3 +1,4 @@
+import "server-only";
 import type { Locale } from "./schemas";
 
 type FieldTexts<FieldName extends string> = {

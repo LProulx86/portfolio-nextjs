@@ -1,3 +1,4 @@
+import "server-only";
 import type { RowChange } from "./rows";
 
 /** What happened to one record. It names the record and its parts, never their text. */

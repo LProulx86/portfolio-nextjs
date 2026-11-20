@@ -1,3 +1,5 @@
+import "server-only";
+
 const FORBIDDEN_SVG_PARTS = [
   { pattern: /<script/i, reason: "a <script> element" },
   { pattern: /<foreignObject/i, reason: "a <foreignObject> element" },
