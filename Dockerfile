@@ -33,6 +33,8 @@ ENV NODE_ENV=production \
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY package.json next.config.ts ./
+# The files next.config.ts imports.
+COPY src/server/security/headers.ts ./src/server/security/headers.ts
 # The app applies these migrations when it starts (src/instrumentation.ts).
 COPY drizzle ./drizzle
 # The content import script, run with fly ssh console (docs/content-import.md).
