@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatMonth, formatNumber } from "./format";
-import { isLocale, otherLocale, pathInLocale } from "./locales";
+import { isLocale, pathInLocale } from "./locales";
 import { preferredLocale } from "./preferred-locale";
 
 describe("isLocale", () => {
@@ -15,9 +15,7 @@ describe("isLocale", () => {
 describe("pathInLocale", () => {
   it("keeps the rest of the path", () => {
     expect(pathInLocale("/en", "fr")).toBe("/fr");
-    expect(pathInLocale("/fr/work/brio", otherLocale("fr"))).toBe(
-      "/en/work/brio",
-    );
+    expect(pathInLocale("/fr/work/brio", "en")).toBe("/en/work/brio");
   });
 });
 

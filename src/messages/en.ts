@@ -1,11 +1,33 @@
 export const site = {
   name: "Laurent Proulx",
-  languageNav: "Language",
-  copyright: "© Laurent Proulx",
+  skip: "Skip to content",
+};
+
+export const navigation = {
+  label: "Main",
+  languages: "Language",
+  work: "Work",
+  about: "About",
+  contact: "Contact",
+  menu: "Menu",
+  close: "Close",
+};
+
+export const footer = {
+  github: "GitHub",
+  linkedin: "LinkedIn",
+  email: "Email",
+  source: "Source code on GitHub",
+  code: "Code MIT",
+  content: "content all rights reserved",
 };
 
 export const home = {
   status: "Portfolio in progress.",
+};
+
+export const placeholderPage = {
+  text: "This page is in progress.",
 };
 
 export const notFound = {

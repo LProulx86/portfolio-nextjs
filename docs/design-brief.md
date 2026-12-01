@@ -17,7 +17,7 @@ Sober and clear. Typography and spacing do the work: a large serif for headings,
 | Label | IBM Plex Mono | 400, 500 | Labels, numbers, metadata, captions, links in the hero, the footer |
 
 - All three are on Google Fonts under the SIL Open Font License, and cover French accents.
-- They are loaded through `next/font`, self-hosted, with the Latin and Latin Extended subsets only, and `font-display: swap`.
+- They are loaded through `next/font`, self-hosted, with `font-display: swap`. Only the Latin subset is preloaded: it covers French, and the browser loads another subset only if a character needs it.
 - The italic of Instrument Serif in the accent colour marks the second half of the home page heading. It is used there only.
 
 ## Colour roles
@@ -106,7 +106,7 @@ Mobile first: the base styles are the phone layout, and wider layouts are added 
 | 1024px | `lg`, desktop | The mockup's desktop layout. The navigation is shown in full. The hero, the list and the case study switch to their grids. |
 | 1280px | `xl` | The mockup's reference width. Nothing new, only the fluid sizes reaching their maximum. |
 
-There is no tablet mockup. The tablet layout is checked in the browser during issue #18 and adjusted there.
+There is no tablet mockup. The base layout was checked in the browser at 768px in issue #18. Each page issue checks its own.
 
 **Layout by page**
 
@@ -131,7 +131,8 @@ Pages without a mockup (the case study index, about and skills, the 404 page, th
 These are the parts the mockup shows. Each one becomes a component in issue #18 or in the page issue that first needs it.
 
 - **Header:** the name, the navigation, the language switcher, the menu button.
-- **Language switcher:** "EN / FR" in mono. The current language is in the accent and underlined. Each link carries its own `lang` and `hreflang`.
+- **Menu:** a native popover, which opens without JavaScript and closes with Escape, a touch outside, its close button or one of its links.
+- **Language switcher:** "EN / FR" in mono. The current language is in the accent and underlined. Each link carries its own `lang` and `hreflang`, and the name of the language for screen readers.
 - **Section heading:** a mono label and a count, over a 2px accent rule.
 - **Case study row:** in the home page list and in the index.
 - **Metadata grid:** label in `eyebrow`, value in `small`.
@@ -139,7 +140,7 @@ These are the parts the mockup shows. Each one becomes a component in issue #18 
 - **Note:** a block on the accent tint, with a mono label ("Anonymized", or the untranslated text notice).
 - **Figure:** the image, then a mono caption ("Fig. 1 · ...").
 - **Previous and next.**
-- **Footer.**
+- **Footer:** the contact links, the link to the source code and the licence notice. Their addresses come from `src/placeholders.ts`, wrong on purpose, until they come from the database.
 
 ## Interaction
 
