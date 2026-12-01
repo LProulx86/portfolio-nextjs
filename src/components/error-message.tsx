@@ -1,5 +1,8 @@
 "use client";
 
+import type { Locale } from "@/i18n/locales";
+import type { error as errorTexts } from "@/messages/en";
+
 /**
  * Reads the digest Next.js gives a server error.
  * @param error What was thrown.
@@ -15,24 +18,34 @@ export function errorReference(error: unknown): string | undefined {
  * @param props The message props.
  * @param props.error What was thrown.
  * @param props.retry Renders the page again.
+ * @param props.texts The texts, in one language.
+ * @param props.lang The language of the texts.
  * @returns The message and a retry button.
  */
 export function ErrorMessage({
   error,
   retry,
+  texts,
+  lang,
 }: {
   error: unknown;
   retry: () => void;
+  texts: typeof errorTexts;
+  lang: Locale;
 }) {
   const reference = errorReference(error);
   return (
-    <main>
-      <h1>Something went wrong.</h1>
-      <p>Please try again in a moment.</p>
-      {reference && <p>Reference: {reference}</p>}
+    <section lang={lang}>
+      <h1>{texts.title}</h1>
+      <p>{texts.text}</p>
+      {reference && (
+        <p>
+          {texts.reference} {reference}
+        </p>
+      )}
       <button type="button" onClick={() => retry()}>
-        Try again
+        {texts.retry}
       </button>
-    </main>
+    </section>
   );
 }
