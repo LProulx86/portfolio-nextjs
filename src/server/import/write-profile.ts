@@ -1,5 +1,6 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
+import { PROFILE_TAG } from "@/server/content/tags";
 import type { Db } from "@/server/db/open";
 import { profile, profileTranslation } from "@/server/db/schema";
 import { changeOf, type ImportReport } from "./report";
@@ -36,7 +37,7 @@ export function writeProfile(db: Db, source: ProfileSource): ImportReport {
 
   const action = settleRecord(db, profile, where, row, changedParts);
   return {
-    changes: [changeOf("profile", action, changedParts)],
+    changes: [changeOf("profile", action, [PROFILE_TAG], changedParts)],
     notInSource: [],
   };
 }

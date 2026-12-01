@@ -4,7 +4,8 @@ import { preferredLocale } from "@/i18n/preferred-locale";
 import { credentialsFromEnv, isAuthorized } from "@/server/basic-auth";
 import { REQUEST_ID_HEADER, requestIdFrom } from "@/server/security/request";
 
-const HEALTH_PATH = "/api/health";
+/** The paths the site password does not cover. */
+const OPEN_PATHS = ["/api/health", "/api/refresh"];
 
 /** The first path segments that never have a language. */
 const SERVER_SEGMENTS = ["api", "_next", "robots.txt"];
@@ -12,12 +13,12 @@ const SERVER_SEGMENTS = ["api", "_next", "robots.txt"];
 /**
  * Tells whether a request may go through without the site password.
  * @param request The incoming request.
- * @returns True when no password is set, for the health check, or when the
- * request carries the password.
+ * @returns True when no password is set, for an open path, or when the request
+ * carries the password.
  */
 function passesPassword(request: NextRequest): boolean {
   const expected = credentialsFromEnv();
-  if (!expected || request.nextUrl.pathname === HEALTH_PATH) return true;
+  if (!expected || OPEN_PATHS.includes(request.nextUrl.pathname)) return true;
   return isAuthorized(request.headers.get("authorization"), expected);
 }
 
@@ -85,7 +86,7 @@ function respond(request: NextRequest, requestId: string): NextResponse {
 
 /**
  * Gives every request an ID in the x-request-id header of the request and of
- * the response, asks for the site password on every page but the health check,
+ * the response, asks for the site password on every path but the open ones,
  * and adds the language to a path that has none.
  * @param request The incoming request.
  * @returns The request passed on, a redirect, or a 401 asking for the password.

@@ -1,10 +1,14 @@
 import "server-only";
 import type { RowChange } from "./rows";
 
-/** What happened to one record. It names the record and its parts, never their text. */
+/**
+ * What happened to one record, and the cache tags of the pages that show it. It
+ * names the record and its parts, never their text.
+ */
 export type Change = {
   subject: string;
   action: RowChange;
+  tags: string[];
   parts: string[];
 };
 
@@ -17,15 +21,17 @@ export type ImportReport = {
  * Builds the change of a record.
  * @param subject What the record is, such as "case study brio".
  * @param action What happened to it.
+ * @param tags The cache tags of the pages that show it.
  * @param parts The parts that changed.
  * @returns The change.
  */
 export function changeOf(
   subject: string,
   action: RowChange,
+  tags: string[],
   parts: string[] = [],
 ): Change {
-  return { subject, action, parts: action === "updated" ? parts : [] };
+  return { subject, action, tags, parts: action === "updated" ? parts : [] };
 }
 
 /**
@@ -38,6 +44,18 @@ export function mergeReports(reports: ImportReport[]): ImportReport {
     changes: reports.flatMap((report) => report.changes),
     notInSource: reports.flatMap((report) => report.notInSource),
   };
+}
+
+/**
+ * Lists the cache tags of what changed.
+ * @param report What the import did.
+ * @returns Each tag once.
+ */
+export function changedTags(report: ImportReport): string[] {
+  const changed = report.changes.filter(
+    (change) => change.action !== "unchanged",
+  );
+  return [...new Set(changed.flatMap((change) => change.tags))];
 }
 
 /**

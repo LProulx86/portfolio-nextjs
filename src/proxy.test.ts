@@ -68,6 +68,7 @@ describe("proxy", () => {
     expect(send("/").status).toBe(401);
     expect(send("/xyz").status).toBe(401);
     expect(send("/api/health").status).toBe(200);
+    expect(send("/api/refresh").status).toBe(200);
 
     const token = Buffer.from(`preview:${PASSWORD}`).toString("base64");
     expect(send("/", { authorization: `Basic ${token}` }).status).toBe(307);

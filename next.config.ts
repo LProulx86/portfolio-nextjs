@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     globalNotFound: true,
+    isrFlushToDisk: false,
     serverActions: {
       bodySizeLimit: "100kb",
     },

@@ -115,7 +115,7 @@ the health check.
 
 `/api/health` runs a query on the database, and answers 503 when it fails. Fly
 calls it after each deploy and every 15 seconds, and sends no traffic to a
-machine that fails it. It is the only path the password does not cover, so
+machine that fails it. The password does not cover it, so
 Fly can call it.
 
 The handler calls `await connection()` before its query. better-sqlite3 is
@@ -123,6 +123,12 @@ synchronous, so Next.js cannot tell that the handler reads data, and would
 otherwise run it once at build and serve that answer forever. Any route
 handler that reads the database without a request API (`headers()`,
 `cookies()`, the request body) needs the same call.
+
+### Refresh
+
+`/api/refresh` is the other path the password does not cover. It answers 401
+without `REFRESH_SECRET`, compared in constant time, and reads the body only
+after that. See [caching](caching.md).
 
 ### Logs and request IDs
 

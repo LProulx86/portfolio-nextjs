@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import { currentLocale } from "@/i18n/request";
 import { PLACEHOLDERS } from "@/placeholders";
+import { getProfile } from "@/server/content";
 
 const LINK_CLASSES =
   "touch-target color-change text-footer-link underline underline-offset-4 hover:text-footer-text";
@@ -10,18 +12,21 @@ const LINK_CLASSES =
  */
 export async function SiteFooter() {
   const translate = await getTranslations("footer");
+  const profile = await getProfile(await currentLocale());
+  const { githubUrl, linkedinUrl, email } = profile ?? PLACEHOLDERS;
+  const profileMark = profile ? "" : ` ${PLACEHOLDERS.mark}`;
   const links = [
     {
-      href: PLACEHOLDERS.githubUrl,
-      label: `${translate("github")} ${PLACEHOLDERS.mark}`,
+      href: githubUrl,
+      label: translate("github") + profileMark,
     },
     {
-      href: PLACEHOLDERS.linkedinUrl,
-      label: `${translate("linkedin")} ${PLACEHOLDERS.mark}`,
+      href: linkedinUrl,
+      label: translate("linkedin") + profileMark,
     },
     {
-      href: `mailto:${PLACEHOLDERS.email}`,
-      label: `${translate("email")} ${PLACEHOLDERS.mark}`,
+      href: `mailto:${email}`,
+      label: translate("email") + profileMark,
     },
     {
       href: PLACEHOLDERS.sourceUrl,

@@ -1,5 +1,6 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
+import { CV_TAG } from "@/server/content/tags";
 import type { Db } from "@/server/db/open";
 import { document } from "@/server/db/schema";
 import type { CvContent } from "./read-source";
@@ -23,7 +24,7 @@ function writeCv(db: Db, cv: CvContent): Change {
   });
   const changedParts = row === "updated" ? ["file or details"] : [];
   const action = settleRecord(db, document, where, row, changedParts);
-  return changeOf(`CV ${cv.locale}`, action, changedParts);
+  return changeOf(`CV ${cv.locale}`, action, [CV_TAG], changedParts);
 }
 
 /**

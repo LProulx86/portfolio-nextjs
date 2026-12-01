@@ -68,7 +68,8 @@ jobs:
         run: pnpm audit
         continue-on-error: true
 
-  # Builds the production image, starts it and calls its health check.
+  # Builds the production image, starts it, calls its health check and checks
+  # that the pages follow the content (docs/caching.md).
   image:
     name: Docker image starts
     runs-on: ubuntu-latest
@@ -83,7 +84,8 @@ jobs:
       - name: Start it and call /api/health
         run: |
           docker run --detach --name portfolio --publish 3000:3000 \
-            --env DATABASE_PATH=/tmp/portfolio.db portfolio-ci
+            --env DATABASE_PATH=/tmp/portfolio.db \
+            --env REFRESH_SECRET=ci-only portfolio-ci
           for attempt in $(seq 1 30); do
             if curl --silent --fail http://localhost:3000/api/health; then
               exit 0
@@ -93,6 +95,28 @@ jobs:
           echo "::error::The image did not answer on /api/health."
           docker logs portfolio
           exit 1
+
+      - name: Check the refreshes
+        run: |
+          docker cp scripts/check-refresh.mjs portfolio:/app/
+          docker exec portfolio node check-refresh.mjs
+
+      - name: Check the pages after a restart
+        run: |
+          docker restart portfolio
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://localhost:3000/api/health; then
+              docker exec portfolio node check-refresh.mjs --after-restart
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::The image did not answer after a restart."
+          exit 1
+
+      - name: Show the logs
+        if: failure()
+        run: docker logs portfolio
 
   # Deploys main to Fly.io once every check has passed (decision 0006).
   deploy:

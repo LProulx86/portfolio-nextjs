@@ -140,7 +140,7 @@ These are the parts the mockup shows. Each one becomes a component in issue #18 
 - **Note:** a block on the accent tint, with a mono label ("Anonymized", or the untranslated text notice).
 - **Figure:** the image, then a mono caption ("Fig. 1 · ...").
 - **Previous and next.**
-- **Footer:** the contact links, the link to the source code and the licence notice. Their addresses come from `src/placeholders.ts`, wrong on purpose, until they come from the database.
+- **Footer:** the contact links, the link to the source code and the licence notice. GitHub, LinkedIn and the email come from the profile, and from `src/placeholders.ts`, wrong on purpose, until it is published. The source code and the licence still come from there.
 
 ## Interaction
 

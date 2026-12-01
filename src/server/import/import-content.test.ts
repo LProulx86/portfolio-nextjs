@@ -14,7 +14,7 @@ import { SAMPLE_CONTENT_DIR } from "./cli";
 import { ContentError } from "./content-error";
 import { importContent } from "./import-content";
 import { readContentSource } from "./read-source";
-import type { ImportReport } from "./report";
+import { changedTags, type ImportReport } from "./report";
 import {
   createContentFolder,
   createTestContent,
@@ -136,12 +136,25 @@ describe("importContent", () => {
 
     const report = await runImport();
 
-    expect(changeFor(report, "case study named-study")).toEqual({
+    expect(changeFor(report, "case study named-study")).toMatchObject({
       subject: "case study named-study",
       action: "updated",
       parts: ["fr translation", "tags"],
     });
     expect(namedStudy().version).toBe(2);
+  });
+
+  it("lists the cache tags of what changed only", async () => {
+    await runImport();
+    expect(changedTags(await runImport())).toEqual([]);
+
+    namedSource().tags = ["Docker"];
+    content.profile!.location = "Elsewhere";
+    expect(changedTags(await runImport()).sort()).toEqual([
+      "case-studies",
+      "case-study:named-study",
+      "profile",
+    ]);
   });
 
   it("writes nothing on a dry run, and reports the same changes", async () => {
@@ -247,6 +260,10 @@ describe("importContent", () => {
       (change) => change.subject === "image anonymized-flow",
     );
     expect(changes.map((change) => change.action)).toEqual(["updated"]);
+    expect(changedTags(report).sort()).toEqual([
+      "case-study:anonymized-study",
+      "case-study:named-study",
+    ]);
     expect(findAsset("anonymized-flow")).toMatchObject({
       id: before.id,
       caseStudyId: namedStudy().id,
