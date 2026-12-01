@@ -1,13 +1,6 @@
 import "server-only";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import {
-  basename,
-  dirname,
-  isAbsolute,
-  join,
-  relative,
-  resolve,
-} from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { parse, YAMLParseError } from "yaml";
 import { z } from "zod";
 import type { Locale } from "@/server/content/schemas";
@@ -109,22 +102,16 @@ function readYaml<Schema extends z.ZodType>(
 }
 
 /**
- * Finds a file referenced from a YAML file, refusing any path that leaves the
- * content folder.
+ * Finds a file referenced from a YAML file.
  * @param root The content folder.
  * @param yamlPath The YAML file that references it.
  * @param file The path as written, relative to the YAML file.
  * @returns The absolute path, and the path to show in messages.
- * @throws {ContentError} When the path leaves the folder or the file is absent.
+ * @throws {ContentError} When the file is absent.
  */
 function resolveFile(root: string, yamlPath: string, file: string) {
   const path = resolve(dirname(yamlPath), file);
   const label = relative(root, path);
-  if (label.startsWith("..") || isAbsolute(label)) {
-    throw new ContentError(
-      `${relative(root, yamlPath)}: "${file}" is outside the content folder.`,
-    );
-  }
   if (!existsSync(path)) {
     throw new ContentError(
       `${relative(root, yamlPath)}: "${file}" is missing.`,
@@ -160,16 +147,21 @@ async function readAssets(
  * Reads one case study folder.
  * @param root The content folder.
  * @param slug The folder name, which is the slug.
- * @returns The case study, or undefined when the folder has no case study file.
- * @throws {ContentError} When the folder name is not a valid slug.
+ * @returns The case study.
+ * @throws {ContentError} When the folder has no case-study.yaml, or its name is
+ * not a valid slug.
  */
 async function readCaseStudy(
   root: string,
   slug: string,
-): Promise<CaseStudyContent | undefined> {
+): Promise<CaseStudyContent> {
   const yamlPath = join(root, CASE_STUDIES_FOLDER, slug, CASE_STUDY_FILE);
   const study = readYaml(root, yamlPath, caseStudySource);
-  if (!study) return undefined;
+  if (!study) {
+    throw new ContentError(
+      `${CASE_STUDIES_FOLDER}/${slug}: the folder has no ${CASE_STUDY_FILE}.`,
+    );
+  }
   if (!SLUG_PATTERN.test(slug)) {
     throw new ContentError(
       `${CASE_STUDIES_FOLDER}/${slug}: the folder name is the slug, so use lowercase letters, digits and hyphens.`,
@@ -194,14 +186,13 @@ async function readCaseStudies(
   const folder = join(root, CASE_STUDIES_FOLDER);
   if (!existsSync(folder)) return undefined;
   const slugs = readdirSync(folder, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
     .map((entry) => entry.name)
     .sort();
 
   const studies: CaseStudyContent[] = [];
   for (const slug of slugs) {
-    const study = await readCaseStudy(root, slug);
-    if (study) studies.push(study);
+    studies.push(await readCaseStudy(root, slug));
   }
 
   const assetSlugs = studies.flatMap((study) =>

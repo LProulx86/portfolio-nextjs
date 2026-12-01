@@ -6,7 +6,7 @@
 
 ## Context
 
-The site is available in English and French. This shapes the routes, the data layer, the metadata and the tests, so it is settled before any page is built. English is the main audience. The French text is written in Québec French and reviewed by me. Some French content may not be ready at launch, and the site must stay honest about it without hiding a whole page behind an English version.
+The site is available in English and French. This shapes the routes, the data layer, the metadata and the tests, so it is settled before any page is built. English is the main audience. The French text is written in Québec French and reviewed by me. Some French content may not be ready when the site goes public, and the site must stay honest about it without hiding a whole page behind an English version.
 
 ## Options
 
@@ -32,7 +32,7 @@ The site is available in English and French. This shapes the routes, the data la
    - Each block shown in English carries `lang="en"`, so screen readers switch pronunciation.
    - The page shows one notice in French when at least one field fell back: "Certaines parties de cette page ne sont pas encore traduites et sont affichées en anglais." The notice is an interface string.
    - If an item has no French translation at all, every field falls back, and the same notice applies.
-   - The goal at launch is no fallback at all. The launch checklist (issue #35) lists any that remain.
+   - The goal when the site goes public is no fallback at all. The going public checklist (issue #35) lists any that remain.
 6. **Remembering the choice:** no cookie. The URL is the source of truth. Links keep the current language, and the language switcher leads to the same page in the other language.
 
 ## Consequences

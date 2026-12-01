@@ -1,6 +1,6 @@
 # Issue plan
 
-This is the plan for the GitHub backlog. It is written before any code on purpose: the backlog is the first piece of work in this repository, and the path from this plan to a launched site should be readable in the issues and pull requests that follow.
+This is the plan for the GitHub backlog. It is written before any code on purpose: the backlog is the first piece of work in this repository, and the path from this plan to a public site should be readable in the issues and pull requests that follow.
 
 Once the issues exist on GitHub, they are the source of truth. This file then stays as a record of the original plan.
 
@@ -89,7 +89,7 @@ flowchart LR
   CONT --> Q
   CACHE --> Q
   X["29 CV, 30 GitHub profile, 34 Backups"] --> LA
-  Q --> LA["35 Launch v0.1.0"]
+  Q --> LA["35 Going public v0.1.0"]
   LA --> W["v0.2: 36 to 46 Write side and polish"]
   LA --> LT["Later: 47 to 49"]
 ```
@@ -135,7 +135,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 | 32 | Accessibility pass | v0.1 | |
 | 33 | Performance pass | v0.1 | |
 | 34 | Database backups and a tested restore | v0.1 | yes |
-| 35 | Launch checklist and v0.1.0 | v0.1 | yes |
+| 35 | Going public checklist and v0.1.0 | v0.1 | yes |
 | 36 | Decision: admin authentication | v0.2 | yes |
 | 37 | Admin authentication | v0.2 | yes |
 | 38 | Admin write side: server actions and revisions | v0.2 | |
@@ -226,7 +226,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   2. **URL structure:** both languages prefixed (`/en/...` and `/fr/...`), with the same slugs in both. `/` redirects based on the browser language and falls back to English.
   3. **Language tag:** `fr` for the URL and `<html lang>`, with the text written in Québec French.
   4. **UI strings:** `next-intl` (typed messages, static rendering) or a hand-written `[locale]` segment with typed dictionaries. Suggested: `next-intl`, confirmed by a short spike in issue 17.
-  5. **Content in French:** every data layer function takes a locale. If a translation is missing, it returns the English version with `fallback: true`. The page then shows a visible notice in French ("Cette page est disponible en anglais seulement"). The goal at launch is no fallbacks.
+  5. **Content in French:** every data layer function takes a locale. If a translation is missing, it returns the English version with `fallback: true`. The page then shows a visible notice in French ("Cette page est disponible en anglais seulement"). The goal when the site goes public is no fallbacks.
   6. **Remembering the choice:** no cookie. The URL is the source of truth.
 - **Done when:**
   - [ ] An ADR records the answers and the rejected alternatives.
@@ -254,7 +254,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - (A) One host that runs a Node.js server with a persistent volume, for example Fly.io, Railway or Render. One deploy, one database file, no other service.
   - (B) Vercel or Cloudflare for the app, with the database moved to a hosted SQLite service such as Turso (libSQL), which Drizzle supports. This brings managed previews, but adds a second service and a network hop to every query. Vercel Hobby's terms also limit it to personal non-commercial use.
 - **Suggested default:** A. Compare a few hosts on price, persistent volumes, sleeping or cold starts, backups, a region close to Canada, migrations on deploy, preview environments per pull request, and logs. Their current plans must be checked at decision time.
-- **Domain:** the link that is shared must stay valid for a long time, so a domain of my own should be bought before launch. Default host subdomains are fine for previews only.
+- **Domain:** the link that is shared must stay valid for a long time, so a domain of my own should be bought before going public. Default host subdomains are fine for previews only.
 - **Done when:**
   - [ ] An ADR records the choices, the monthly cost and the domain plan.
   - [ ] The accounts exist.
@@ -332,7 +332,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] `main` deploys to the production URL.
   - [ ] Secrets come from environment variables only.
   - [ ] Logs are readable.
-  - [ ] The site is served with `noindex` and without links shared anywhere, until the launch issue removes it.
+  - [ ] The site is served with `noindex` and without links shared anywhere, until the going public issue removes it.
   - [ ] The README links to the live site.
 
 ### v0.1 Public site
@@ -510,7 +510,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Title:** Moodle plugin for recognition of prior learning. Working title.
 - **Disclosure:** `anonymized`. This is my most recent project, so no client, no project name and no figures appear, and the diagrams are generic.
 - **Known facts:** I was development lead on a team of 2 to 3. It is a Moodle plugin for recognition of prior learning and competencies (RAC). It was built in PHP, my first PHP project. It is in its final phase and not delivered yet.
-- **Still needed from me:** the problem and who it is for; why a Moodle plugin; the main technical choices and trade-offs; what leading the team looked like while learning PHP; what the result is so far; dates and delivery status, confirmed before publishing. If it is still not delivered at launch, the text says so plainly.
+- **Still needed from me:** the problem and who it is for; why a Moodle plugin; the main technical choices and trade-offs; what leading the team looked like while learning PHP; what the result is so far; dates and delivery status, confirmed before publishing. If it is still not delivered when the site goes public, the text says so plainly.
 - **Done when:**
   - [ ] The four sections are written, with at least one anonymized diagram.
   - [ ] The text is proofread and checked against the content rules.
@@ -641,13 +641,13 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] A restore into an empty database has been done and checked.
   - [ ] The steps are in `docs/backups.md`, without any secret.
 
-#### 35. Launch checklist and v0.1.0
+#### 35. Going public checklist and v0.1.0
 
 - **Labels:** `chore`, `docs`, `needs-input`
 - **Milestone:** v0.1 Public site
 - **Depends on:** all other Foundations and v0.1 issues, and issue 2
 - **Done when:**
-  - [ ] Every Foundations and v0.1 issue is closed or deliberately moved to a later milestone. If the French content (issues 27 and 28) is not ready, it moves to v0.2 with the fallback notice in place, and the launch is not held back.
+  - [ ] Every Foundations and v0.1 issue is closed or deliberately moved to a later milestone. If the French content (issues 27 and 28) is not ready, it moves to v0.2 with the fallback notice in place, and going public is not held back.
   - [ ] A proofreading pass checks for natural writing in both languages and searches the repository and the content for long dashes.
   - [ ] A confidentiality review covers every page, image, diagram and PDF, including file metadata, in both languages.
   - [ ] A search confirms there is no phone number anywhere.

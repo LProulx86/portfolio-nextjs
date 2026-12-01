@@ -54,7 +54,21 @@ describe("rateLimitKeyOf", () => {
   });
 
   it("reads the IPv4 address inside a mapped IPv6 address", () => {
-    expect(rateLimitKeyOf("::ffff:203.0.113.7")).toBe("203.0.113.7");
+    for (const address of [
+      "::ffff:203.0.113.7",
+      "::FFFF:203.0.113.7",
+      "0:0:0:0:0:ffff:203.0.113.7",
+      "::ffff:cb00:7107",
+    ]) {
+      expect(rateLimitKeyOf(address), address).toBe("203.0.113.7");
+    }
+  });
+
+  it("does not take another IPv6 address for a mapped one", () => {
+    expect(rateLimitKeyOf("::1")).toBe("0:0:0:0::/64");
+    expect(rateLimitKeyOf("2001:db8::ffff:cb00:7107")).toBe(
+      "2001:db8:0:0::/64",
+    );
   });
 });
 

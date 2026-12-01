@@ -47,13 +47,13 @@ function secondsUntil(resetAt: number, now: number): number {
  * Creates a rate limiter that counts attempts per key, in fixed windows, in
  * memory.
  * @param rule How many attempts per window.
- * @param clock Gives the current time.
+ * @param clock Gives a time in milliseconds that never goes back.
  * @returns The limiter. check() counts one attempt and says whether it may go
  * on.
  */
 export function createRateLimiter(
   rule: RateLimitRule,
-  clock: () => number = Date.now,
+  clock: () => number = () => performance.now(),
 ): RateLimiter {
   const windows = new Map<string, Window>();
 

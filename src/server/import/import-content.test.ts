@@ -68,6 +68,15 @@ function namedStudy() {
     .get()!;
 }
 
+/**
+ * Reads the stored record of an image.
+ * @param slug The slug of the image.
+ * @returns Its row.
+ */
+function findAsset(slug: string) {
+  return testDb.db.select().from(asset).where(eq(asset.slug, slug)).get()!;
+}
+
 beforeEach(() => {
   testDb = createTestDb();
   contentFolder = createContentFolder();
@@ -200,15 +209,61 @@ describe("importContent", () => {
     ]);
   });
 
-  it("explains a refusal of the database and writes nothing", async () => {
+  it("removes the images a case study no longer lists, so it can be anonymized", async () => {
     await runImport();
     namedSource().disclosure = "anonymized";
     namedSource().assets = namedSource().assets!.filter(
       (image) => image.kind === "diagram",
     );
-    namedSource().translations.en.title = "Changed title";
 
-    await expect(runImport()).rejects.toThrow(
+    const report = await runImport();
+
+    expect(changeFor(report, "image named-screen")?.action).toBe("removed");
+    expect(changeFor(report, "case study named-study")?.parts).toContain(
+      "images",
+    );
+    expect(namedStudy().disclosure).toBe("anonymized");
+    expect(
+      testDb.db
+        .select({ slug: asset.slug })
+        .from(asset)
+        .all()
+        .map((row) => row.slug)
+        .sort(),
+    ).toEqual(["anonymized-flow", "named-flow"]);
+  });
+
+  it("keeps an image that moves to another case study", async () => {
+    const firstStudy = content.caseStudies["anonymized-study"];
+    firstStudy.disclosure = "named";
+    await runImport();
+    const before = findAsset("anonymized-flow");
+
+    namedSource().assets!.push(...firstStudy.assets!);
+    firstStudy.assets = [];
+    const report = await runImport();
+
+    const changes = report.changes.filter(
+      (change) => change.subject === "image anonymized-flow",
+    );
+    expect(changes.map((change) => change.action)).toEqual(["updated"]);
+    expect(findAsset("anonymized-flow")).toMatchObject({
+      id: before.id,
+      caseStudyId: namedStudy().id,
+    });
+  });
+
+  it("explains a refusal of the database and writes nothing", async () => {
+    await runImport();
+    namedSource().translations.en.title = "Changed title";
+    await writeTestContent(contentFolder.folder, content);
+    const source = await readContentSource(contentFolder.folder);
+    const named = source.caseStudies!.find(
+      (study) => study.slug === "named-study",
+    )!;
+    named.disclosure = "anonymized";
+
+    expect(() => importContent(testDb.db, source, false)).toThrow(
       new ContentError(
         "An anonymized case study can only have diagrams, and the database still has a screenshot for it.",
       ),

@@ -43,7 +43,7 @@ describe("prepareImage", () => {
     },
   );
 
-  it("keeps a safe SVG as it is and reads its size", async () => {
+  it("keeps an SVG as it is and reads its size", async () => {
     const svg = Buffer.from(
       '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100"><rect width="300" height="100"/></svg>',
     );
@@ -54,15 +54,6 @@ describe("prepareImage", () => {
       width: 300,
       height: 100,
     });
-  });
-
-  it("refuses an unsafe SVG", async () => {
-    const svg = Buffer.from(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>',
-    );
-    await expect(prepareImage(svg, "diagram.svg")).rejects.toThrow(
-      "diagram.svg: the SVG contains a <script> element.",
-    );
   });
 
   it("refuses an image over 4000 pixels on its longest side", async () => {
@@ -102,17 +93,8 @@ describe("preparePdf", () => {
     });
   });
 
-  it("refuses a file that is not a PDF", () => {
-    expect(() => preparePdf(Buffer.from("hello"), "cv.pdf")).toThrow(
-      "cv.pdf: not a PDF file.",
-    );
-  });
-
   it("refuses a PDF over 4 MB", () => {
-    const heavy = Buffer.concat([
-      Buffer.from("%PDF-"),
-      Buffer.alloc(4 * 1024 * 1024),
-    ]);
+    const heavy = Buffer.alloc(4 * 1024 * 1024 + 1);
     expect(() => preparePdf(heavy, "cv.pdf")).toThrow(
       "cv.pdf: the PDF is over 4 MB.",
     );

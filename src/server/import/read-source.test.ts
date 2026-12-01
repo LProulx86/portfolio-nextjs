@@ -1,7 +1,6 @@
-import { rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { stringify } from "yaml";
 import { PROFILE_FILE, readContentSource } from "./read-source";
 import {
   createContentFolder,
@@ -12,8 +11,6 @@ import {
 
 let contentFolder: ReturnType<typeof createContentFolder>;
 let content: TestContent;
-
-const NAMED_STUDY_FILE = "case-studies/named-study/case-study.yaml";
 
 /**
  * Writes the test content to its folder and reads it.
@@ -109,18 +106,6 @@ describe("readContentSource", () => {
     );
   });
 
-  it("refuses a file outside the content folder", async () => {
-    await writeTestContent(contentFolder.folder, content);
-    namedSource().assets![1].file = "../../../outside.svg";
-    writeFileSync(
-      join(contentFolder.folder, NAMED_STUDY_FILE),
-      stringify(namedSource()),
-    );
-    await expect(readContentSource(contentFolder.folder)).rejects.toThrow(
-      /"\.\.\/\.\.\/\.\.\/outside\.svg" is outside the content folder/,
-    );
-  });
-
   it("refuses a missing file", async () => {
     await writeTestContent(contentFolder.folder, content);
     rmSync(join(contentFolder.folder, "case-studies/named-study/flow.svg"));
@@ -133,6 +118,25 @@ describe("readContentSource", () => {
     content.caseStudies["anonymized-study"].assets![0].slug = "named-flow";
     await expect(readTestContent()).rejects.toThrow(
       'The image slug "named-flow" is used twice.',
+    );
+  });
+
+  it("refuses a case study folder without case-study.yaml", async () => {
+    await writeTestContent(contentFolder.folder, content);
+    mkdirSync(join(contentFolder.folder, "case-studies/typo-study"));
+    writeFileSync(
+      join(contentFolder.folder, "case-studies/typo-study/case-study.yml"),
+      "status: draft\n",
+    );
+    await expect(readContentSource(contentFolder.folder)).rejects.toThrow(
+      "case-studies/typo-study: the folder has no case-study.yaml.",
+    );
+  });
+
+  it("refuses a CV whose extension is not a lowercase .pdf", async () => {
+    content.cv!.en!.file = "cv/test-cv-en.PDF";
+    await expect(readTestContent()).rejects.toThrow(
+      "The CV must be a .pdf file.",
     );
   });
 

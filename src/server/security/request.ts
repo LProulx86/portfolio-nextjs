@@ -5,7 +5,6 @@ import { logger } from "@/server/logger";
 export const REQUEST_ID_HEADER = "x-request-id";
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/;
-const IPV4_MAPPED_PREFIX = "::ffff:";
 const IPV6_GROUP_COUNT = 8;
 const IPV6_PREFIX_GROUPS = 4;
 
@@ -57,18 +56,34 @@ function ipv6Groups(address: string): number[] {
 }
 
 /**
+ * Reads the IPv4 address inside a mapped IPv6 address.
+ * @param groups The eight groups of the IPv6 address.
+ * @returns The IPv4 address, or null when the address is not mapped.
+ */
+function mappedIpv4Of(groups: number[]): string | null {
+  const isMapped =
+    groups.slice(0, 5).every((group) => group === 0) && groups[5] === 0xffff;
+  if (!isMapped) return null;
+  return groups
+    .slice(6)
+    .flatMap((group) => [group >> 8, group & 0xff])
+    .join(".");
+}
+
+/**
  * Turns an address into the key that counts its attempts.
  * @param address A valid IP address.
  * @returns The IPv4 address, or the /64 prefix of the IPv6 address.
  */
 export function rateLimitKeyOf(address: string): string {
-  const withoutZone = address.split("%")[0].toLowerCase();
+  const withoutZone = address.split("%")[0];
   if (isIPv4(withoutZone)) return withoutZone;
-  if (withoutZone.startsWith(IPV4_MAPPED_PREFIX)) {
-    const mapped = withoutZone.slice(IPV4_MAPPED_PREFIX.length);
-    if (isIPv4(mapped)) return mapped;
-  }
-  const prefix = ipv6Groups(withoutZone)
+
+  const groups = ipv6Groups(withoutZone);
+  const mapped = mappedIpv4Of(groups);
+  if (mapped) return mapped;
+
+  const prefix = groups
     .slice(0, IPV6_PREFIX_GROUPS)
     .map((group) => group.toString(16));
   return `${prefix.join(":")}::/64`;

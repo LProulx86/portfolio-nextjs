@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRateLimiter, MAX_TRACKED_KEYS } from "./rate-limit";
 
 const RULE = { limit: 3, windowMs: 60_000 };
@@ -25,7 +25,23 @@ function createClock() {
   };
 }
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("createRateLimiter", () => {
+  it("does not depend on the date of the system", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: 10_000_000 });
+    const limiter = createRateLimiter({ limit: 1, windowMs: 60_000 });
+    limiter.check("1.2.3.4");
+
+    vi.setSystemTime(0);
+    expect(limiter.check("1.2.3.4").allowed).toBe(false);
+
+    vi.setSystemTime(20_000_000);
+    expect(limiter.check("1.2.3.4").allowed).toBe(false);
+  });
+
   it("allows the attempts of the rule, then refuses", () => {
     const { clock } = createClock();
     const limiter = createRateLimiter(RULE, clock);
