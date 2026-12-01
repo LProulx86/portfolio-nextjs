@@ -9,8 +9,9 @@ import {
   text,
   unique,
 } from "drizzle-orm/sqlite-core";
+import { LOCALES } from "../../i18n/locales";
 
-export const LOCALES = ["en", "fr"] as const;
+export { LOCALES };
 export const STATUSES = ["draft", "published"] as const;
 export const DISCLOSURES = ["named", "anonymized"] as const;
 export const ASSET_KINDS = ["diagram", "screenshot"] as const;

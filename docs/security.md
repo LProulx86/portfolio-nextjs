@@ -105,7 +105,7 @@ machines, the counts would move to a SQLite table. Windows are timed with
 
 ### Errors
 
-`src/app/error.tsx` and `src/app/global-error.tsx` show a generic message and
+`src/app/[locale]/error.tsx` and `src/app/global-error.tsx` show a generic message and
 the error digest. In production, Next.js replaces the message of a server
 error with that digest, so no stack trace or database message reaches the
 visitor. Route handlers return a generic body, such as `{ "ok": false }` for

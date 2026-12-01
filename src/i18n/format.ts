@@ -1,0 +1,27 @@
+import type { Locale } from "./locales";
+
+const FORMAT_LOCALES: Record<Locale, string> = { en: "en-CA", fr: "fr-CA" };
+
+/**
+ * Writes a month in a language.
+ * @param yearMonth The month, as YYYY-MM.
+ * @param locale The language.
+ * @returns For example "January 2023" or "janvier 2023".
+ */
+export function formatMonth(yearMonth: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(FORMAT_LOCALES[locale], {
+    year: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${yearMonth}-01T00:00:00Z`));
+}
+
+/**
+ * Writes a number in a language.
+ * @param value The number.
+ * @param locale The language.
+ * @returns For example "1,234.5" or "1 234,5".
+ */
+export function formatNumber(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(FORMAT_LOCALES[locale]).format(value);
+}
