@@ -1,5 +1,6 @@
 "use client";
 
+import type { Locale } from "@/i18n/locales";
 import type { error as errorTexts } from "@/messages/en";
 
 /**
@@ -18,20 +19,23 @@ export function errorReference(error: unknown): string | undefined {
  * @param props.error What was thrown.
  * @param props.retry Renders the page again.
  * @param props.texts The texts, in one language.
+ * @param props.lang The language of the texts.
  * @returns The message and a retry button.
  */
 export function ErrorMessage({
   error,
   retry,
   texts,
+  lang,
 }: {
   error: unknown;
   retry: () => void;
   texts: typeof errorTexts;
+  lang: Locale;
 }) {
   const reference = errorReference(error);
   return (
-    <>
+    <section lang={lang}>
       <h1>{texts.title}</h1>
       <p>{texts.text}</p>
       {reference && (
@@ -42,6 +46,6 @@ export function ErrorMessage({
       <button type="button" onClick={() => retry()}>
         {texts.retry}
       </button>
-    </>
+    </section>
   );
 }

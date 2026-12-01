@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ErrorMessage } from "@/components/error-message";
 
 /**
@@ -17,6 +17,7 @@ export default function PageError({
   error: unknown;
   retry: () => void;
 }) {
+  const locale = useLocale();
   const translate = useTranslations("error");
   const texts = {
     title: translate("title"),
@@ -26,7 +27,7 @@ export default function PageError({
   };
   return (
     <main>
-      <ErrorMessage error={error} retry={retry} texts={texts} />
+      <ErrorMessage error={error} retry={retry} texts={texts} lang={locale} />
     </main>
   );
 }

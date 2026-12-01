@@ -23,10 +23,8 @@ export default function GlobalError({
       <body>
         <title>{english.title}</title>
         <main>
-          <ErrorMessage error={error} retry={retry} texts={english} />
-          <div lang="fr">
-            <ErrorMessage error={error} retry={retry} texts={french} />
-          </div>
+          <ErrorMessage error={error} retry={retry} texts={english} lang="en" />
+          <ErrorMessage error={error} retry={retry} texts={french} lang="fr" />
         </main>
       </body>
     </html>
