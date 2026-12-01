@@ -10,15 +10,30 @@ import {
   type Locale,
 } from "./schemas";
 
+const CV_DETAILS = {
+  locale: document.locale,
+  filename: document.filename,
+  byteSize: document.byteSize,
+  sha256: document.sha256,
+  updatedAt: document.updatedAt,
+};
+
+const CV_WITH_FILE = { ...CV_DETAILS, data: document.data };
+
 /**
  * Reads the published CV of one language.
  * @param db The database to read.
  * @param locale The language of the CV.
- * @returns The CV with its file, or undefined when none is published.
+ * @param columns The columns to read.
+ * @returns The CV, or undefined when none is published.
  */
-function findPublishedCv(db: Db, locale: Locale) {
+function findPublishedCv<Columns extends typeof CV_DETAILS>(
+  db: Db,
+  locale: Locale,
+  columns: Columns,
+) {
   return db
-    .select()
+    .select(columns)
     .from(document)
     .where(
       and(
@@ -35,14 +50,19 @@ function findPublishedCv(db: Db, locale: Locale) {
  * French one is missing.
  * @param db The database to read.
  * @param locale The language of the page.
+ * @param columns The columns to read.
  * @returns The CV and whether it fell back to English, or null when no CV is
  * published.
  */
-function findCvForPage(db: Db, locale: Locale) {
-  const own = findPublishedCv(db, locale);
+function findCvForPage<Columns extends typeof CV_DETAILS>(
+  db: Db,
+  locale: Locale,
+  columns: Columns,
+) {
+  const own = findPublishedCv(db, locale, columns);
   if (own) return { cv: own, fallback: false };
   if (locale === "en") return null;
-  const english = findPublishedCv(db, "en");
+  const english = findPublishedCv(db, "en", columns);
   return english ? { cv: english, fallback: true } : null;
 }
 
@@ -53,7 +73,7 @@ function findCvForPage(db: Db, locale: Locale) {
  * @returns The CV details, or null when no CV is published.
  */
 export function getCv(db: Db, locale: Locale): Cv | null {
-  const found = findCvForPage(db, locale);
+  const found = findCvForPage(db, locale, CV_DETAILS);
   if (!found) return null;
   return cvSchema.parse({
     locale: found.cv.locale,
@@ -72,7 +92,7 @@ export function getCv(db: Db, locale: Locale): Cv | null {
  * @returns The file, or null when no CV is published.
  */
 export function getCvFile(db: Db, locale: Locale): ContentFile | null {
-  const found = findCvForPage(db, locale);
+  const found = findCvForPage(db, locale, CV_WITH_FILE);
   if (!found) return null;
   return fileSchema.parse({
     mimeType: "application/pdf",

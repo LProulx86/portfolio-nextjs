@@ -19,9 +19,23 @@ describe("findSvgProblems", () => {
   });
 
   it.each([
-    ["<script>alert(1)</script>", "a <script> element"],
+    [
+      "<script>alert(1)</script>",
+      "elements a diagram does not need (<script>)",
+    ],
+    [
+      '<svg:script xmlns:svg="http://www.w3.org/2000/svg">alert(1)</svg:script>',
+      "elements a diagram does not need (<script>)",
+    ],
+    [
+      '<a><animate attributeName="href" to="javascript:alert(1)"/></a>',
+      "elements a diagram does not need (<a>, <animate>)",
+    ],
+    [
+      "<foreignObject><div/></foreignObject>",
+      "elements a diagram does not need (<foreignObject>, <div>)",
+    ],
     ['<rect onload="alert(1)"/>', "an on* event attribute"],
-    ["<foreignObject><div/></foreignObject>", "a <foreignObject> element"],
     [
       '<image href="https://example.com/a.png"/>',
       "a link to something outside the file",
@@ -37,6 +51,15 @@ describe("findSvgProblems", () => {
     ["<style>@import 'https://example.com/a.css';</style>", "a CSS @import"],
   ])("refuses %s", (inner, reason) => {
     expect(findSvgProblems(svg(inner))).toContain(reason);
+  });
+
+  it("refuses an encoding other than UTF-8", () => {
+    expect(
+      findSvgProblems(`<?xml version="1.0" encoding="UTF-16"?>${svg("")}`),
+    ).toContain("an encoding other than UTF-8");
+    expect(
+      findSvgProblems(`<?xml version="1.0" encoding="UTF-8"?>${svg("")}`),
+    ).toEqual([]);
   });
 
   it("refuses a DOCTYPE", () => {

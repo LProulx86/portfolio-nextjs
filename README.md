@@ -81,7 +81,7 @@ The full breakdown is in [docs/issue-plan.md](docs/issue-plan.md). Live status i
 These are targets, not results yet. They will be measured and reported as the system is built.
 
 - **Accessibility:** WCAG 2.2 AA, full keyboard use, correct language attributes, a screen reader check in both languages, and respect for reduced motion.
-- **Responsive:** fully responsive and built mobile first. Every page, the admin included, works from 320px wide phones to large desktop screens, in portrait and landscape, with no horizontal scrolling, touch targets of at least 44 by 44 pixels, and the longer French text in mind. Checked on a real iPhone (Safari) and Android phone (Chrome) before launch.
+- **Responsive:** fully responsive and built mobile first. Every page, the admin included, works from 320px wide phones to large desktop screens, in portrait and landscape, with no horizontal scrolling, touch targets of at least 44 by 44 pixels, and the longer French text in mind. Checked on a real iPhone (Safari) and Android phone (Chrome) before going public.
 - **Performance:** Lighthouse 95 or more for performance on mobile, and 100 for accessibility, best practices and SEO, in both languages.
 - **Server quality:** integration tests against a real SQLite database, every server action and route handler validating its input and checking permissions, and a security baseline (rate limits, security headers, no database code in the browser bundle, no secrets in code).
 - **Resilience:** a failed refresh keeps serving the last good version of a page, and the content has backups with a tested restore.

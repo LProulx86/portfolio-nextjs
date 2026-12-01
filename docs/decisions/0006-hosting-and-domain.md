@@ -56,9 +56,9 @@ Option A, Fly.io.
 
 **Domain**
 
-- A domain of my own is bought before launch, so the shared link stays valid for a long time.
+- A domain of my own is bought before going public, so the shared link stays valid for a long time.
 - The name and the registrar are chosen then. The registrar must offer DNS that can point to Fly, and must not charge a markup on renewals.
-- Until then, the app lives on its `fly.dev` address, with `noindex` everywhere, and that address is never shared (issue #12). The launch checklist (issue #35) includes buying the domain, pointing it to Fly, and adding its certificate.
+- Until then, the app lives on its `fly.dev` address, with `noindex` everywhere, and that address is never shared (issue #12). The going public checklist (issue #35) includes buying the domain, pointing it to Fly, and adding its certificate.
 
 ## Consequences
 
@@ -72,4 +72,4 @@ Option A, Fly.io.
 
 - [ ] A Fly.io account, in a personal organization, with a payment method.
 - [ ] A deploy token for GitHub Actions, stored as a repository secret, never in the code.
-- [ ] A domain registrar account, before launch.
+- [ ] A domain registrar account, before going public.

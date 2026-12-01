@@ -1,5 +1,5 @@
 import "server-only";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import {
   basename,
   dirname,
@@ -7,6 +7,7 @@ import {
   join,
   relative,
   resolve,
+  sep,
 } from "node:path";
 import { parse, YAMLParseError } from "yaml";
 import { z } from "zod";
@@ -115,22 +116,38 @@ function readYaml<Schema extends z.ZodType>(
  * @param yamlPath The YAML file that references it.
  * @param file The path as written, relative to the YAML file.
  * @returns The absolute path, and the path to show in messages.
- * @throws {ContentError} When the path leaves the folder or the file is absent.
+ * @throws {ContentError} When the path leaves the folder, through a symbolic
+ * link too, or the file is absent.
  */
 function resolveFile(root: string, yamlPath: string, file: string) {
   const path = resolve(dirname(yamlPath), file);
   const label = relative(root, path);
-  if (label.startsWith("..") || isAbsolute(label)) {
-    throw new ContentError(
-      `${relative(root, yamlPath)}: "${file}" is outside the content folder.`,
-    );
-  }
+  const outside = new ContentError(
+    `${relative(root, yamlPath)}: "${file}" is outside the content folder.`,
+  );
+  if (isOutside(root, path)) throw outside;
   if (!existsSync(path)) {
     throw new ContentError(
       `${relative(root, yamlPath)}: "${file}" is missing.`,
     );
   }
+  if (isOutside(realpathSync(root), realpathSync(path))) throw outside;
   return { path, label };
+}
+
+/**
+ * Tells whether a path is outside a folder.
+ * @param folder The folder.
+ * @param path The path to check.
+ * @returns True when the path leaves the folder.
+ */
+function isOutside(folder: string, path: string): boolean {
+  const fromFolder = relative(folder, path);
+  return (
+    fromFolder === ".." ||
+    fromFolder.startsWith(`..${sep}`) ||
+    isAbsolute(fromFolder)
+  );
 }
 
 /**
@@ -160,16 +177,21 @@ async function readAssets(
  * Reads one case study folder.
  * @param root The content folder.
  * @param slug The folder name, which is the slug.
- * @returns The case study, or undefined when the folder has no case study file.
- * @throws {ContentError} When the folder name is not a valid slug.
+ * @returns The case study.
+ * @throws {ContentError} When the folder has no case-study.yaml, or its name is
+ * not a valid slug.
  */
 async function readCaseStudy(
   root: string,
   slug: string,
-): Promise<CaseStudyContent | undefined> {
+): Promise<CaseStudyContent> {
   const yamlPath = join(root, CASE_STUDIES_FOLDER, slug, CASE_STUDY_FILE);
   const study = readYaml(root, yamlPath, caseStudySource);
-  if (!study) return undefined;
+  if (!study) {
+    throw new ContentError(
+      `${CASE_STUDIES_FOLDER}/${slug}: the folder has no ${CASE_STUDY_FILE}.`,
+    );
+  }
   if (!SLUG_PATTERN.test(slug)) {
     throw new ContentError(
       `${CASE_STUDIES_FOLDER}/${slug}: the folder name is the slug, so use lowercase letters, digits and hyphens.`,
@@ -194,14 +216,13 @@ async function readCaseStudies(
   const folder = join(root, CASE_STUDIES_FOLDER);
   if (!existsSync(folder)) return undefined;
   const slugs = readdirSync(folder, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
     .map((entry) => entry.name)
     .sort();
 
   const studies: CaseStudyContent[] = [];
   for (const slug of slugs) {
-    const study = await readCaseStudy(root, slug);
-    if (study) studies.push(study);
+    studies.push(await readCaseStudy(root, slug));
   }
 
   const assetSlugs = studies.flatMap((study) =>

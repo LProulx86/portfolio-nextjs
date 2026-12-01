@@ -1,4 +1,11 @@
-import { rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { stringify } from "yaml";
@@ -6,6 +13,7 @@ import { PROFILE_FILE, readContentSource } from "./read-source";
 import {
   createContentFolder,
   createTestContent,
+  TEST_SVG,
   writeTestContent,
   type TestContent,
 } from "./testing";
@@ -133,6 +141,48 @@ describe("readContentSource", () => {
     content.caseStudies["anonymized-study"].assets![0].slug = "named-flow";
     await expect(readTestContent()).rejects.toThrow(
       'The image slug "named-flow" is used twice.',
+    );
+  });
+
+  it("refuses a case study folder without case-study.yaml", async () => {
+    await writeTestContent(contentFolder.folder, content);
+    mkdirSync(join(contentFolder.folder, "case-studies/typo-study"));
+    writeFileSync(
+      join(contentFolder.folder, "case-studies/typo-study/case-study.yml"),
+      "status: draft\n",
+    );
+    await expect(readContentSource(contentFolder.folder)).rejects.toThrow(
+      "case-studies/typo-study: the folder has no case-study.yaml.",
+    );
+  });
+
+  it("refuses a file reached through a link that leaves the content folder", async () => {
+    const outside = mkdtempSync(join(tmpdir(), "portfolio-outside-"));
+    try {
+      writeFileSync(join(outside, "flow.svg"), TEST_SVG);
+      await writeTestContent(contentFolder.folder, content);
+      symlinkSync(
+        outside,
+        join(contentFolder.folder, "case-studies/named-study/linked"),
+        "junction",
+      );
+      namedSource().assets![1].file = "linked/flow.svg";
+      writeFileSync(
+        join(contentFolder.folder, NAMED_STUDY_FILE),
+        stringify(namedSource()),
+      );
+      await expect(readContentSource(contentFolder.folder)).rejects.toThrow(
+        /"linked\/flow\.svg" is outside the content folder/,
+      );
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses a CV whose extension is not a lowercase .pdf", async () => {
+    content.cv!.en!.file = "cv/test-cv-en.PDF";
+    await expect(readTestContent()).rejects.toThrow(
+      "The CV must be a .pdf file.",
     );
   });
 

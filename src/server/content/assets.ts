@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, exists, inArray } from "drizzle-orm";
 import type { Db } from "@/server/db/open";
 import { asset, assetTranslation, caseStudy } from "@/server/db/schema";
 import {
@@ -87,8 +87,8 @@ export function findFigures(
  * Reads the file of an image, for the route that serves it.
  * @param db The database to read.
  * @param slug The slug of the image.
- * @returns The file, or null when the image is unknown or its case study is
- * not published.
+ * @returns The file, or null when the image is unknown, has no English alt
+ * text, or its case study is not published.
  */
 export function getAssetFile(db: Db, slug: string): ContentFile | null {
   const file = db
@@ -100,7 +100,23 @@ export function getAssetFile(db: Db, slug: string): ContentFile | null {
     })
     .from(asset)
     .innerJoin(caseStudy, eq(asset.caseStudyId, caseStudy.id))
-    .where(and(eq(asset.slug, slug), eq(caseStudy.status, "published")))
+    .where(
+      and(
+        eq(asset.slug, slug),
+        eq(caseStudy.status, "published"),
+        exists(
+          db
+            .select({ assetId: assetTranslation.assetId })
+            .from(assetTranslation)
+            .where(
+              and(
+                eq(assetTranslation.assetId, asset.id),
+                eq(assetTranslation.locale, "en"),
+              ),
+            ),
+        ),
+      ),
+    )
     .get();
   return file ? fileSchema.parse(file) : null;
 }

@@ -53,10 +53,10 @@ function formatChange(change: Change): string {
 /**
  * Counts the records per action.
  * @param changes The changes.
- * @returns For example "2 created, 1 updated, 4 unchanged".
+ * @returns For example "2 created, 1 updated, 0 removed, 4 unchanged".
  */
 function formatTotals(changes: Change[]): string {
-  const actions = ["created", "updated", "unchanged"] as const;
+  const actions = ["created", "updated", "removed", "unchanged"] as const;
   return actions
     .map((action) => {
       const count = changes.filter((change) => change.action === action).length;

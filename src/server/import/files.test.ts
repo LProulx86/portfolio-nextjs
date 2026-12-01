@@ -61,7 +61,20 @@ describe("prepareImage", () => {
       '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>',
     );
     await expect(prepareImage(svg, "diagram.svg")).rejects.toThrow(
-      "diagram.svg: the SVG contains a <script> element.",
+      "diagram.svg: the SVG contains elements a diagram does not need (<script>).",
+    );
+  });
+
+  it("refuses an SVG that is not UTF-8, before reading it as an image", async () => {
+    const svg = Buffer.concat([
+      Buffer.from([0xff, 0xfe]),
+      Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+        "utf16le",
+      ),
+    ]);
+    await expect(prepareImage(svg, "diagram.svg")).rejects.toThrow(
+      "diagram.svg: the SVG must be written in UTF-8.",
     );
   });
 

@@ -79,6 +79,33 @@ function writeAsset(db: Db, caseStudyId: number, source: AssetContent): Change {
 }
 
 /**
+ * Deletes the stored images of a case study that its source no longer lists.
+ * @param db The database to write.
+ * @param source The case study.
+ * @returns The slugs of the deleted images.
+ */
+function removeUnlistedAssets(db: Db, source: CaseStudyContent): string[] {
+  const stored = db
+    .select({ id: caseStudy.id })
+    .from(caseStudy)
+    .where(eq(caseStudy.slug, source.slug))
+    .get();
+  if (!stored) return [];
+
+  const listed = source.assets.map((image) => image.slug);
+  const unlisted = and(
+    eq(asset.caseStudyId, stored.id),
+    listed.length > 0 ? notInArray(asset.slug, listed) : undefined,
+  );
+  return db
+    .delete(asset)
+    .where(unlisted)
+    .returning({ slug: asset.slug })
+    .all()
+    .map(({ slug }) => slug);
+}
+
+/**
  * Writes the main record of a case study. It stays a draft until its
  * translations are written, because the database refuses to publish a case
  * study without a published English translation.
@@ -112,12 +139,14 @@ function writeCaseStudyFacts(db: Db, source: CaseStudyContent) {
 }
 
 /**
- * Writes one case study, its translations, tags and images.
+ * Writes one case study, its translations, tags and images, and deletes the
+ * images it no longer lists before anything else.
  * @param db The database to write.
  * @param source The case study from its folder.
  * @returns What changed, the case study first and then its images.
  */
 function writeCaseStudy(db: Db, source: CaseStudyContent): Change[] {
+  const removedSlugs = removeUnlistedAssets(db, source);
   const { where, row, publishAfter } = writeCaseStudyFacts(db, source);
   const { id } = db
     .select({ id: caseStudy.id })
@@ -140,6 +169,7 @@ function writeCaseStudy(db: Db, source: CaseStudyContent): Change[] {
   );
   if (row === "updated") changedParts.unshift("details");
   if (syncTags(db, id, source.tags)) changedParts.push("tags");
+  if (removedSlugs.length > 0) changedParts.push("images");
   if (publishAfter) {
     db.update(caseStudy).set({ status: "published" }).where(where).run();
     if (row !== "created") changedParts.push("published");
@@ -147,8 +177,12 @@ function writeCaseStudy(db: Db, source: CaseStudyContent): Change[] {
 
   const action = settleRecord(db, caseStudy, where, row, changedParts);
   const assetChanges = source.assets.map((image) => writeAsset(db, id, image));
+  const removedChanges = removedSlugs.map((slug) =>
+    changeOf(`image ${slug}`, "removed"),
+  );
   return [
     changeOf(`case study ${source.slug}`, action, changedParts),
+    ...removedChanges,
     ...assetChanges,
   ];
 }
