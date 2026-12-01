@@ -19,15 +19,6 @@ export function isLocale(value: string | undefined): value is Locale {
 }
 
 /**
- * Gives the other language of the site.
- * @param locale The current language.
- * @returns The other one.
- */
-export function otherLocale(locale: Locale): Locale {
-  return locale === "en" ? "fr" : "en";
-}
-
-/**
  * Gives the same path in another language.
  * @param path The current path, such as /en/about.
  * @param locale The language to switch to.

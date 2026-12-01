@@ -35,15 +35,19 @@ export function ErrorMessage({
 }) {
   const reference = errorReference(error);
   return (
-    <section lang={lang}>
-      <h1>{texts.title}</h1>
-      <p>{texts.text}</p>
+    <section lang={lang} className="page-container py-14 lg:py-24">
+      <h1 className="font-display text-title">{texts.title}</h1>
+      <p className="mt-6 text-lead">{texts.text}</p>
       {reference && (
-        <p>
+        <p className="mt-2 font-mono text-label text-text-muted">
           {texts.reference} {reference}
         </p>
       )}
-      <button type="button" onClick={() => retry()}>
+      <button
+        type="button"
+        onClick={() => retry()}
+        className="mt-6 touch-target bg-accent px-5 text-on-accent"
+      >
         {texts.retry}
       </button>
     </section>

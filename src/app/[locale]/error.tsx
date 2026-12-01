@@ -26,8 +26,6 @@ export default function PageError({
     retry: translate("retry"),
   };
   return (
-    <main>
-      <ErrorMessage error={error} retry={retry} texts={texts} lang={locale} />
-    </main>
+    <ErrorMessage error={error} retry={retry} texts={texts} lang={locale} />
   );
 }

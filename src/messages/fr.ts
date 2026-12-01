@@ -2,12 +2,34 @@ import type * as english from "./en";
 
 export const site: typeof english.site = {
   name: "Laurent Proulx",
-  languageNav: "Langue",
-  copyright: "© Laurent Proulx",
+  skip: "Aller au contenu",
+};
+
+export const navigation: typeof english.navigation = {
+  label: "Principale",
+  languages: "Langue",
+  work: "Projets",
+  about: "À propos",
+  contact: "Contact",
+  menu: "Menu",
+  close: "Fermer",
+};
+
+export const footer: typeof english.footer = {
+  github: "GitHub",
+  linkedin: "LinkedIn",
+  email: "Courriel",
+  source: "Code source sur GitHub",
+  code: "Code MIT",
+  content: "contenu tous droits réservés",
 };
 
 export const home: typeof english.home = {
   status: "Portfolio en construction.",
+};
+
+export const placeholderPage: typeof english.placeholderPage = {
+  text: "Cette page est en construction.",
 };
 
 export const notFound: typeof english.notFound = {

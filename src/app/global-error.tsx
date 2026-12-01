@@ -3,6 +3,8 @@
 import { ErrorMessage } from "@/components/error-message";
 import { error as english } from "@/messages/en";
 import { error as french } from "@/messages/fr";
+import { fontVariables } from "./fonts";
+import "./globals.css";
 
 /**
  * Replaces the whole document when the root layout fails.
@@ -19,7 +21,7 @@ export default function GlobalError({
   retry: () => void;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body>
         <title>{english.title}</title>
         <main>

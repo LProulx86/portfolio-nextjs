@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { PageIntro } from "@/components/page-intro";
 
 /**
  * Renders the home page.
@@ -7,10 +8,5 @@ import { getTranslations } from "next-intl/server";
 export default async function Home() {
   const site = await getTranslations("site");
   const home = await getTranslations("home");
-  return (
-    <main>
-      <h1>{site("name")}</h1>
-      <p>{home("status")}</p>
-    </main>
-  );
+  return <PageIntro title={site("name")} text={home("status")} />;
 }
