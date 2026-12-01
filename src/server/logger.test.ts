@@ -38,6 +38,14 @@ describe("isSensitiveKey", () => {
       "message_text",
       "x-api-key",
       "APIKey",
+      "cookies",
+      "refreshTokens",
+      "secrets",
+      "emails",
+      "bodies",
+      "name",
+      "senderName",
+      "first_name",
     ]) {
       expect(isSensitiveKey(key), key).toBe(true);
     }
@@ -52,6 +60,9 @@ describe("isSensitiveKey", () => {
       "slug",
       "context",
       "routeType",
+      "fileName",
+      "hostname",
+      "address",
     ]) {
       expect(isSensitiveKey(key), key).toBe(false);
     }
@@ -154,6 +165,35 @@ describe("createLogger", () => {
         },
       },
     ]);
+  });
+
+  it("keeps the frames of a stack, without the message", () => {
+    const { logger, entries } = createTestLogger();
+    const error = new Error(`first line\n${"x".repeat(5000)}`);
+
+    logger.error("request_failed", { error });
+
+    const { message, name, stack } = entries[0].entry.error as {
+      message: string;
+      name: string;
+      stack: string[];
+    };
+    expect(name).toBe("Error");
+    expect(message).toHaveLength(1000);
+    expect(stack.length).toBeGreaterThan(0);
+    expect(stack.every((line) => line.startsWith("at "))).toBe(true);
+  });
+
+  it("leaves out a message that imitates a stack frame", () => {
+    const { logger, entries } = createTestLogger();
+    const imitation = "    at private words (file.ts:1:1)";
+
+    logger.error("request_failed", {
+      error: new Error(`failed\n${imitation}`),
+    });
+
+    const { stack } = entries[0].entry.error as { stack: string[] };
+    expect(stack.join("\n")).not.toContain("private words");
   });
 
   it("describes an error with its digest", () => {

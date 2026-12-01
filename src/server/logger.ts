@@ -27,7 +27,22 @@ const SENSITIVE_WORDS = new Set([
   "phone",
 ]);
 
+/** Field names that hold the name of a person. */
+const PERSON_NAME_KEYS = new Set([
+  "name",
+  "firstname",
+  "lastname",
+  "fullname",
+  "username",
+  "sendername",
+  "visitorname",
+  "contactname",
+]);
+
+const STACK_FRAME = /^\s+at /;
+
 const MAX_TEXT_LENGTH = 1000;
+const MAX_STACK_FRAMES = 20;
 const MAX_ITEMS = 50;
 const MAX_DEPTH = 5;
 
@@ -46,24 +61,57 @@ function wordsOf(key: string): string[] {
 }
 
 /**
+ * Lists the singular forms a word may have.
+ * @param word The word, such as "cookies" or "bodies".
+ * @returns The word itself and its possible singular forms.
+ */
+function singularFormsOf(word: string): string[] {
+  return [word, word.replace(/s$/, ""), word.replace(/ies$/, "y")];
+}
+
+/**
+ * Tells whether a word marks a sensitive field, in the singular or plural.
+ * @param word The word, in lowercase.
+ * @returns True for a sensitive word.
+ */
+function isSensitiveWord(word: string): boolean {
+  return singularFormsOf(word).some((form) => SENSITIVE_WORDS.has(form));
+}
+
+/**
  * Tells whether a field must not reach the logs.
  * @param key The field name.
- * @returns True for a secret or a text a visitor wrote.
+ * @returns True for a secret, a text a visitor wrote or the name of a person.
  */
 export function isSensitiveKey(key: string): boolean {
   const words = wordsOf(key);
   const joined = words.join("");
   return (
-    words.some((word) => SENSITIVE_WORDS.has(word)) ||
+    words.some(isSensitiveWord) ||
+    singularFormsOf(joined).some((form) => PERSON_NAME_KEYS.has(form)) ||
     joined.includes("apikey") ||
     joined.includes("password")
   );
 }
 
 /**
+ * Lists where an error was thrown.
+ * @param error The error.
+ * @returns The first frames of its stack, without its message.
+ */
+function stackFramesOf(error: Error): string[] {
+  const stack = (error.stack ?? "").replace(error.message, "");
+  return stack
+    .split("\n")
+    .filter((line) => STACK_FRAME.test(line))
+    .slice(0, MAX_STACK_FRAMES)
+    .map((line) => line.trim().slice(0, MAX_TEXT_LENGTH));
+}
+
+/**
  * Describes an error for the logs.
  * @param error The error.
- * @returns Its name, message, digest and stack.
+ * @returns Its name, message, digest and stack frames.
  */
 function describeError(error: Error): LogFields {
   const digest = "digest" in error ? String(error.digest) : undefined;
@@ -71,7 +119,7 @@ function describeError(error: Error): LogFields {
     name: error.name,
     message: error.message.slice(0, MAX_TEXT_LENGTH),
     digest,
-    stack: error.stack,
+    stack: stackFramesOf(error),
   };
 }
 

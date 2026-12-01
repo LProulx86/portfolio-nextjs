@@ -89,11 +89,12 @@ When the domain is bought (issue #35), HSTS gets `includeSubDomains`, and
 
 `createRateLimiter` counts attempts per key in fixed windows, in memory. That
 suits the single Fly machine: a restart resets the counts. With several
-machines, the counts would move to a SQLite table.
+machines, the counts would move to a SQLite table. Windows are timed with
+`performance.now()`, which never goes back, unlike the system date.
 
 - `clientKey` reads the address in `Fly-Client-IP`, which the Fly proxy sets.
   `X-Forwarded-For` is never read, since a visitor can write it.
-- An IPv4 address is one key. An IPv6 address counts with its whole /64
+- An IPv4 address is one key, written as IPv4 or mapped in IPv6. Any other IPv6 address counts with its whole /64
   network, since one host usually owns it and could otherwise change address
   on every attempt.
 - Outside Fly, every request shares the key `local`. On Fly, a missing address
@@ -129,14 +130,17 @@ handler that reads the database without a request API (`headers()`,
   logs show too, or a new UUID. An ID sent by the visitor is ignored. It is
   passed to the app in `x-request-id` and returned in the response. The proxy
   runs on every path, the health check included (without the password), so an
-  `x-request-id` sent by the visitor never gets through.
+  `x-request-id` sent by the visitor never gets through. Static files are not
+  skipped: they stay behind the password until the site goes public.
 - `logger` writes one JSON line per event to the console, which Fly
   collects. It hides a field when a word of its name marks a secret
   (`password`, `secret`, `token`, `authorization`, `cookie`, `apikey`) or a
-  visitor's text (`body`, `message`, `content`, `text`, `email`, `phone`), so
-  `senderEmail` and `contactMessage` are hidden too. It cuts texts past 1,000
-  characters and lists past 50 items, and writes dates, addresses and binary
-  data in a short form. Its own `time`, `level` and `event` always win over a
+  visitor's text (`body`, `message`, `content`, `text`, `email`, `phone`), in
+  the singular or plural, so `senderEmail` and `cookies` are hidden too. It
+  also hides the name of a person (`name`, `senderName` and similar), but not
+  `fileName`. It cuts texts past 1,000 characters and lists past 50 items, and
+  writes dates, addresses and binary data in a short form. An error keeps its
+  message, cut, and its first 20 stack frames. Its own `time`, `level` and `event` always win over a
   field of the same name.
 - `onRequestError` in `src/instrumentation.ts` logs every server error with
   the request ID, the method, the path without its query string, the route
