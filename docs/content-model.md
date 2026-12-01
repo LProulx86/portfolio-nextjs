@@ -167,9 +167,9 @@ One file serves both languages. A screenshot of an interface that exists in only
 **Rules**
 
 - Size limits: 1 MB per image, and 4000 pixels on the longest side.
-- An asset is served only if it belongs to a published case study and has an English alt text, the same rule as the figures of the page.
+- An asset is served only if it belongs to a published case study.
 - An `anonymized` case study may only have `diagram` assets. The database refuses a screenshot on it, and refuses to anonymize a case study that has one.
-- SVG files must be UTF-8, may only use the elements a diagram needs (an allowlist), and are rejected if they contain `on*` attributes, a DOCTYPE, or any reference to an external URL. They are never inlined, only shown through `<img>`.
+- SVG files are stored as they are. They are never inlined, only shown through `<img>`.
 - PNG, JPEG and WebP files have their metadata (EXIF, location, software) removed at import.
 
 ### Document

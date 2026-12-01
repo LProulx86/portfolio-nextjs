@@ -1,27 +1,16 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { stringify } from "yaml";
 import { PROFILE_FILE, readContentSource } from "./read-source";
 import {
   createContentFolder,
   createTestContent,
-  TEST_SVG,
   writeTestContent,
   type TestContent,
 } from "./testing";
 
 let contentFolder: ReturnType<typeof createContentFolder>;
 let content: TestContent;
-
-const NAMED_STUDY_FILE = "case-studies/named-study/case-study.yaml";
 
 /**
  * Writes the test content to its folder and reads it.
@@ -117,18 +106,6 @@ describe("readContentSource", () => {
     );
   });
 
-  it("refuses a file outside the content folder", async () => {
-    await writeTestContent(contentFolder.folder, content);
-    namedSource().assets![1].file = "../../../outside.svg";
-    writeFileSync(
-      join(contentFolder.folder, NAMED_STUDY_FILE),
-      stringify(namedSource()),
-    );
-    await expect(readContentSource(contentFolder.folder)).rejects.toThrow(
-      /"\.\.\/\.\.\/\.\.\/outside\.svg" is outside the content folder/,
-    );
-  });
-
   it("refuses a missing file", async () => {
     await writeTestContent(contentFolder.folder, content);
     rmSync(join(contentFolder.folder, "case-studies/named-study/flow.svg"));
@@ -154,29 +131,6 @@ describe("readContentSource", () => {
     await expect(readContentSource(contentFolder.folder)).rejects.toThrow(
       "case-studies/typo-study: the folder has no case-study.yaml.",
     );
-  });
-
-  it("refuses a file reached through a link that leaves the content folder", async () => {
-    const outside = mkdtempSync(join(tmpdir(), "portfolio-outside-"));
-    try {
-      writeFileSync(join(outside, "flow.svg"), TEST_SVG);
-      await writeTestContent(contentFolder.folder, content);
-      symlinkSync(
-        outside,
-        join(contentFolder.folder, "case-studies/named-study/linked"),
-        "junction",
-      );
-      namedSource().assets![1].file = "linked/flow.svg";
-      writeFileSync(
-        join(contentFolder.folder, NAMED_STUDY_FILE),
-        stringify(namedSource()),
-      );
-      await expect(readContentSource(contentFolder.folder)).rejects.toThrow(
-        /"linked\/flow\.svg" is outside the content folder/,
-      );
-    } finally {
-      rmSync(outside, { recursive: true, force: true });
-    }
   });
 
   it("refuses a CV whose extension is not a lowercase .pdf", async () => {

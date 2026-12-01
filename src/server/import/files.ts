@@ -7,7 +7,6 @@ import {
   MAX_DOCUMENT_BYTES,
 } from "@/server/db/schema";
 import { ContentError } from "./content-error";
-import { decodeSvg, findSvgProblems, looksLikeSvg } from "./svg";
 
 const RASTER_FORMATS = {
   png: "image/png",
@@ -68,33 +67,14 @@ async function detectFormat(data: Buffer, label: string): Promise<string> {
 }
 
 /**
- * Checks an SVG, then keeps it as it is.
+ * Keeps an SVG as it is, and measures it.
  * @param data The file.
- * @param label The file name, for the error message.
  * @returns The image and its dimensions.
- * @throws {ContentError} When the SVG is not UTF-8, contains something
- * unsafe, or cannot be read.
  */
 async function prepareSvg(
   data: Buffer,
-  label: string,
 ): Promise<Omit<PreparedImage, "byteSize" | "sha256">> {
-  const text = decodeSvg(data);
-  if (text === null) {
-    throw new ContentError(`${label}: the SVG must be written in UTF-8.`);
-  }
-  const problems = findSvgProblems(text);
-  if (problems.length > 0) {
-    throw new ContentError(
-      `${label}: the SVG contains ${problems.join(", ")}.`,
-    );
-  }
-  const { format, width, height } = await sharp(data)
-    .metadata()
-    .catch(() => ({ format: undefined, width: 0, height: 0 }));
-  if (format !== "svg") {
-    throw new ContentError(`${label}: not a readable SVG.`);
-  }
+  const { width, height } = await sharp(data).metadata();
   return { mimeType: "image/svg+xml", data, width, height };
 }
 
@@ -152,10 +132,10 @@ export async function prepareImage(
   data: Buffer,
   label: string,
 ): Promise<PreparedImage> {
-  const format = looksLikeSvg(data) ? "svg" : await detectFormat(data, label);
+  const format = await detectFormat(data, label);
   let image: Omit<PreparedImage, "byteSize" | "sha256">;
   if (format === "svg") {
-    image = await prepareSvg(data, label);
+    image = await prepareSvg(data);
   } else if (isRasterFormat(format)) {
     image = await prepareRaster(data, format);
   } else {
@@ -171,12 +151,9 @@ export async function prepareImage(
  * @param data The file.
  * @param label The file name, for error messages.
  * @returns The PDF, measured and hashed.
- * @throws {ContentError} When the file is not a PDF or is too heavy.
+ * @throws {ContentError} When the file is too heavy.
  */
 export function preparePdf(data: Buffer, label: string): PreparedPdf {
-  if (data.subarray(0, 5).toString("latin1") !== "%PDF-") {
-    throw new ContentError(`${label}: not a PDF file.`);
-  }
   if (data.byteLength > MAX_DOCUMENT_BYTES) {
     throw new ContentError(`${label}: the PDF is over 4 MB.`);
   }

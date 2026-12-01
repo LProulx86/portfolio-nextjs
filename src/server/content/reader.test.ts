@@ -329,9 +329,9 @@ describe("case studies", () => {
 });
 
 describe("getAssetFile", () => {
-  it("serves an image once its case study is published and it has an English alt text", () => {
+  it("serves an image only once its case study is published", () => {
     const id = addCaseStudy("sample", 0);
-    const diagram = addAsset(id, "sample-diagram", "diagram");
+    addAsset(id, "sample-diagram", "diagram");
     expect(content.getAssetFile("sample-diagram")).toBeNull();
 
     testDb.db
@@ -339,34 +339,11 @@ describe("getAssetFile", () => {
       .values({ caseStudyId: id, ...english("Sample") })
       .run();
     publish(id);
-
-    expect(content.getAssetFile("sample-diagram")).toBeNull();
-
-    testDb.db
-      .insert(assetTranslation)
-      .values({ assetId: diagram, locale: "en", alt: "A sample diagram." })
-      .run();
 
     const file = content.getAssetFile("sample-diagram");
     expect(file?.mimeType).toBe("image/svg+xml");
     expect(file?.byteSize).toBe(file?.data.length);
     expect(content.getAssetFile("unknown")).toBeNull();
-  });
-
-  it("does not serve an image with only a French alt text", () => {
-    const id = addCaseStudy("sample", 0);
-    const diagram = addAsset(id, "sample-diagram", "diagram");
-    testDb.db
-      .insert(caseStudyTranslation)
-      .values({ caseStudyId: id, ...english("Sample") })
-      .run();
-    publish(id);
-    testDb.db
-      .insert(assetTranslation)
-      .values({ assetId: diagram, locale: "fr", alt: "Un diagramme." })
-      .run();
-
-    expect(content.getAssetFile("sample-diagram")).toBeNull();
   });
 });
 

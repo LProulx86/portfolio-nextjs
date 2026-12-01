@@ -79,12 +79,27 @@ function writeAsset(db: Db, caseStudyId: number, source: AssetContent): Change {
 }
 
 /**
- * Deletes the stored images of a case study that its source no longer lists.
+ * Lists the slugs of the images of some case studies.
+ * @param studies The case studies.
+ * @returns The slugs.
+ */
+function assetSlugsOf(studies: CaseStudyContent[]): string[] {
+  return studies.flatMap((study) => study.assets.map((image) => image.slug));
+}
+
+/**
+ * Deletes the stored images of a case study that no case study of the source
+ * lists. An anonymized case study keeps only the images it lists itself.
  * @param db The database to write.
  * @param source The case study.
+ * @param studies Every case study of the source.
  * @returns The slugs of the deleted images.
  */
-function removeUnlistedAssets(db: Db, source: CaseStudyContent): string[] {
+function removeUnlistedAssets(
+  db: Db,
+  source: CaseStudyContent,
+  studies: CaseStudyContent[],
+): string[] {
   const stored = db
     .select({ id: caseStudy.id })
     .from(caseStudy)
@@ -92,7 +107,8 @@ function removeUnlistedAssets(db: Db, source: CaseStudyContent): string[] {
     .get();
   if (!stored) return [];
 
-  const listed = source.assets.map((image) => image.slug);
+  const isAnonymized = source.disclosure === "anonymized";
+  const listed = assetSlugsOf(isAnonymized ? [source] : studies);
   const unlisted = and(
     eq(asset.caseStudyId, stored.id),
     listed.length > 0 ? notInArray(asset.slug, listed) : undefined,
@@ -143,10 +159,15 @@ function writeCaseStudyFacts(db: Db, source: CaseStudyContent) {
  * images it no longer lists before anything else.
  * @param db The database to write.
  * @param source The case study from its folder.
+ * @param studies Every case study of the source.
  * @returns What changed, the case study first and then its images.
  */
-function writeCaseStudy(db: Db, source: CaseStudyContent): Change[] {
-  const removedSlugs = removeUnlistedAssets(db, source);
+function writeCaseStudy(
+  db: Db,
+  source: CaseStudyContent,
+  studies: CaseStudyContent[],
+): Change[] {
+  const removedSlugs = removeUnlistedAssets(db, source, studies);
   const { where, row, publishAfter } = writeCaseStudyFacts(db, source);
   const { id } = db
     .select({ id: caseStudy.id })
@@ -195,9 +216,7 @@ function writeCaseStudy(db: Db, source: CaseStudyContent): Change[] {
  */
 function findNotInSource(db: Db, studies: CaseStudyContent[]): string[] {
   const studySlugs = studies.map((study) => study.slug);
-  const assetSlugs = studies.flatMap((study) =>
-    study.assets.map((image) => image.slug),
-  );
+  const assetSlugs = assetSlugsOf(studies);
   const missingStudies = db
     .select({ slug: caseStudy.slug })
     .from(caseStudy)
@@ -230,7 +249,7 @@ export function writeCaseStudies(
   studies: CaseStudyContent[],
 ): ImportReport {
   return {
-    changes: studies.flatMap((study) => writeCaseStudy(db, study)),
+    changes: studies.flatMap((study) => writeCaseStudy(db, study, studies)),
     notInSource: findNotInSource(db, studies),
   };
 }

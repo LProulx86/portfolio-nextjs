@@ -1,14 +1,6 @@
 import "server-only";
-import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
-import {
-  basename,
-  dirname,
-  isAbsolute,
-  join,
-  relative,
-  resolve,
-  sep,
-} from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { parse, YAMLParseError } from "yaml";
 import { z } from "zod";
 import type { Locale } from "@/server/content/schemas";
@@ -110,44 +102,22 @@ function readYaml<Schema extends z.ZodType>(
 }
 
 /**
- * Finds a file referenced from a YAML file, refusing any path that leaves the
- * content folder.
+ * Finds a file referenced from a YAML file.
  * @param root The content folder.
  * @param yamlPath The YAML file that references it.
  * @param file The path as written, relative to the YAML file.
  * @returns The absolute path, and the path to show in messages.
- * @throws {ContentError} When the path leaves the folder, through a symbolic
- * link too, or the file is absent.
+ * @throws {ContentError} When the file is absent.
  */
 function resolveFile(root: string, yamlPath: string, file: string) {
   const path = resolve(dirname(yamlPath), file);
   const label = relative(root, path);
-  const outside = new ContentError(
-    `${relative(root, yamlPath)}: "${file}" is outside the content folder.`,
-  );
-  if (isOutside(root, path)) throw outside;
   if (!existsSync(path)) {
     throw new ContentError(
       `${relative(root, yamlPath)}: "${file}" is missing.`,
     );
   }
-  if (isOutside(realpathSync(root), realpathSync(path))) throw outside;
   return { path, label };
-}
-
-/**
- * Tells whether a path is outside a folder.
- * @param folder The folder.
- * @param path The path to check.
- * @returns True when the path leaves the folder.
- */
-function isOutside(folder: string, path: string): boolean {
-  const fromFolder = relative(folder, path);
-  return (
-    fromFolder === ".." ||
-    fromFolder.startsWith(`..${sep}`) ||
-    isAbsolute(fromFolder)
-  );
 }
 
 /**

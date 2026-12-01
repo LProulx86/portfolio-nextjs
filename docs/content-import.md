@@ -38,7 +38,7 @@ content/
       review-flow.svg
 ```
 
-Every file is optional. A missing file means that section is left as it is in the database, so a folder with only `cv.yaml` updates only the CVs. File paths inside a YAML file are relative to that file, and cannot leave the content folder, through a symbolic link either.
+Every file is optional. A missing file means that section is left as it is in the database, so a folder with only `cv.yaml` updates only the CVs. File paths inside a YAML file are relative to that file.
 
 Field names are the ones of the [content model](content-model.md), in camelCase. A field the format does not know is an error, so a typo never goes unnoticed. Write months in quotes (`"2023-01"`), and put a text in quotes when it contains a comma inside `{ }`. Long texts are Markdown in a YAML block:
 
@@ -75,7 +75,7 @@ Before writing anything:
 - A published case study has a published English translation, and an anonymized case study has only diagrams.
 - Slugs are valid and unique.
 - Images are SVG, PNG, JPEG or WebP, read from their content, not their name. They are at most 1 MB and 4000 pixels on the longest side.
-- An SVG must be written in UTF-8, and is checked before any library reads it. It is refused if it has an element a diagram does not need (only shapes, text, groups, gradients, patterns, masks, markers, simple filters and `<use>` are allowed, so no script, link, animation, image or `foreignObject`), an event attribute, a DOCTYPE, or a reference outside the file. It is stored as it is.
+- An SVG is stored as it is.
 - A PNG, JPEG or WebP is re-encoded, which removes its metadata (EXIF, location, software). Its width and height are read from the result.
 - A CV is a PDF of at most 4 MB.
 
@@ -85,7 +85,7 @@ Then it writes, and the database checks its own rules too. A refusal rolls back 
 
 - A record is found by its slug (or by language for a CV and a translation), so running the same import twice changes nothing and creates no duplicate.
 - A record that changed gets a new `updated_at` and one more `version`. A record that did not change is not touched.
-- Inside a record in the folder, the folder is the truth: a French translation removed from the file is deleted, the tags and skill lists are replaced, and an image a case study no longer lists is deleted. The images are deleted first, so a case study can drop its screenshots and become anonymized in the same import.
+- Inside a record in the folder, the folder is the truth: a French translation removed from the file is deleted, the tags and skill lists are replaced, and an image no case study lists any more is deleted. An image listed by another case study moves to it. The images are deleted first, so a case study can drop its screenshots and become anonymized in the same import.
 - A case study, a skill group or a CV that is in the database but no longer in the folder is **not** deleted, nor are the images of such a case study. The report lists it under "In the database but not in the content folder". Deleting comes with the admin in v0.2.
 
 ## Import into production

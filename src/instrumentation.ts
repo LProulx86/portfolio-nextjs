@@ -39,6 +39,6 @@ export const onRequestError: Instrumentation.onRequestError = async (
     path: request.path.split("?")[0],
     routePath: context.routePath,
     routeType: context.routeType,
-    error,
+    error: error instanceof Error ? error : String(error),
   });
 };
