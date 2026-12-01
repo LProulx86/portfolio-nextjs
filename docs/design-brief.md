@@ -68,7 +68,7 @@ Sizes are fluid between a phone at 390px and a desktop at 1280px, with `clamp()`
 | `link-title` | 24px | 28px | `clamp(1.5rem, 1.39rem + 0.449vw, 1.75rem)` | 1.2 | Previous and next links |
 | `lead` | 17px | 20px | `clamp(1.0625rem, 0.98rem + 0.337vw, 1.25rem)` | 1.5 | Case study introduction |
 | `body` | 17px | 18px | `clamp(1.0625rem, 1.035rem + 0.112vw, 1.125rem)` | 1.65 to 1.7 | Long text |
-| `text` | 16px | 16px | `1rem` | 1.6 | Short text, hero paragraph |
+| `base` | 16px | 16px | `1rem` | 1.6 | Short text, hero paragraph |
 | `small` | 15px | 15px | `0.9375rem` | 1.5 | Summaries, navigation, metadata values |
 | `label` | 13px | 13px | `0.8125rem`, mono | 1.5 | Numbers, links in the hero, captions, footer |
 | `label-sm` | 12px | 12px | `0.75rem`, mono | 1.5 | Language switcher, pills |
