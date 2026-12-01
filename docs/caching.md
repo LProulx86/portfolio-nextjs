@@ -30,7 +30,7 @@ They are in `src/server/content/tags.ts`.
 A refresh marks the tags as out of date. The next visit to a page still gets the previous version, and the new one is made in the background. Three things ask for one:
 
 - **The server, when it starts in production** (`src/server/refresh/warm-up.ts`): it refreshes `content`, then requests every public page in both languages. For about a second after a start, a visitor can see a page without its content. Without `REFRESH_SECRET`, it logs `warm_up_skipped` and the pages stay without content.
-- **The import script**, with the tags of what it changed. It then requests every public page, so the next visitor gets the new version.
+- **The import script**, with the tags of what it changed. It then requests every public page until its new version is ready, and prints `The site is refreshed.` or the pages that failed.
 - **`--refresh`**, an option of the import script, for everything.
 
 **Add a new public page to `PAGES`** in `src/server/refresh/refresh-site.ts`.
@@ -38,6 +38,8 @@ A refresh marks the tags as out of date. The next visit to a page still gets the
 ## When a refresh fails
 
 The previous version of the page keeps being served, and `request_failed` is logged. Next.js tries again on the first visit 30 seconds later or more.
+
+The import script and the warm-up see the failure in the headers of the page: the version kept has an `s-maxage` of 30 seconds at most. Next.js does not document this, so the test below checks it. The script names the pages, and the reason is in the app logs. The warm-up tries again for about a minute, then logs `warm_up_failed`.
 
 `revalidateTag` is always called with `"max"`. With `{ expire: 0 }`, a failed refresh answers 500 instead.
 

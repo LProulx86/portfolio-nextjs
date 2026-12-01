@@ -119,7 +119,7 @@ async function runRefresh(tags: string[]): Promise<boolean> {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error(
-      `The site is not refreshed: ${message}\nOnce it runs, try again with --refresh.`,
+      `The refresh failed: ${message}\nSee the app logs, then try again with --refresh.`,
     );
     return false;
   }

@@ -10,6 +10,7 @@ const fetchMock = vi.fn<typeof fetch>();
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("BASIC_AUTH_PASSWORD", "");
+  vi.stubEnv("PORT", "");
   fetchMock.mockImplementation(async () => new Response("ok"));
 });
 
@@ -19,6 +20,46 @@ afterEach(() => {
   vi.restoreAllMocks();
   fetchMock.mockReset();
 });
+
+/**
+ * Builds the response of a page.
+ * @param cache The state of the cache.
+ * @param seconds How long the cache keeps the page.
+ * @returns The response.
+ */
+function pageWith(cache: string, seconds = 2592000): Response {
+  return new Response("page", {
+    headers: {
+      "x-nextjs-cache": cache,
+      "cache-control": `s-maxage=${seconds}, stale-while-revalidate=1`,
+    },
+  });
+}
+
+/**
+ * Sets the next responses of a page. Every other request answers 200.
+ * @param path The path of the page.
+ * @param responses The responses, in order.
+ */
+function answerPage(path: string, responses: Response[]): void {
+  const otherwise = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation(async (url, options) =>
+    String(url).endsWith(`:3000${path}`)
+      ? (responses.shift() ?? new Response("ok"))
+      : otherwise(url, options),
+  );
+}
+
+/**
+ * Counts the requests of a page.
+ * @param path The path of the page.
+ * @returns How many there were.
+ */
+function visitsOf(path: string): number {
+  return fetchMock.mock.calls.filter(([url]) =>
+    String(url).endsWith(`:3000${path}`),
+  ).length;
+}
 
 describe("mayRefresh", () => {
   it("accepts the secret only", () => {
@@ -72,11 +113,26 @@ describe("refreshSite", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("fails when a page fails", async () => {
-    fetchMock
-      .mockResolvedValueOnce(new Response("ok"))
-      .mockResolvedValueOnce(new Response(null, { status: 500 }));
-    await expect(refreshSite(["profile"], SECRET)).rejects.toThrow("/en");
+  it("waits for the new version of a page", async () => {
+    answerPage("/en", [pageWith("STALE"), pageWith("STALE"), pageWith("HIT")]);
+    await refreshSite(["profile"], SECRET, 0);
+    expect(visitsOf("/en")).toBe(3);
+  });
+
+  it("names every page without a new version", async () => {
+    answerPage("/en", [pageWith("STALE"), pageWith("HIT", 30)]);
+    answerPage("/fr/about", [new Response(null, { status: 500 })]);
+    await expect(refreshSite(["profile"], SECRET, 0)).rejects.toThrow(
+      "No new version of /en, /fr/about.",
+    );
+  });
+
+  it("gives up on a page that stays out of date", async () => {
+    answerPage(
+      "/en",
+      Array.from({ length: 100 }, () => pageWith("STALE")),
+    );
+    await expect(refreshSite(["profile"], SECRET, 0)).rejects.toThrow("/en");
   });
 });
 

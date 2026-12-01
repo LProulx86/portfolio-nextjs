@@ -33,23 +33,26 @@ function importProfile(email) {
   };
   // JSON is valid YAML.
   writeFileSync(join(folder, "profile.yaml"), JSON.stringify(profile));
-  runScript([], { CONTENT_DIR: folder });
+  runScript("The site is refreshed.", [], { CONTENT_DIR: folder });
   rmSync(folder, { recursive: true });
 }
 
 /**
- * Runs the import script, and stops when the site is not refreshed.
+ * Runs the import script, and stops when it does not print what is expected.
+ * @param expected The text.
  * @param args The arguments.
  * @param env The environment variables to add.
  */
-function runScript(args, env = {}) {
+function runScript(expected, args, env = {}) {
   const { stdout, stderr } = spawnSync(
     process.execPath,
     ["dist/import-content.mjs", ...args],
     { env: { ...process.env, ...env }, encoding: "utf8" },
   );
-  if (!stdout.includes("The site is refreshed.")) {
-    throw new Error(`The script failed.\n${stdout}${stderr}`);
+  if (!(stdout + stderr).includes(expected)) {
+    throw new Error(
+      `The script did not print "${expected}"\n${stdout}${stderr}`,
+    );
   }
 }
 
@@ -108,7 +111,8 @@ async function checkRefresh() {
 
   runSql("alter table profile rename to profile_hidden");
   try {
-    runScript(["--refresh"]);
+    runScript("No new version of /en, /en/work", ["--refresh"]);
+    console.log("ok: the script reports the failure");
     for (let visit = 0; visit < 3; visit += 1) {
       await wait(500);
       await expectPages("a failure keeps the pages", "second@example.com");
