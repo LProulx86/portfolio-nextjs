@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, eq, notInArray } from "drizzle-orm";
+import { CASE_STUDIES_TAG, tagOfCaseStudy } from "@/server/content/tags";
 import type { Db } from "@/server/db/open";
 import {
   asset,
@@ -43,13 +44,35 @@ function syncTags(db: Db, caseStudyId: number, wanted: string[]): boolean {
 }
 
 /**
+ * Finds the case study an image belongs to.
+ * @param db The database to read.
+ * @param slug The slug of the image.
+ * @returns The slug of the case study, or undefined for a new image.
+ */
+function findOwnerSlug(db: Db, slug: string): string | undefined {
+  return db
+    .select({ slug: caseStudy.slug })
+    .from(asset)
+    .innerJoin(caseStudy, eq(asset.caseStudyId, caseStudy.id))
+    .where(eq(asset.slug, slug))
+    .get()?.slug;
+}
+
+/**
  * Writes one image of a case study and its texts.
  * @param db The database to write.
  * @param caseStudyId The case study it belongs to.
+ * @param studySlug The slug of that case study.
  * @param source The image from case-study.yaml, with its prepared file.
  * @returns What changed.
  */
-function writeAsset(db: Db, caseStudyId: number, source: AssetContent): Change {
+function writeAsset(
+  db: Db,
+  caseStudyId: number,
+  studySlug: string,
+  source: AssetContent,
+): Change {
+  const previousSlug = findOwnerSlug(db, source.slug) ?? studySlug;
   const where = eq(asset.slug, source.slug);
   const row = syncRow(db, asset, where, {
     slug: source.slug,
@@ -75,7 +98,8 @@ function writeAsset(db: Db, caseStudyId: number, source: AssetContent): Change {
   if (row === "updated") changedParts.unshift("file or details");
 
   const action = settleRecord(db, asset, where, row, changedParts);
-  return changeOf(`image ${source.slug}`, action, changedParts);
+  const tags = [tagOfCaseStudy(studySlug), tagOfCaseStudy(previousSlug)];
+  return changeOf(`image ${source.slug}`, action, tags, changedParts);
 }
 
 /**
@@ -197,12 +221,20 @@ function writeCaseStudy(
   }
 
   const action = settleRecord(db, caseStudy, where, row, changedParts);
-  const assetChanges = source.assets.map((image) => writeAsset(db, id, image));
+  const ownTag = tagOfCaseStudy(source.slug);
+  const assetChanges = source.assets.map((image) =>
+    writeAsset(db, id, source.slug, image),
+  );
   const removedChanges = removedSlugs.map((slug) =>
-    changeOf(`image ${slug}`, "removed"),
+    changeOf(`image ${slug}`, "removed", [ownTag]),
   );
   return [
-    changeOf(`case study ${source.slug}`, action, changedParts),
+    changeOf(
+      `case study ${source.slug}`,
+      action,
+      [ownTag, CASE_STUDIES_TAG],
+      changedParts,
+    ),
     ...removedChanges,
     ...assetChanges,
   ];

@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, eq, inArray, notInArray } from "drizzle-orm";
 import type { Locale } from "@/server/content/schemas";
+import { SKILLS_TAG } from "@/server/content/tags";
 import type { Db } from "@/server/db/open";
 import {
   skill,
@@ -166,7 +167,12 @@ function writeSkillGroup(
   if (syncSkillList(db, id, group.skills)) changedParts.push("skills");
 
   const action = settleRecord(db, skillGroup, where, row, changedParts);
-  return changeOf(`skill group ${group.slug}`, action, changedParts);
+  return changeOf(
+    `skill group ${group.slug}`,
+    action,
+    [SKILLS_TAG],
+    changedParts,
+  );
 }
 
 /**

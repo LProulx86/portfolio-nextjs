@@ -1,24 +1,27 @@
 import "server-only";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { CONTENT_TAG } from "@/server/content/tags";
 import { runMigrations } from "@/server/db/migrate";
 import { databasePath, openDatabase } from "@/server/db/open";
+import { refreshSite } from "@/server/refresh/refresh-site";
 import { ContentError } from "./content-error";
 import { importContent } from "./import-content";
 import { readContentSource } from "./read-source";
-import { formatReport } from "./report";
+import { changedTags, formatReport } from "./report";
 
 export const SAMPLE_CONTENT_DIR = "scripts/sample-content";
 
-const USAGE = `Usage: content:import [--dry-run] [--sample]
+const USAGE = `Usage: content:import [--dry-run] [--sample] [--refresh]
 
   --dry-run  Show what would change, and write nothing.
   --sample   Load the fake sample content from ${SAMPLE_CONTENT_DIR}.
+  --refresh  Import nothing, and refresh every page of the running site.
 
 The content folder is read from CONTENT_DIR, and the database from
 DATABASE_PATH. See docs/content-import.md.`;
 
-type Options = { dryRun: boolean; sample: boolean };
+type Options = { dryRun: boolean; sample: boolean; refresh: boolean };
 
 /**
  * Reads the command line options.
@@ -27,7 +30,7 @@ type Options = { dryRun: boolean; sample: boolean };
  * @throws {ContentError} When an argument is unknown.
  */
 function parseOptions(args: string[]): Options {
-  const known = new Set(["--dry-run", "--sample"]);
+  const known = new Set(["--dry-run", "--sample", "--refresh"]);
   const unknown = args.find((arg) => !known.has(arg));
   if (unknown !== undefined) {
     throw new ContentError(`Unknown option ${unknown}.\n\n${USAGE}`);
@@ -35,6 +38,7 @@ function parseOptions(args: string[]): Options {
   return {
     dryRun: args.includes("--dry-run"),
     sample: args.includes("--sample"),
+    refresh: args.includes("--refresh"),
   };
 }
 
@@ -80,26 +84,62 @@ function openExistingDatabase() {
 }
 
 /**
- * Runs the import from the command line. It prints the names of what
- * changes, never the content itself.
+ * Imports the content folder, and prints the names of what changes, never the
+ * content itself.
+ * @param options The command line options.
+ * @returns The cache tags of what was written.
+ */
+async function runImport(options: Options): Promise<string[]> {
+  const folder = contentFolder(options);
+  console.log(`Content folder: ${folder}`);
+  const source = await readContentSource(folder);
+
+  const db = openExistingDatabase();
+  try {
+    const report = importContent(db, source, options.dryRun);
+    console.log(["", ...formatReport(report, options.dryRun)].join("\n"));
+    return options.dryRun ? [] : changedTags(report);
+  } finally {
+    db.$client.close();
+  }
+}
+
+/**
+ * Refreshes the running site, and prints the result.
+ * @param tags The cache tags to refresh.
+ * @returns True when the site is refreshed.
+ */
+async function runRefresh(tags: string[]): Promise<boolean> {
+  try {
+    const secret = process.env.REFRESH_SECRET;
+    if (!secret) throw new ContentError("REFRESH_SECRET is not set.");
+    await refreshSite(tags, secret);
+    console.log("The site is refreshed.");
+    return true;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(
+      `The site is not refreshed: ${message}\nOnce it runs, try again with --refresh.`,
+    );
+    return false;
+  }
+}
+
+/**
+ * Runs the command line: an import then a refresh of what it changed, or only
+ * a refresh of everything.
  * @param args The arguments after the script name.
- * @returns The exit code: 0 on success, 1 on error.
+ * @returns The exit code: 1 when the import or the --refresh fails, 0
+ * otherwise.
  */
 export async function runImportCli(args: string[]): Promise<number> {
   if (existsSync(".env")) process.loadEnvFile(".env");
   try {
     const options = parseOptions(args);
-    const folder = contentFolder(options);
-    console.log(`Content folder: ${folder}`);
-    const source = await readContentSource(folder);
+    if (options.refresh) return (await runRefresh([CONTENT_TAG])) ? 0 : 1;
 
-    const db = openExistingDatabase();
-    try {
-      const report = importContent(db, source, options.dryRun);
-      console.log(["", ...formatReport(report, options.dryRun)].join("\n"));
-    } finally {
-      db.$client.close();
-    }
+    const tags = await runImport(options);
+    if (tags.length > 0) await runRefresh(tags);
     return 0;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

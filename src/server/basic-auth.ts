@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { sameText } from "@/server/security/same-text";
 
 export type Credentials = { username: string; password: string };
 
@@ -18,25 +18,6 @@ export function credentialsFromEnv(
   const password = env.BASIC_AUTH_PASSWORD;
   if (!password) return null;
   return { username: env.BASIC_AUTH_USERNAME || "preview", password };
-}
-
-/**
- * Hashes a text, so two texts of any length can be compared in constant time.
- * @param text The text to hash.
- * @returns Its SHA-256 digest.
- */
-function digest(text: string): Buffer {
-  return createHash("sha256").update(text).digest();
-}
-
-/**
- * Compares two texts in constant time, so the time taken reveals nothing.
- * @param received The text sent by the browser.
- * @param expected The text it should match.
- * @returns True when both texts are equal.
- */
-function sameText(received: string, expected: string): boolean {
-  return timingSafeEqual(digest(received), digest(expected));
 }
 
 /**
