@@ -17,6 +17,15 @@ export function formatMonth(yearMonth: string, locale: Locale): string {
 }
 
 /**
+ * Writes the number of an item in a list, on two digits.
+ * @param index The position of the item, from 0.
+ * @returns For example "01" for the first item.
+ */
+export function formatListNumber(index: number): string {
+  return String(index + 1).padStart(2, "0");
+}
+
+/**
  * Writes a number in a language.
  * @param value The number.
  * @param locale The language.

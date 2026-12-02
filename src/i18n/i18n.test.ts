@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMonth, formatNumber } from "./format";
+import { formatListNumber, formatMonth, formatNumber } from "./format";
 import { isLocale, pathInLocale } from "./locales";
 import { preferredLocale } from "./preferred-locale";
 
@@ -46,5 +46,12 @@ describe("formatNumber", () => {
   it("writes the number in each language", () => {
     expect(formatNumber(1234.5, "en")).toBe("1,234.5");
     expect(formatNumber(1234.5, "fr").replace(/\s/, " ")).toBe("1 234,5");
+  });
+});
+
+describe("formatListNumber", () => {
+  it("writes the position on two digits, from 1", () => {
+    expect(formatListNumber(0)).toBe("01");
+    expect(formatListNumber(11)).toBe("12");
   });
 });

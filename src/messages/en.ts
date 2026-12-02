@@ -22,11 +22,31 @@ export const footer = {
 };
 
 export const home = {
-  status: "Portfolio in progress.",
+  metaTitle: "Full-stack developer",
+  metaDescription:
+    "{name}, full-stack developer in {location}. Case studies on learning platforms, from the interface to the database.",
+  headline:
+    "I build learning platforms, <accent>from the interface to the database.</accent>",
+  location: "Based in {location}",
+  intro:
+    "Full-stack developer on e-learning products. Vue.js and Angular in front, Java, PHP and SQL behind. This Next.js site is the portfolio of my past experience.",
+  links: "Find me",
+  github: "GitHub",
+  linkedin: "LinkedIn",
+  cv: "CV (PDF)",
+  email: "Email",
 };
 
-export const work = {
+export const caseStudies = {
+  heading: "Case studies",
+  count: "{count, plural, one {# project} other {# projects}}",
   empty: "No case study is published yet.",
+  team: "{size, select, exact {team of {max}} other {team of {min} to {max}}}",
+};
+
+export const fallback = {
+  label: "Not translated",
+  text: "Some texts are not translated yet, and are shown in English.",
 };
 
 export const placeholderPage = {

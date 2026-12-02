@@ -612,6 +612,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] Colour contrast meets WCAG 2.2 AA.
   - [ ] Text can be enlarged to 200% without loss of content.
   - [ ] Content reflows at 320 CSS pixels wide without horizontal scrolling (WCAG 1.4.10), works in both orientations, and every touch target meets the 44 by 44 pixel goal.
+  - [ ] On a phone, the links of the home page hero and of the footer look like buttons (a border, the full touch target visible), and stay `<a>` elements, since they lead somewhere.
   - [ ] A screen reader check on a phone (VoiceOver on iOS or TalkBack on Android) covers the home page and the navigation menu.
   - [ ] Findings and fixes are written up in the pull request.
 

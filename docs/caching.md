@@ -43,4 +43,4 @@ The import script and the warm-up see the failure in the headers of the page: th
 
 ## Test
 
-The CI job "Docker image starts" runs `scripts/check-refresh.mjs` inside the image. It imports a case study, changes its title, makes a refresh fail, restarts the server, and checks the work pages each time. It writes to the database, so it only runs on an empty one.
+The CI job "Docker image starts" runs `scripts/check-refresh.mjs` inside the image. It imports a case study, changes its title, makes a refresh fail, restarts the server, and checks the home and work pages each time. It writes to the database, so it only runs on an empty one.

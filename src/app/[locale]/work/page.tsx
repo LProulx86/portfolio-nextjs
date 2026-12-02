@@ -1,30 +1,23 @@
 import { getTranslations } from "next-intl/server";
+import { CaseStudyList } from "@/components/case-study-list";
 import { PageIntro } from "@/components/page-intro";
 import { currentLocale } from "@/i18n/request";
 import { listCaseStudies } from "@/server/content";
 
 /**
  * Renders the work page.
- * @returns The titles of the published case studies, for now.
+ * @returns The list of the published case studies, for now.
  */
 export default async function Work() {
+  const locale = await currentLocale();
   const navigation = await getTranslations("navigation");
   const placeholder = await getTranslations("placeholderPage");
-  const work = await getTranslations("work");
-  const caseStudies = await listCaseStudies(await currentLocale());
+  const caseStudies = await listCaseStudies(locale);
   return (
     <>
       <PageIntro title={navigation("work")} text={placeholder("text")} />
-      <section className="page-container pb-14 lg:pb-24">
-        {caseStudies.length === 0 ? (
-          <p className="text-text-muted">{work("empty")}</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {caseStudies.map(({ slug, title }) => (
-              <li key={slug}>{title}</li>
-            ))}
-          </ul>
-        )}
+      <section className="page-container pb-12 lg:pb-18">
+        <CaseStudyList locale={locale} caseStudies={caseStudies} />
       </section>
     </>
   );

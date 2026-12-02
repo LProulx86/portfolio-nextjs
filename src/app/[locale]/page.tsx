@@ -1,12 +1,51 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PageIntro } from "@/components/page-intro";
+import { CaseStudyList } from "@/components/case-study-list";
+import { HomeHero } from "@/components/home-hero";
+import { SectionHeading } from "@/components/section-heading";
+import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
+import { listCaseStudies } from "@/server/content";
+
+const CASE_STUDIES_ID = "case-studies";
+
+/**
+ * Gives the title and the description of the home page.
+ * @returns The metadata, in the language of the path.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const translate = await getTranslations("home");
+  return {
+    title: `${PROFILE.name} · ${translate("metaTitle")}`,
+    description: translate("metaDescription", {
+      name: PROFILE.name,
+      location: PROFILE.location,
+    }),
+  };
+}
 
 /**
  * Renders the home page.
- * @returns The home page, in the language of the path.
+ * @returns Who I am, then the list of case studies.
  */
 export default async function Home() {
-  const home = await getTranslations("home");
-  return <PageIntro title={PROFILE.name} text={home("status")} />;
+  const locale = await currentLocale();
+  const translate = await getTranslations("caseStudies");
+  const caseStudies = await listCaseStudies(locale);
+  return (
+    <>
+      <HomeHero />
+      <section
+        aria-labelledby={CASE_STUDIES_ID}
+        className="page-container pb-12 lg:pb-18"
+      >
+        <SectionHeading
+          id={CASE_STUDIES_ID}
+          label={translate("heading")}
+          count={translate("count", { count: caseStudies.length })}
+        />
+        <CaseStudyList locale={locale} caseStudies={caseStudies} />
+      </section>
+    </>
+  );
 }

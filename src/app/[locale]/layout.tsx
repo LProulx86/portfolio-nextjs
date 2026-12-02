@@ -6,11 +6,12 @@ import { SiteHeader } from "@/components/site-header";
 import { CONTENT_ID, SkipLink } from "@/components/skip-link";
 import { LOCALES } from "@/i18n/locales";
 import { currentLocale } from "@/i18n/request";
+import { PROFILE } from "@/profile";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "Laurent Proulx",
+  title: PROFILE.name,
   robots: { index: false, follow: false },
 };
 
