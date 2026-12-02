@@ -16,13 +16,13 @@ translations:
     problem: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 
-      ![](asset:sample-named-screen)
+      Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
     myRole: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit.
     choices: |
-      Lorem ipsum dolor sit amet. See the [other sample](/work/sample-anonymized).
+      Lorem ipsum dolor sit amet.
 
-      ![](asset:sample-named-flow)
+      Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
     result: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit.
   fr:

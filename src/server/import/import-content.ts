@@ -5,8 +5,6 @@ import type { ContentSource } from "./read-source";
 import { mergeReports, type ImportReport } from "./report";
 import { writeCaseStudies } from "./write-case-studies";
 import { writeCvs } from "./write-cvs";
-import { writeProfile } from "./write-profile";
-import { writeSkillGroups } from "./write-skills";
 
 const TRIGGER_MESSAGES: Record<string, string> = {
   case_study_requires_published_english:
@@ -27,9 +25,6 @@ class DryRunRollback extends Error {}
  */
 function writeContent(db: Db, source: ContentSource): ImportReport {
   const reports: ImportReport[] = [];
-  if (source.profile) reports.push(writeProfile(db, source.profile));
-  if (source.skillGroups)
-    reports.push(writeSkillGroups(db, source.skillGroups));
   if (source.caseStudies)
     reports.push(writeCaseStudies(db, source.caseStudies));
   if (source.cvs) reports.push(writeCvs(db, source.cvs));

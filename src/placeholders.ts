@@ -1,9 +1,19 @@
-/** Wrong on purpose, until the real values come from the database. */
+/** Wrong on purpose, until the real values are known. */
 export const PLACEHOLDERS = {
   mark: "[PLACEHOLDER]",
-  githubUrl: "https://github.example.invalid/placeholder",
   linkedinUrl: "https://linkedin.example.invalid/placeholder",
   email: "placeholder@example.invalid",
   sourceUrl: "https://source.example.invalid/placeholder",
   licenceUrl: "https://licence.example.invalid/placeholder",
 };
+
+/**
+ * Adds the placeholder mark to a label while its value is a placeholder.
+ * @param label The label.
+ * @param value The value it stands for, such as a URL.
+ * @returns The label, marked or not.
+ */
+export function markPlaceholder(label: string, value: string): string {
+  const isPlaceholder = Object.values(PLACEHOLDERS).includes(value);
+  return isPlaceholder ? `${label} ${PLACEHOLDERS.mark}` : label;
+}

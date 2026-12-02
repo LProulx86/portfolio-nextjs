@@ -1,5 +1,4 @@
 export const site = {
-  name: "Laurent Proulx",
   skip: "Skip to content",
 };
 
@@ -24,6 +23,10 @@ export const footer = {
 
 export const home = {
   status: "Portfolio in progress.",
+};
+
+export const work = {
+  empty: "No case study is published yet.",
 };
 
 export const placeholderPage = {

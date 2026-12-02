@@ -36,53 +36,6 @@ function requiredToPublish<Translation extends { status: string }>(
   };
 }
 
-const profileTranslationSource = z.strictObject({
-  status,
-  headline: text.optional(),
-  intro: text.optional(),
-  about: text.optional(),
-  metaDescription: text.max(160).optional(),
-});
-
-export const profileSource = z.strictObject({
-  name: text,
-  location: text,
-  email: z.email(),
-  githubUrl: z.url(),
-  linkedinUrl: z.url(),
-  translations: z.strictObject({
-    en: profileTranslationSource.superRefine(
-      requiredToPublish(["headline", "intro", "about", "metaDescription"]),
-    ),
-    fr: profileTranslationSource
-      .superRefine(requiredToPublish(["headline"]))
-      .optional(),
-  }),
-});
-export type ProfileSource = z.infer<typeof profileSource>;
-
-const labelSource = z.strictObject({ en: text, fr: text.optional() });
-export type LabelSource = z.infer<typeof labelSource>;
-
-const skillGroupSource = z.strictObject({
-  slug,
-  name: labelSource,
-  skills: z.array(labelSource),
-});
-
-export const skillGroupsSource = z
-  .array(skillGroupSource)
-  .superRefine((groups, context) => {
-    const slugs = groups.map((group) => group.slug);
-    for (const duplicate of findDuplicates(slugs)) {
-      context.addIssue({
-        code: "custom",
-        message: `The skill group slug "${duplicate}" is used twice.`,
-      });
-    }
-  });
-export type SkillGroupSource = z.infer<typeof skillGroupSource>;
-
 const assetTranslationSource = z.strictObject({
   alt: text,
   caption: text.optional(),

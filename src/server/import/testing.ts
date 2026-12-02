@@ -5,26 +5,13 @@ import { dirname, join } from "node:path";
 import sharp from "sharp";
 import { stringify } from "yaml";
 import type { z } from "zod";
-import {
-  CASE_STUDIES_FOLDER,
-  CASE_STUDY_FILE,
-  CV_FILE,
-  PROFILE_FILE,
-  SKILLS_FILE,
-} from "./read-source";
-import type {
-  caseStudySource,
-  cvsSource,
-  profileSource,
-  skillGroupsSource,
-} from "./source-schemas";
+import { CASE_STUDIES_FOLDER, CASE_STUDY_FILE, CV_FILE } from "./read-source";
+import type { caseStudySource, cvsSource } from "./source-schemas";
 
 type CaseStudyInput = z.input<typeof caseStudySource>;
 
 /** A content folder described as data, so a test changes fields, not text. */
 export type TestContent = {
-  profile?: z.input<typeof profileSource>;
-  skills?: z.input<typeof skillGroupsSource>;
   cv?: z.input<typeof cvsSource>;
   caseStudies: Record<string, CaseStudyInput>;
 };
@@ -53,44 +40,12 @@ function englishCaseStudy(title: string) {
 }
 
 /**
- * Describes a content folder with every section: a profile, two skill
- * groups, a named and an anonymized case study, and an English CV.
+ * Describes a content folder with every section: a named and an anonymized
+ * case study, and an English CV.
  * @returns A new description, that the test can change.
  */
 export function createTestContent(): TestContent {
   return {
-    profile: {
-      name: "Test Person",
-      location: "Test City",
-      email: "test@example.com",
-      githubUrl: "https://example.com/github",
-      linkedinUrl: "https://example.com/linkedin",
-      translations: {
-        en: {
-          status: "published",
-          headline: "Test headline.",
-          intro: "Intro text.",
-          about: "About text.",
-          metaDescription: "Test description.",
-        },
-        fr: { status: "published", headline: "Titre de test." },
-      },
-    },
-    skills: [
-      {
-        slug: "front-end",
-        name: { en: "Front end", fr: "Front-end" },
-        skills: [
-          { en: "TypeScript" },
-          { en: "Code review", fr: "Revue de code" },
-        ],
-      },
-      {
-        slug: "practices",
-        name: { en: "Practices" },
-        skills: [{ en: "Testing" }],
-      },
-    ],
     cv: { en: { status: "published", file: "cv/test-cv-en.pdf" } },
     caseStudies: {
       "named-study": {
@@ -204,8 +159,6 @@ export async function writeTestContent(
 ): Promise<void> {
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(folder, { recursive: true });
-  writeYaml(join(folder, PROFILE_FILE), content.profile);
-  writeYaml(join(folder, SKILLS_FILE), content.skills);
   writeYaml(join(folder, CV_FILE), content.cv);
   for (const cv of Object.values(content.cv ?? {})) {
     if (cv) writeFile(join(folder, cv.file), TEST_PDF);

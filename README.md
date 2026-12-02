@@ -27,11 +27,11 @@ browser  -->   src/app/              pages, layouts, components, interface strin
                content, revisions, messages
 ```
 
-The code is the structure, and the database holds the content. The code owns routing, layout, components, the theme and the interface strings. Everything editorial (home and about texts, case studies, skills, the CV) lives in the database, in both languages. Pages are served from the cache and refreshed on demand, so visitors never wait on a query, and a failed refresh keeps the last good version.
+The code is the structure, and the database holds the case studies and the CV, the content that changes without a deploy. The code owns routing, layout, components, the theme, the interface strings and the texts written once (the personal details, the home and about texts, the skills), in both languages. Every text is plain text: HTML gives the structure and CSS the style. Pages are served from the cache and refreshed on demand, so visitors never wait on a query, and a failed refresh keeps the last good version.
 
 There is no separate API: the app is the only consumer of its data, so a REST layer between the pages and the database would add a second deploy and a contract to keep in sync without serving anyone.
 
-The site content is not stored in this repository. It lives in the database and is loaded from a private file.
+The case studies and the CV are not stored in this repository. They live in the database and are loaded from a private folder.
 
 ## What the site will contain
 

@@ -19,11 +19,11 @@ browser  -->   src/app/              pages, layouts, components, interface strin
 
 The principle: **the code is the structure, and the database holds the content.**
 
-- **In the code:** routing, layouts, components, theme, the UI strings (navigation, buttons, error messages), the schema and the queries.
-- **In the database:** everything editorial. The home and about texts, the case studies, the skills, the CV and, later, the contact messages. All of it exists in English and French.
+- **In the code:** routing, layouts, components, theme, the UI strings (navigation, buttons, error messages), the texts written once (the personal details, the home and about texts, the skills), the schema and the queries.
+- **In the database:** the content that changes without a deploy. The case studies with their images, the CV and, later, the contact messages. All of it exists in English and French, as plain text ([decision 0008](decisions/0008-plain-text-and-case-studies-only.md)).
 - **One app, no separate API:** server components read the database through a server-only data layer, server actions handle writes, and route handlers exist only where a URL is needed.
 - **Resilience:** pages are served from the cache and refreshed on demand. If a refresh fails, the last good version keeps being served.
-- **Public repository:** the content never lives in it. Drafts, unapproved details and the import file stay outside the repository.
+- **Public repository:** the case studies and the CV never live in it. Drafts, unapproved details and the import file stay outside the repository.
 
 ## How the backlog works
 
@@ -461,7 +461,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Milestone:** v0.1 Public site
 - **Depends on:** 14, 18
 - **Done when:**
-  - [ ] The page renders the profile from the data layer: who I am, what I build, where I am based.
+  - [ ] The page shows who I am, what I build and where I am based, from `src/profile.ts` and the message files.
   - [ ] Links to GitHub, LinkedIn, the CV and email are present. No phone number.
   - [ ] The case studies are reachable from the page.
   - [ ] The core content works without JavaScript.
@@ -474,7 +474,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Done when:**
   - [ ] The case study page has sections for problem, role, technical choices and result, and a metadata block with period, team size, my role and stack.
   - [ ] A `Figure` component requires alt text and supports a caption, for anonymized diagrams. Both come from the database in the page's language.
-  - [ ] Markdown is rendered safely, with a reading width tuned for long text.
+  - [ ] Long texts are plain text: each paragraph is a `<p>`, with a reading width tuned for long text. Where figures go among the paragraphs is decided here.
   - [ ] Diagrams stay readable on a phone: they scale to the screen and can be opened full size. Wide content such as tables or code scrolls inside its own box, never the whole page.
   - [ ] Previous and next navigation between case studies.
   - [ ] Case studies marked `anonymized` show a short note explaining why details are general.
@@ -487,8 +487,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Milestone:** v0.1 Public site
 - **Depends on:** 14, 18
 - **Done when:**
-  - [ ] The page renders the about text and the grouped skills from the data layer.
-  - [ ] An empty section degrades gracefully.
+  - [ ] The page renders the about text and the grouped skills from the message files.
 
 #### 23. Content: home and about, English
 
@@ -500,7 +499,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] Skills are grouped (for example languages, front end, back end, data and infrastructure, ways of working) and I have signed off on every item.
   - [ ] Nothing claims professional React or Next.js experience. One sentence says that this site is my Next.js work.
   - [ ] Whether to include a photo is decided.
-  - [ ] The content is imported and checked on a preview.
+  - [ ] The texts are in the English message file and checked on the site.
 
 #### 24. Content: case study A, English
 
@@ -548,7 +547,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] The French intro, about text and skill labels are written or reviewed by me, not translated word for word.
   - [ ] They make the same factual claims as the English versions, and nothing more.
   - [ ] The text is proofread and checked against the French section of the content rules.
-  - [ ] The content is imported and checked on a preview.
+  - [ ] The texts are in the French message file and checked on the site.
 
 #### 28. Content: case studies, French
 
@@ -691,7 +690,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Milestone:** v0.2 Write side and polish
 - **Depends on:** 13, 37
 - **Done when:**
-  - [ ] Server actions create, update, delete, publish and unpublish case studies, the profile and skills. Each one checks the session and validates its input with zod.
+  - [ ] Server actions create, update, delete, publish and unpublish case studies and the CV. Each one checks the session and validates its input with zod.
   - [ ] Each record carries a version number, and saving with a stale version is refused, so two edits cannot overwrite each other.
   - [ ] Every change keeps a revision that can be restored.
   - [ ] Publishing calls `revalidateTag` for the content it changed (issue 19).
@@ -703,7 +702,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Milestone:** v0.2 Write side and polish
 - **Depends on:** 18, 38
 - **Done when:**
-  - [ ] A protected area lists content and lets me edit it in Markdown with a preview, with a tab per language, and publish it.
+  - [ ] A protected area lists content and lets me edit it as plain text with a preview, with a tab per language, and publish it.
   - [ ] Loading, saving, conflict and error states are clear and accessible.
   - [ ] The area is usable on a phone: I can fix a typo, publish and read messages from it.
   - [ ] The area is not indexed and not linked from the public pages.

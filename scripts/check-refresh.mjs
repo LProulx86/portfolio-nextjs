@@ -1,38 +1,46 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import Database from "better-sqlite3";
 
 const ORIGIN = `http://127.0.0.1:${process.env.PORT || 3000}`;
-const PAGES = ["/en", "/fr/about"];
+const PAGES = ["/en/work", "/fr/work"];
 const ATTEMPTS = 40;
 
 /**
- * Runs the import script against a folder that only holds a profile.
- * @param email The email of the profile.
+ * Runs the import script against a folder that only holds one case study.
+ * @param title The English title of the case study.
  */
-function importProfile(email) {
+function importCaseStudy(title) {
   const folder = mkdtempSync(join(tmpdir(), "check-refresh-"));
-  const profile = {
-    name: "Refresh Check",
-    location: "Nowhere",
-    email,
-    githubUrl: "https://example.com/github",
-    linkedinUrl: "https://example.com/linkedin",
+  const studyFolder = join(folder, "case-studies", "refresh-check");
+  const caseStudy = {
+    status: "published",
+    disclosure: "anonymized",
+    periodStart: "2024-01",
+    teamMin: 1,
+    teamMax: 1,
     translations: {
       en: {
         status: "published",
-        headline: "Headline.",
-        intro: "Intro.",
-        about: "About.",
-        metaDescription: "Description.",
+        title,
+        summary: "Summary.",
+        role: "Role.",
+        problem: "Problem.",
+        myRole: "My role.",
+        choices: "Choices.",
+        result: "Result.",
       },
     },
   };
+  mkdirSync(studyFolder, { recursive: true });
   // JSON is valid YAML.
-  writeFileSync(join(folder, "profile.yaml"), JSON.stringify(profile));
+  writeFileSync(
+    join(studyFolder, "case-study.yaml"),
+    JSON.stringify(caseStudy),
+  );
   runScript("The site is refreshed.", [], { CONTENT_DIR: folder });
   rmSync(folder, { recursive: true });
 }
@@ -103,27 +111,27 @@ async function expectPages(step, text) {
 
 /** Checks that an import updates the pages, and that a failure keeps them. */
 async function checkRefresh() {
-  importProfile("first@example.com");
-  await expectPages("an import updates the pages", "first@example.com");
+  importCaseStudy("First title");
+  await expectPages("an import updates the pages", "First title");
 
-  importProfile("second@example.com");
-  await expectPages("another import updates them", "second@example.com");
+  importCaseStudy("Second title");
+  await expectPages("another import updates them", "Second title");
 
-  runSql("alter table profile rename to profile_hidden");
+  runSql("alter table case_study_translation rename to hidden");
   try {
-    runScript("No new version of /en, /en/work", ["--refresh"]);
+    runScript("No new version of /en/work, /fr/work", ["--refresh"]);
     console.log("ok: the script reports the failure");
     for (let visit = 0; visit < 3; visit += 1) {
       await wait(500);
-      await expectPages("a failure keeps the pages", "second@example.com");
+      await expectPages("a failure keeps the pages", "Second title");
     }
   } finally {
-    runSql("alter table profile_hidden rename to profile");
+    runSql("alter table hidden rename to case_study_translation");
   }
 }
 
 if (process.argv.includes("--after-restart")) {
-  await expectPages("a restart warms the pages up", "second@example.com");
+  await expectPages("a restart warms the pages up", "Second title");
 } else {
   await checkRefresh();
 }

@@ -1,7 +1,6 @@
 import type * as english from "./en";
 
 export const site: typeof english.site = {
-  name: "Laurent Proulx",
   skip: "Aller au contenu",
 };
 
@@ -26,6 +25,10 @@ export const footer: typeof english.footer = {
 
 export const home: typeof english.home = {
   status: "Portfolio en construction.",
+};
+
+export const work: typeof english.work = {
+  empty: "Aucune étude de cas n’est publiée pour l’instant.",
 };
 
 export const placeholderPage: typeof english.placeholderPage = {

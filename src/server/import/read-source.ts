@@ -15,18 +15,12 @@ import {
   caseStudySource,
   cvsSource,
   findDuplicates,
-  profileSource,
-  skillGroupsSource,
   SLUG_PATTERN,
   type AssetSource,
   type CaseStudySource,
   type CvSource,
-  type ProfileSource,
-  type SkillGroupSource,
 } from "./source-schemas";
 
-export const PROFILE_FILE = "profile.yaml";
-export const SKILLS_FILE = "skills.yaml";
 export const CV_FILE = "cv.yaml";
 export const CASE_STUDIES_FOLDER = "case-studies";
 export const CASE_STUDY_FILE = "case-study.yaml";
@@ -46,8 +40,6 @@ export type CvContent = CvSource & {
 
 /** What the content folder holds. A section is undefined when its file is absent. */
 export type ContentSource = {
-  profile?: ProfileSource;
-  skillGroups?: SkillGroupSource[];
   caseStudies?: CaseStudyContent[];
   cvs?: CvContent[];
 };
@@ -240,8 +232,6 @@ export async function readContentSource(root: string): Promise<ContentSource> {
     throw new ContentError(`The content folder ${root} does not exist.`);
   }
   return {
-    profile: readYaml(root, join(root, PROFILE_FILE), profileSource),
-    skillGroups: readYaml(root, join(root, SKILLS_FILE), skillGroupsSource),
     caseStudies: await readCaseStudies(root),
     cvs: readCvs(root),
   };

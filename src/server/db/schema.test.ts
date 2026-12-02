@@ -7,10 +7,6 @@ import {
   caseStudy,
   caseStudyTranslation,
   document,
-  profile,
-  profileTranslation,
-  skill,
-  skillGroup,
 } from "./schema";
 import { createTestDb } from "./testing";
 
@@ -129,12 +125,6 @@ describe("migrations", () => {
       "case_study_tag",
       "case_study_translation",
       "document",
-      "profile",
-      "profile_translation",
-      "skill",
-      "skill_group",
-      "skill_group_translation",
-      "skill_translation",
     ]);
     expect(names.filter((entry) => entry.type === "trigger")).toHaveLength(7);
   });
@@ -359,89 +349,6 @@ describe("English required to publish", () => {
         .values({ caseStudyId: id, locale: "en", summary: "a".repeat(201) })
         .run(),
     ).toThrow(/case_study_translation_summary_length/);
-  });
-});
-
-describe("profile", () => {
-  const me = {
-    id: 1,
-    name: "Sample Person",
-    location: "Québec",
-    email: "sample@example.com",
-    githubUrl: "https://github.com/example",
-    linkedinUrl: "https://www.linkedin.com/in/example",
-  };
-
-  it("has a single row", () => {
-    testDb.db.insert(profile).values(me).run();
-    expect(() =>
-      testDb.db
-        .insert(profile)
-        .values({ ...me, id: 2 })
-        .run(),
-    ).toThrow(/profile_single_row/);
-  });
-
-  it("requires the English texts to publish, and only the headline in French", () => {
-    testDb.db.insert(profile).values(me).run();
-    expect(() =>
-      testDb.db
-        .insert(profileTranslation)
-        .values({
-          profileId: 1,
-          locale: "en",
-          status: "published",
-          headline: "Sample headline",
-        })
-        .run(),
-    ).toThrow(/profile_translation_required_to_publish/);
-
-    testDb.db
-      .insert(profileTranslation)
-      .values({
-        profileId: 1,
-        locale: "fr",
-        status: "published",
-        headline: "Titre",
-      })
-      .run();
-  });
-
-  it("limits the meta description to 160 characters", () => {
-    testDb.db.insert(profile).values(me).run();
-    expect(() =>
-      testDb.db
-        .insert(profileTranslation)
-        .values({
-          profileId: 1,
-          locale: "en",
-          metaDescription: "a".repeat(161),
-        })
-        .run(),
-    ).toThrow(/meta_description_length/);
-  });
-});
-
-describe("skills", () => {
-  it("requires a label in every translation", () => {
-    const [group] = testDb.db
-      .insert(skillGroup)
-      .values({ slug: "front-end" })
-      .returning()
-      .all();
-    const [row] = testDb.db
-      .insert(skill)
-      .values({ skillGroupId: group!.id })
-      .returning()
-      .all();
-
-    expect(() =>
-      testDb.db.$client
-        .prepare(
-          "insert into skill_translation (skill_id, locale, label) values (?, 'en', ' ')",
-        )
-        .run(row!.id),
-    ).toThrow(/skill_translation_label/);
   });
 });
 

@@ -124,50 +124,6 @@ const tracking = {
   version: integer("version").notNull().default(1),
 };
 
-export const profile = sqliteTable(
-  "profile",
-  {
-    id: integer("id").primaryKey(),
-    name: text("name").notNull(),
-    location: text("location").notNull(),
-    email: text("email").notNull(),
-    githubUrl: text("github_url").notNull(),
-    linkedinUrl: text("linkedin_url").notNull(),
-    ...tracking,
-  },
-  (table) => [check("profile_single_row", sql`${table.id} = 1`)],
-);
-
-export const profileTranslation = sqliteTable(
-  "profile_translation",
-  {
-    profileId: integer("profile_id")
-      .notNull()
-      .references(() => profile.id, { onDelete: "cascade" }),
-    locale: localeColumn(),
-    status: statusColumn(),
-    headline: text("headline"),
-    intro: text("intro"),
-    about: text("about"),
-    metaDescription: text("meta_description"),
-  },
-  (table) => [
-    primaryKey({ columns: [table.profileId, table.locale] }),
-    check("profile_translation_locale", oneOf(table.locale, LOCALES)),
-    check("profile_translation_status", oneOf(table.status, STATUSES)),
-    check(
-      "profile_translation_meta_description_length",
-      sql`${table.metaDescription} is null or length(${table.metaDescription}) <= 160`,
-    ),
-    check(
-      "profile_translation_required_to_publish",
-      sql`${table.status} = 'draft'
-        or (${table.locale} = 'en' and ${allFilled([table.headline, table.intro, table.about, table.metaDescription])})
-        or (${table.locale} = 'fr' and ${filled(table.headline)})`,
-    ),
-  ],
-);
-
 export const caseStudy = sqliteTable(
   "case_study",
   {
@@ -243,58 +199,6 @@ export const caseStudyTag = sqliteTable(
     position: positionColumn(),
   },
   (table) => [check("case_study_tag_label", filled(table.label))],
-);
-
-export const skillGroup = sqliteTable(
-  "skill_group",
-  {
-    id: integer("id").primaryKey(),
-    slug: text("slug").notNull().unique(),
-    position: positionColumn(),
-    ...tracking,
-  },
-  (table) => [check("skill_group_slug", isSlug(table.slug))],
-);
-
-export const skillGroupTranslation = sqliteTable(
-  "skill_group_translation",
-  {
-    skillGroupId: integer("skill_group_id")
-      .notNull()
-      .references(() => skillGroup.id, { onDelete: "cascade" }),
-    locale: localeColumn(),
-    name: text("name").notNull(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.skillGroupId, table.locale] }),
-    check("skill_group_translation_locale", oneOf(table.locale, LOCALES)),
-    check("skill_group_translation_name", filled(table.name)),
-  ],
-);
-
-export const skill = sqliteTable("skill", {
-  id: integer("id").primaryKey(),
-  skillGroupId: integer("skill_group_id")
-    .notNull()
-    .references(() => skillGroup.id, { onDelete: "cascade" }),
-  position: positionColumn(),
-  ...tracking,
-});
-
-export const skillTranslation = sqliteTable(
-  "skill_translation",
-  {
-    skillId: integer("skill_id")
-      .notNull()
-      .references(() => skill.id, { onDelete: "cascade" }),
-    locale: localeColumn(),
-    label: text("label").notNull(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.skillId, table.locale] }),
-    check("skill_translation_locale", oneOf(table.locale, LOCALES)),
-    check("skill_translation_label", filled(table.label)),
-  ],
 );
 
 export const asset = sqliteTable(

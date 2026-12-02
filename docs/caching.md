@@ -17,15 +17,13 @@ They are in `src/server/content/tags.ts`.
 | Tag | Content |
 | --- | --- |
 | `content` | Everything |
-| `profile` | The profile, so every page: the header and the footer show it |
-| `skills` | The skills |
 | `cv` | The CV details |
 | `case-studies` | The list of case studies |
 | `case-study:<slug>` | One case study and its figures |
 
 ## Refresh
 
-`POST /api/refresh` takes `{ "tags": ["profile"] }` and the header `Authorization: Bearer <REFRESH_SECRET>`. The site password does not cover it. Without `REFRESH_SECRET`, it refuses every request.
+`POST /api/refresh` takes `{ "tags": ["case-studies"] }` and the header `Authorization: Bearer <REFRESH_SECRET>`. The site password does not cover it. Without `REFRESH_SECRET`, it refuses every request.
 
 A refresh marks the tags as out of date. The next visit to a page still gets the previous version, and the new one is made in the background. Three things ask for one:
 
@@ -45,4 +43,4 @@ The import script and the warm-up see the failure in the headers of the page: th
 
 ## Test
 
-The CI job "Docker image starts" runs `scripts/check-refresh.mjs` inside the image. It imports a profile, changes it, makes a refresh fail, restarts the server, and checks the pages each time. It writes to the database, so it only runs on an empty one.
+The CI job "Docker image starts" runs `scripts/check-refresh.mjs` inside the image. It imports a case study, changes its title, makes a refresh fail, restarts the server, and checks the work pages each time. It writes to the database, so it only runs on an empty one.
