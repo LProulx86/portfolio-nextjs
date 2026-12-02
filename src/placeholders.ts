@@ -9,8 +9,7 @@ export const PLACEHOLDERS = {
 };
 
 /**
- * Gives the link of a case study: the work page, until the case study pages
- * exist.
+ * Gives the link of a case study row: the work page.
  * @param locale The language of the page.
  * @returns The path.
  */

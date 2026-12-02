@@ -4,7 +4,7 @@ import { markPlaceholder, PLACEHOLDERS } from "@/placeholders";
 import { PROFILE } from "@/profile";
 
 const LINK_CLASSES =
-  "touch-target color-change text-accent underline underline-offset-4 hover:text-text lg:min-h-0";
+  "touch-target color-change text-accent underline underline-offset-4 hover:text-text lg:pointer-fine:min-h-0";
 
 /**
  * Renders the accented end of the heading.

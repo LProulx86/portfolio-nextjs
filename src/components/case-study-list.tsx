@@ -44,7 +44,7 @@ function CaseStudyRow({
       href={href}
       className="group flex flex-col gap-2.5 border-b border-border py-7 lg:grid lg:grid-cols-[4rem_minmax(0,1fr)_21.25rem_1.5rem] lg:items-baseline lg:gap-8 lg:py-9"
     >
-      <span className="flex items-center justify-between lg:contents">
+      <div className="flex items-center justify-between lg:contents">
         <span className="font-mono text-label text-accent">{number}</span>
         <span
           aria-hidden="true"
@@ -52,19 +52,19 @@ function CaseStudyRow({
         >
           →
         </span>
-      </span>
-      <span className="flex flex-col gap-2.5 lg:col-start-2 lg:row-start-1">
+      </div>
+      <div className="flex flex-col gap-2.5 lg:col-start-2 lg:row-start-1">
         <h3
           lang={fallbackLang(study, "title")}
           className="font-display text-card color-change group-hover:text-accent"
         >
           {study.title}
         </h3>
-        <span lang={fallbackLang(study, "summary")} className="text-small">
+        <p lang={fallbackLang(study, "summary")} className="text-small">
           {study.summary}
-        </span>
-      </span>
-      <span className="font-mono text-label-sm text-text-muted lg:col-start-3 lg:row-start-1 lg:text-label lg:leading-[1.7]">
+        </p>
+      </div>
+      <p className="font-mono text-label-sm text-text-muted lg:col-start-3 lg:row-start-1 lg:text-label lg:leading-[1.7]">
         <span lang={fallbackLang(study, "role")}>{study.role}</span>
         {` · ${team}`}
         {tags && (
@@ -72,7 +72,7 @@ function CaseStudyRow({
             {tags}
           </span>
         )}
-      </span>
+      </p>
     </Link>
   );
 }

@@ -1,7 +1,27 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
+import { PROFILE } from "@/profile";
 import * as english from "./en";
 import * as french from "./fr";
+
+describe("home texts", () => {
+  it.each(["en", "fr"] as const)(
+    "keeps the meta description within 160 characters in %s",
+    (locale) => {
+      const messages = locale === "en" ? english : french;
+      const translate = createTranslator({
+        locale,
+        messages,
+        namespace: "home",
+      });
+      const description = translate("metaDescription", {
+        name: PROFILE.name,
+        location: PROFILE.location,
+      });
+      expect(description.length).toBeLessThanOrEqual(160);
+    },
+  );
+});
 
 /**
  * Builds the translator of the case study texts in a language.
