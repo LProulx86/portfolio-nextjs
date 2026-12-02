@@ -15,6 +15,13 @@ export { LOCALES };
 export const STATUSES = ["draft", "published"] as const;
 export const DISCLOSURES = ["named", "anonymized"] as const;
 export const ASSET_KINDS = ["diagram", "screenshot"] as const;
+/** The sections of a case study, in their order on the page. */
+export const CASE_STUDY_SECTIONS = [
+  "problem",
+  "myRole",
+  "choices",
+  "result",
+] as const;
 export const ASSET_MIME_TYPES = [
   "image/svg+xml",
   "image/png",
@@ -210,6 +217,10 @@ export const asset = sqliteTable(
       .notNull()
       .references(() => caseStudy.id, { onDelete: "cascade" }),
     kind: text("kind", { enum: ASSET_KINDS }).notNull(),
+    section: text("section", { enum: CASE_STUDY_SECTIONS })
+      .notNull()
+      .default("result"),
+    position: positionColumn(),
     mimeType: text("mime_type", { enum: ASSET_MIME_TYPES }).notNull(),
     data: blob("data", { mode: "buffer" }).notNull(),
     width: integer("width").notNull(),
@@ -221,6 +232,7 @@ export const asset = sqliteTable(
   (table) => [
     check("asset_slug", isSlug(table.slug)),
     check("asset_kind", oneOf(table.kind, ASSET_KINDS)),
+    check("asset_section", oneOf(table.section, CASE_STUDY_SECTIONS)),
     check("asset_mime_type", oneOf(table.mimeType, ASSET_MIME_TYPES)),
     check(
       "asset_dimensions",

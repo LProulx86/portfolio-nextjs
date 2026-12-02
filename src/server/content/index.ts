@@ -53,3 +53,5 @@ export async function getCv(locale: Locale): Promise<Cv | null> {
 
 export type * from "./schemas";
 export { localeSchema } from "./schemas";
+export { mediaName, mediaPath, slugOfMediaName } from "./media";
+export { CASE_STUDY_SECTIONS } from "@/server/db/schema";

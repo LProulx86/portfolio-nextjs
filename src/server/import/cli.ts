@@ -1,7 +1,8 @@
 import "server-only";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { CONTENT_TAG } from "@/server/content/tags";
+import { publishedSlugs } from "@/server/content/case-studies";
+import { CONTENT_TAG, slugOfCaseStudyTag } from "@/server/content/tags";
 import { runMigrations } from "@/server/db/migrate";
 import { databasePath, openDatabase } from "@/server/db/open";
 import { refreshSite } from "@/server/refresh/refresh-site";
@@ -105,6 +106,23 @@ async function runImport(options: Options): Promise<string[]> {
 }
 
 /**
+ * Lists the case studies whose page to request: the published ones, and the
+ * ones the tags name, which may have just been unpublished.
+ * @param tags The cache tags to refresh.
+ * @returns The slugs, each once.
+ */
+function slugsToRequest(tags: string[]): string[] {
+  const db = openExistingDatabase();
+  try {
+    return [
+      ...new Set([...publishedSlugs(db), ...tags.flatMap(slugOfCaseStudyTag)]),
+    ];
+  } finally {
+    db.$client.close();
+  }
+}
+
+/**
  * Refreshes the running site, and prints the result.
  * @param tags The cache tags to refresh.
  * @returns True when the site is refreshed.
@@ -113,7 +131,7 @@ async function runRefresh(tags: string[]): Promise<boolean> {
   try {
     const secret = process.env.REFRESH_SECRET;
     if (!secret) throw new ContentError("REFRESH_SECRET is not set.");
-    await refreshSite(tags, secret);
+    await refreshSite(tags, secret, slugsToRequest(tags));
     console.log("The site is refreshed.");
     return true;
   } catch (error) {

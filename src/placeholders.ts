@@ -9,15 +9,6 @@ export const PLACEHOLDERS = {
 };
 
 /**
- * Gives the link of a case study row: the work page.
- * @param locale The language of the page.
- * @returns The path.
- */
-export function placeholderCaseStudyPath(locale: string): string {
-  return `/${locale}/work`;
-}
-
-/**
  * Adds the placeholder mark to a label while its value is a placeholder.
  * @param label The label.
  * @param value The value it stands for, such as a URL.

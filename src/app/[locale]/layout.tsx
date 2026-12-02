@@ -39,7 +39,7 @@ export default async function RootLayout({
   const locale = await currentLocale();
   const { error, site } = await getMessages();
   return (
-    <html lang={locale} className={fontVariables}>
+    <html lang={locale} className={fontVariables} data-scroll-behavior="smooth">
       <body>
         <NextIntlClientProvider messages={{ error }}>
           <SkipLink label={site.skip} />

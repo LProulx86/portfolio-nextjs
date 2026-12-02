@@ -1,6 +1,11 @@
 import "server-only";
 import { z } from "zod";
-import { ASSET_KINDS, DISCLOSURES, STATUSES } from "@/server/db/schema";
+import {
+  ASSET_KINDS,
+  CASE_STUDY_SECTIONS,
+  DISCLOSURES,
+  STATUSES,
+} from "@/server/db/schema";
 
 export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 
@@ -45,6 +50,7 @@ const assetSource = z.strictObject({
   slug,
   file: text,
   kind: z.enum(ASSET_KINDS),
+  section: z.enum(CASE_STUDY_SECTIONS),
   translations: z.strictObject({
     en: assetTranslationSource,
     fr: assetTranslationSource.optional(),

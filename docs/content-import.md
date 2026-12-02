@@ -54,7 +54,7 @@ problem: |
 
 The folder name is the slug. Every folder in `case-studies` needs its `case-study.yaml`, so a misnamed file is refused instead of skipped. Folders whose name starts with a dot are ignored. The file has `status`, `disclosure`, `position`, `periodStart`, `periodEnd` (left out while ongoing), `teamMin`, `teamMax`, `tags`, `translations` (`title`, `summary`, `role`, `problem`, `myRole`, `choices`, `result`, `metaDescription`), and `assets`.
 
-Each asset has a `slug`, a `file`, a `kind` (`diagram` or `screenshot`), and `translations` with `alt` and an optional `caption`, `en` required and `fr` optional.
+Each asset has a `slug`, a `file`, a `kind` (`diagram` or `screenshot`), a `section` (`problem`, `myRole`, `choices` or `result`), and `translations` with `alt` and an optional `caption`, `en` required and `fr` optional. A figure is shown at the end of its section, and the order of the list is the order of the figures.
 
 ### cv.yaml
 

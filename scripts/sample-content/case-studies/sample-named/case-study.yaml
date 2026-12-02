@@ -33,6 +33,7 @@ assets:
   - slug: sample-named-screen
     file: screen.png
     kind: screenshot
+    section: problem
     translations:
       en:
         {
@@ -43,5 +44,6 @@ assets:
   - slug: sample-named-flow
     file: flow.svg
     kind: diagram
+    section: choices
     translations:
       en: { alt: "Sample diagram with three boxes, A, B and C, in a row." }

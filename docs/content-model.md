@@ -94,6 +94,8 @@ An image used in a case study: a diagram or a screenshot.
 | `slug` | slug | Used in its URL. |
 | `case_study_id` | integer | The case study it belongs to. |
 | `kind` | `diagram` or `screenshot` | |
+| `section` | `problem`, `myRole`, `choices` or `result` | The section of the case study it is shown in. |
+| `position` | integer | Order among the figures of its case study. |
 | `mime_type` | text | `image/svg+xml`, `image/png`, `image/jpeg` or `image/webp`. |
 | `data` | blob | The file itself. |
 | `width`, `height` | integer | Read from the file at import, so the page reserves the space and nothing shifts. |
@@ -166,7 +168,7 @@ Every text is plain text: no Markdown, no HTML. The components give it its struc
 
 - A short text, such as a title or a summary, is one line.
 - A long text of a case study is paragraphs separated by a blank line. The page shows each paragraph as a `<p>`.
-- Where figures go among the paragraphs is decided with the case study page (issue #21). The alt text and the caption come from the asset's translation in the page's language.
+- A figure goes at the end of its section, after the paragraphs. The figures of one section follow their `position`. The alt text and the caption come from the asset's translation in the page's language.
 
 ## What lives in the code instead
 

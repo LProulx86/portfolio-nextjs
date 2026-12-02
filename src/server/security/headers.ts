@@ -27,6 +27,13 @@ export function contentSecurityPolicy(production: boolean): string {
 }
 
 /**
+ * The Content Security Policy of the images. An SVG opened on its own runs no
+ * script and loads nothing.
+ */
+export const MEDIA_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+
+/**
  * Lists the security headers of every response.
  * @param production Whether the site runs in production.
  * @returns The headers.

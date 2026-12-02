@@ -78,6 +78,8 @@ function writeAsset(
     slug: source.slug,
     caseStudyId,
     kind: source.kind,
+    section: source.section,
+    position: source.position,
     ...source.image,
   });
   const { id } = db.select({ id: asset.id }).from(asset).where(where).get()!;

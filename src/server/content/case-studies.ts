@@ -180,3 +180,18 @@ export function getCaseStudy(
     fallbackFields,
   });
 }
+
+/**
+ * Lists the slugs of the published case studies.
+ * @param db The database to read.
+ * @returns The slugs, in their display order.
+ */
+export function publishedSlugs(db: Db): string[] {
+  return db
+    .select({ slug: caseStudy.slug })
+    .from(caseStudy)
+    .where(eq(caseStudy.status, "published"))
+    .orderBy(asc(caseStudy.position), asc(caseStudy.id))
+    .all()
+    .map(({ slug }) => slug);
+}

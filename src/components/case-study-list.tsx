@@ -2,8 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { FallbackNotice } from "@/components/fallback-notice";
 import { formatListNumber } from "@/i18n/format";
-import type { Locale } from "@/i18n/locales";
-import { placeholderCaseStudyPath } from "@/placeholders";
+import { caseStudyPath, type Locale } from "@/i18n/locales";
 import type { CaseStudySummary } from "@/server/content";
 
 type SummaryField = CaseStudySummary["fallbackFields"][number];
@@ -42,6 +41,7 @@ function CaseStudyRow({
   return (
     <Link
       href={href}
+      prefetch
       className="group flex flex-col gap-2.5 border-b border-border py-7 lg:grid lg:grid-cols-[4rem_minmax(0,1fr)_21.25rem_1.5rem] lg:items-baseline lg:gap-8 lg:py-9"
     >
       <div className="flex items-center justify-between lg:contents">
@@ -104,7 +104,7 @@ export async function CaseStudyList({
   );
   return (
     <>
-      {anyFallback && <FallbackNotice />}
+      {anyFallback && <FallbackNotice className="mt-6" />}
       <ol>
         {caseStudies.map((study, index) => (
           <li key={study.slug}>
@@ -116,7 +116,7 @@ export async function CaseStudyList({
                 min: study.teamMin,
                 max: study.teamMax,
               })}
-              href={placeholderCaseStudyPath(locale)}
+              href={caseStudyPath(locale, study.slug)}
             />
           </li>
         ))}

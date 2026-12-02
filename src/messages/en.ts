@@ -44,6 +44,36 @@ export const caseStudies = {
   team: "{size, select, exact {team of {max}} other {team of {min} to {max}}}",
 };
 
+export const caseStudy = {
+  position: "Case study {number} / {total}",
+  details: "Details",
+  period: "Period",
+  periodRange: "{start} to {end}",
+  periodOngoing: "{start}, ongoing",
+  team: "Team",
+  teamSize:
+    "{size, select, exact {Team of {max}} other {{min} to {max} developers}}",
+  role: "My role",
+  stack: "Stack",
+  contents: "Contents",
+  problem: "Problem",
+  myRole: "Role",
+  choices: "Technical choices",
+  result: "Result",
+  anonymizedLabel: "Anonymized",
+  anonymizedText:
+    "Client details are general on purpose. The diagrams show the structure of the work, not the client’s system.",
+  openFigure: "Open the full-size image",
+  otherCaseStudies: "Other case studies",
+  previous: "Previous",
+  next: "Next",
+};
+
+export const work = {
+  intro:
+    "Case studies from my recent work: the problem, my role, the technical choices and the result.",
+};
+
 export const fallback = {
   label: "Not translated",
   text: "Some texts are not translated yet, and are shown in English.",

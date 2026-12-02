@@ -10,6 +10,7 @@ import {
   document,
 } from "@/server/db/schema";
 import { createTestDb } from "@/server/db/testing";
+import { publishedSlugs } from "./case-studies";
 import { createContentReader, type ContentReader } from "./reader";
 
 type TestDb = ReturnType<typeof createTestDb>;
@@ -178,6 +179,13 @@ describe("case studies", () => {
       periodEnd: null,
       fallbackFields: [],
     });
+  });
+
+  it("lists the slugs of the published case studies, in order", () => {
+    expect(publishedSlugs(testDb.db)).toEqual([
+      "sample-anonymized",
+      "sample-named",
+    ]);
   });
 
   it("lists French summaries with their fallbacks", () => {

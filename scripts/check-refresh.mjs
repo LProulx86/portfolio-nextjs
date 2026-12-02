@@ -6,7 +6,14 @@ import { setTimeout as wait } from "node:timers/promises";
 import Database from "better-sqlite3";
 
 const ORIGIN = `http://127.0.0.1:${process.env.PORT || 3000}`;
-const PAGES = ["/en", "/en/work", "/fr", "/fr/work"];
+const PAGES = [
+  "/en",
+  "/en/work",
+  "/en/work/refresh-check",
+  "/fr",
+  "/fr/work",
+  "/fr/work/refresh-check",
+];
 const ATTEMPTS = 40;
 
 /**
@@ -119,7 +126,7 @@ async function checkRefresh() {
 
   runSql("alter table case_study_translation rename to hidden");
   try {
-    runScript("No new version of /en, /en/work, /fr, /fr/work", ["--refresh"]);
+    runScript(`No new version of ${PAGES.join(", ")}`, ["--refresh"]);
     console.log("ok: the script reports the failure");
     for (let visit = 0; visit < 3; visit += 1) {
       await wait(500);

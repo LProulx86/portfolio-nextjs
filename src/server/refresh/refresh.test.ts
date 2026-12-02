@@ -82,7 +82,7 @@ describe("mayRefresh", () => {
 describe("refreshSite", () => {
   it("sends the tags, then requests the pages in both languages", async () => {
     vi.stubEnv("PORT", "4000");
-    await refreshSite(["cv"], SECRET);
+    await refreshSite(["cv"], SECRET, ["flow"]);
 
     const [[url, options], ...visits] = fetchMock.mock.calls;
     expect(url).toBe("http://127.0.0.1:4000/api/refresh");
@@ -94,12 +94,13 @@ describe("refreshSite", () => {
     const pages = visits.map(([page]) => page);
     expect(pages).toContain("http://127.0.0.1:4000/en");
     expect(pages).toContain("http://127.0.0.1:4000/fr/about");
+    expect(pages).toContain("http://127.0.0.1:4000/fr/work/flow");
   });
 
   it("passes the site password to the pages", async () => {
     vi.stubEnv("BASIC_AUTH_USERNAME", "preview");
     vi.stubEnv("BASIC_AUTH_PASSWORD", "open");
-    await refreshSite(["cv"], SECRET);
+    await refreshSite(["cv"], SECRET, []);
 
     const token = Buffer.from("preview:open").toString("base64");
     expect(fetchMock.mock.calls[1][1]?.headers).toEqual({
@@ -109,20 +110,29 @@ describe("refreshSite", () => {
 
   it("stops when the refresh is refused", async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 401 }));
-    await expect(refreshSite(["cv"], SECRET)).rejects.toThrow("401");
+    await expect(refreshSite(["cv"], SECRET, [])).rejects.toThrow("401");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("waits for the new version of a page", async () => {
     answerPage("/en", [pageWith("STALE"), pageWith("STALE"), pageWith("HIT")]);
-    await refreshSite(["cv"], SECRET, 0);
+    await refreshSite(["cv"], SECRET, [], 0);
     expect(visitsOf("/en")).toBe(3);
+  });
+
+  it("accepts a page that no longer exists", async () => {
+    answerPage("/en/work/flow", [
+      pageWith("STALE"),
+      new Response(null, { status: 404 }),
+    ]);
+    await refreshSite(["case-study:flow"], SECRET, ["flow"], 0);
+    expect(visitsOf("/en/work/flow")).toBe(2);
   });
 
   it("names every page without a new version", async () => {
     answerPage("/en", [pageWith("STALE"), pageWith("HIT", 30)]);
     answerPage("/fr/about", [new Response(null, { status: 500 })]);
-    await expect(refreshSite(["cv"], SECRET, 0)).rejects.toThrow(
+    await expect(refreshSite(["cv"], SECRET, [], 0)).rejects.toThrow(
       "No new version of /en, /fr/about.",
     );
   });
@@ -132,7 +142,7 @@ describe("refreshSite", () => {
       "/en",
       Array.from({ length: 100 }, () => pageWith("STALE")),
     );
-    await expect(refreshSite(["cv"], SECRET, 0)).rejects.toThrow("/en");
+    await expect(refreshSite(["cv"], SECRET, [], 0)).rejects.toThrow("/en");
   });
 });
 
@@ -144,17 +154,22 @@ describe("warmUp", () => {
       .mockRejectedValueOnce(new Error("not started"))
       .mockResolvedValue(undefined);
 
-    await warmUp(SECRET, refresh, 0);
+    await warmUp(SECRET, refresh, 0, async () => ["flow"]);
 
     expect(refresh).toHaveBeenCalledTimes(2);
-    expect(refresh).toHaveBeenLastCalledWith(["content"], SECRET);
+    expect(refresh).toHaveBeenLastCalledWith(["content"], SECRET, ["flow"]);
   });
 
   it("logs the error when the server never answers", async () => {
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});
-    await warmUp(SECRET, async () => Promise.reject(new Error("down")), 0);
+    await warmUp(
+      SECRET,
+      async () => Promise.reject(new Error("down")),
+      0,
+      async () => [],
+    );
     expect(consoleError.mock.calls[0][0]).toContain("warm_up_failed");
   });
 

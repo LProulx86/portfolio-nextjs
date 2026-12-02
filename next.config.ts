@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { securityHeaders } from "./src/server/security/headers";
+import {
+  MEDIA_CONTENT_SECURITY_POLICY,
+  securityHeaders,
+} from "./src/server/security/headers";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -15,7 +18,8 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "200kb",
   },
   /**
-   * Sets the security and no-index headers of every path.
+   * Sets the security and no-index headers of every path, and a stricter
+   * policy for the images.
    * @returns The header rules.
    */
   async headers() {
@@ -25,6 +29,15 @@ const nextConfig: NextConfig = {
         headers: [
           ...securityHeaders(process.env.NODE_ENV === "production"),
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        source: "/media/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: MEDIA_CONTENT_SECURITY_POLICY,
+          },
         ],
       },
     ];
