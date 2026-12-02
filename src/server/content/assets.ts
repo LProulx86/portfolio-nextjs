@@ -16,7 +16,7 @@ import { pickTranslation, splitByLocale } from "./translations";
  * Reads the images of a case study, without their files.
  * @param db The database to read.
  * @param caseStudyId The case study the images belong to.
- * @returns The images, in the order they were added.
+ * @returns The images, in their order.
  */
 function findAssets(db: Db, caseStudyId: number) {
   return db
@@ -24,6 +24,7 @@ function findAssets(db: Db, caseStudyId: number) {
       id: asset.id,
       slug: asset.slug,
       kind: asset.kind,
+      section: asset.section,
       mimeType: asset.mimeType,
       width: asset.width,
       height: asset.height,
@@ -31,7 +32,7 @@ function findAssets(db: Db, caseStudyId: number) {
     })
     .from(asset)
     .where(eq(asset.caseStudyId, caseStudyId))
-    .orderBy(asc(asset.id))
+    .orderBy(asc(asset.position), asc(asset.id))
     .all();
 }
 

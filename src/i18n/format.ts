@@ -17,12 +17,21 @@ export function formatMonth(yearMonth: string, locale: Locale): string {
 }
 
 /**
+ * Writes a count on two digits.
+ * @param value The count.
+ * @returns For example "03".
+ */
+export function formatTwoDigits(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+/**
  * Writes the number of an item in a list, on two digits.
  * @param index The position of the item, from 0.
  * @returns For example "01" for the first item.
  */
 export function formatListNumber(index: number): string {
-  return String(index + 1).padStart(2, "0");
+  return formatTwoDigits(index + 1);
 }
 
 /**

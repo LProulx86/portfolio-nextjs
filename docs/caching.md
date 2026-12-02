@@ -8,7 +8,7 @@ Public pages are served from a cache, so a visitor never waits on the database. 
 - Pages read the content through `@/server/content`. Each read is cached with `"use cache"`, the `max` profile and its tags.
 - The build never reads the database. Its pages hold no content, and are replaced when the server starts.
 - The cache lives in memory (`isrFlushToDisk: false` in `next.config.ts`). The app user cannot write to `.next` in the Docker image, and an address made up by a visitor leaves no file behind. A restart empties it, and the warm-up fills it again.
-- The files (images and CV PDFs) are not in this cache. Their routes send their own cache headers.
+- The files (images and CV PDFs) are not in this cache. Their routes send their own cache headers. An image is served at `/media/<sha256>/<slug>.<extension>`, cached for a year: a changed file gets a new address.
 
 ## Tags
 
@@ -27,11 +27,11 @@ They are in `src/server/content/tags.ts`.
 
 A refresh marks the tags as out of date. The next visit to a page still gets the previous version, and the new one is made in the background. Three things ask for one:
 
-- **The server, when it starts in production** (`src/server/refresh/warm-up.ts`): it refreshes `content`, then requests every public page in both languages. For about a second after a start, a visitor can see a page without its content. Without `REFRESH_SECRET`, it logs `warm_up_skipped` and the pages stay without content.
-- **The import script**, with the tags of what it changed. It then requests every public page until its new version is ready, and prints `The site is refreshed.` or the pages that failed.
+- **The server, when it starts in production** (`src/server/refresh/warm-up.ts`): it refreshes `content`, then requests every public page in both languages, including the page of each published case study. For about a second after a start, a visitor can see a page without its content. Without `REFRESH_SECRET`, it logs `warm_up_skipped` and the pages stay without content.
+- **The import script**, with the tags of what it changed. It then requests every public page until its new version is ready, and prints `The site is refreshed.` or the pages that failed. It also requests the page of a case study it just unpublished, until that page answers 404, so no visitor sees it again.
 - **`--refresh`**, an option of the import script, for everything.
 
-**Add a new public page to `PAGES`** in `src/server/refresh/refresh-site.ts`.
+**Add a new public page to `PAGES`** in `src/server/refresh/refresh-site.ts`. The pages of the case studies are added from the database.
 
 ## When a refresh fails
 
@@ -43,4 +43,4 @@ The import script and the warm-up see the failure in the headers of the page: th
 
 ## Test
 
-The CI job "Docker image starts" runs `scripts/check-refresh.mjs` inside the image. It imports a case study, changes its title, makes a refresh fail, restarts the server, and checks the home and work pages each time. It writes to the database, so it only runs on an empty one.
+The CI job "Docker image starts" runs `scripts/check-refresh.mjs` inside the image. It imports a case study, changes its title, makes a refresh fail, restarts the server, and checks the home page, the work page and the page of the case study each time. It writes to the database, so it only runs on an empty one.

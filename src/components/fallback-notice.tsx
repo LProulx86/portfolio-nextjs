@@ -1,17 +1,19 @@
 import { getTranslations } from "next-intl/server";
+import { Note } from "@/components/note";
 
 /**
  * Renders the notice that some texts of the page are shown in English.
- * @returns The note, on the accent tint.
+ * @param props The notice props.
+ * @param props.className The classes that place the notice.
+ * @returns The note.
  */
-export async function FallbackNotice() {
+export async function FallbackNotice({ className }: { className?: string }) {
   const translate = await getTranslations("fallback");
   return (
-    <aside className="mt-6 bg-accent-tint px-5 py-4">
-      <p className="font-mono text-eyebrow tracking-[0.08em] text-accent uppercase">
-        {translate("label")}
-      </p>
-      <p className="mt-1 text-small">{translate("text")}</p>
-    </aside>
+    <Note
+      label={translate("label")}
+      text={translate("text")}
+      className={className}
+    />
   );
 }

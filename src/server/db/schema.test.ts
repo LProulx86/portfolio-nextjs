@@ -394,6 +394,16 @@ describe("asset", () => {
     ).toThrow(/asset_dimensions/);
   });
 
+  it("places a figure in a section of the case study", () => {
+    const id = addCaseStudy();
+    testDb.db.insert(asset).values(assetValues(id, "screenshot")).run();
+    expect(() =>
+      testDb.db.$client
+        .prepare("update asset set section = 'summary' where case_study_id = ?")
+        .run(id),
+    ).toThrow(/asset_section/);
+  });
+
   it("allows diagrams only on an anonymized case study", () => {
     const id = addCaseStudy({ disclosure: "anonymized" });
     expect(() =>

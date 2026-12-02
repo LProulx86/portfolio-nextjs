@@ -70,6 +70,7 @@ export function createTestContent(): TestContent {
             slug: "named-screen",
             file: "screen.png",
             kind: "screenshot",
+            section: "problem",
             translations: {
               en: { alt: "Screen alt." },
               fr: { alt: "Texte de la capture." },
@@ -79,6 +80,7 @@ export function createTestContent(): TestContent {
             slug: "named-flow",
             file: "flow.svg",
             kind: "diagram",
+            section: "choices",
             translations: { en: { alt: "Flow alt.", caption: "Fig. 1" } },
           },
         ],
@@ -96,6 +98,7 @@ export function createTestContent(): TestContent {
             slug: "anonymized-flow",
             file: "flow.svg",
             kind: "diagram",
+            section: "result",
             translations: { en: { alt: "Architecture alt." } },
           },
         ],

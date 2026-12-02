@@ -46,6 +46,36 @@ export const caseStudies: typeof english.caseStudies = {
   team: "{size, select, exact {équipe de {max}} other {équipe de {min} à {max}}}",
 };
 
+export const caseStudy: typeof english.caseStudy = {
+  position: "Étude de cas {number} / {total}",
+  details: "Détails",
+  period: "Période",
+  periodRange: "{start} à {end}",
+  periodOngoing: "{start}, en cours",
+  team: "Équipe",
+  teamSize:
+    "{size, select, exact {Équipe de {max}} other {{min} à {max} développeurs}}",
+  role: "Mon rôle",
+  stack: "Technologies",
+  contents: "Sommaire",
+  problem: "Problème",
+  myRole: "Rôle",
+  choices: "Choix techniques",
+  result: "Résultat",
+  anonymizedLabel: "Anonymisé",
+  anonymizedText:
+    "Les détails du client sont volontairement généraux. Les diagrammes montrent la structure du travail, pas le système du client.",
+  openFigure: "Ouvrir l’image en grand",
+  otherCaseStudies: "Autres études de cas",
+  previous: "Précédent",
+  next: "Suivant",
+};
+
+export const work: typeof english.work = {
+  intro:
+    "Des études de cas tirées de mon travail récent : le problème, mon rôle, les choix techniques et le résultat.",
+};
+
 export const fallback: typeof english.fallback = {
   label: "Non traduit",
   text: "Certains textes ne sont pas encore traduits, et s’affichent en anglais.",

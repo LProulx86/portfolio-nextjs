@@ -117,6 +117,21 @@ describe("importContent", () => {
     expect(namedStudy().version).toBe(1);
   });
 
+  it("keeps the section of each figure, in the order of the file", async () => {
+    await runImport();
+    namedSource().assets!.reverse();
+    await runImport();
+
+    const figures = createContentReader(testDb.db).getCaseStudy(
+      "named-study",
+      "en",
+    )?.figures;
+    expect(figures?.map(({ slug, section }) => [slug, section])).toEqual([
+      ["named-flow", "choices"],
+      ["named-screen", "problem"],
+    ]);
+  });
+
   it("updates what changed and counts a new version", async () => {
     await runImport();
     namedSource().tags = ["Vue.js", "Oracle", "Docker"];

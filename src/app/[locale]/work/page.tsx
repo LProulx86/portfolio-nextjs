@@ -1,21 +1,36 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { CaseStudyList } from "@/components/case-study-list";
 import { PageIntro } from "@/components/page-intro";
 import { currentLocale } from "@/i18n/request";
+import { PROFILE } from "@/profile";
 import { listCaseStudies } from "@/server/content";
 
 /**
- * Renders the work page.
- * @returns The list of the published case studies, for now.
+ * Gives the title and the description of the work page.
+ * @returns The metadata, in the language of the path.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const navigation = await getTranslations("navigation");
+  const work = await getTranslations("work");
+  return {
+    title: `${navigation("work")} · ${PROFILE.name}`,
+    description: work("intro"),
+  };
+}
+
+/**
+ * Renders the index of the case studies.
+ * @returns Every published case study, in its order.
  */
 export default async function Work() {
   const locale = await currentLocale();
   const navigation = await getTranslations("navigation");
-  const placeholder = await getTranslations("placeholderPage");
+  const work = await getTranslations("work");
   const caseStudies = await listCaseStudies(locale);
   return (
     <>
-      <PageIntro title={navigation("work")} text={placeholder("text")} />
+      <PageIntro title={navigation("work")} text={work("intro")} />
       <section className="page-container pb-12 lg:pb-18">
         <CaseStudyList locale={locale} caseStudies={caseStudies} />
       </section>

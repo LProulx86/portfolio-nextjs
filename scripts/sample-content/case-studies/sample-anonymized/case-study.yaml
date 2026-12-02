@@ -27,6 +27,7 @@ assets:
   - slug: sample-anonymized-architecture
     file: architecture.svg
     kind: diagram
+    section: choices
     translations:
       en:
         {

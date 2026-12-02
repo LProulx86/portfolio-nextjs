@@ -55,6 +55,7 @@ describe("proxy", () => {
     "/en",
     "/fr/work/brio",
     "/api/health",
+    "/media/0123/flow.svg",
     "/_next/static/a.js",
     "/robots.txt",
   ])("passes %s on", (path) => {

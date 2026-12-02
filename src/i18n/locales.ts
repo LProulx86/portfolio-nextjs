@@ -19,6 +19,16 @@ export function isLocale(value: string | undefined): value is Locale {
 }
 
 /**
+ * Gives the path of a case study.
+ * @param locale The language of the page.
+ * @param slug The slug of the case study.
+ * @returns For example /en/work/brio.
+ */
+export function caseStudyPath(locale: Locale, slug: string): string {
+  return `/${locale}/work/${slug}`;
+}
+
+/**
  * Gives the same path in another language.
  * @param path The current path, such as /en/about.
  * @param locale The language to switch to.

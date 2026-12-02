@@ -15,3 +15,13 @@ export const CASE_STUDIES_TAG = "case-studies";
 export function tagOfCaseStudy(slug: string): string {
   return `case-study:${slug}`;
 }
+
+/**
+ * Gives the slug of the case study a tag belongs to.
+ * @param tag The tag.
+ * @returns The slug, or nothing for a tag of another kind.
+ */
+export function slugOfCaseStudyTag(tag: string): string[] {
+  const prefix = tagOfCaseStudy("");
+  return tag.startsWith(prefix) ? [tag.slice(prefix.length)] : [];
+}

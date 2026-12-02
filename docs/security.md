@@ -71,6 +71,10 @@ HTML written by visitors, renders every text as plain text, and loads no third
 party script. Adding an outside service (analytics, fonts, embeds) means
 adding its origin here.
 
+The images under `/media` get a stricter policy, `default-src 'none'; style-src 'unsafe-inline'; sandbox`,
+so an SVG opened on its own runs no script and loads nothing. A second rule in
+`next.config.ts` sets it, and replaces the policy of the pages there.
+
 When the domain is bought (issue #35), HSTS gets `includeSubDomains`, and
 `preload` once the domain is sure to stay on HTTPS.
 

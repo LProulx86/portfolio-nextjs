@@ -11,7 +11,7 @@ The real content folder is private. It lives outside this repository, in my pers
 | `pnpm content:import` | Imports the folder named by `CONTENT_DIR` into the database named by `DATABASE_PATH` |
 | `pnpm content:import --dry-run` | Does the same, then rolls everything back, and prints what would change |
 | `pnpm content:sample` | Imports `scripts/sample-content/` into the local database. It refuses to run with `NODE_ENV=production` |
-| `pnpm content:import --refresh` | Imports nothing, and refreshes every page of the running site |
+| `pnpm content:import --refresh` | Imports nothing, and refreshes every page of the running site. It reads the published case studies from `DATABASE_PATH`, and changes nothing there. |
 
 All read `.env`. The database file must already exist (`pnpm dev` or `pnpm db:migrate` creates it): the script never creates one, so a wrong `DATABASE_PATH` fails instead of filling a new, empty file. It applies any missing migration first.
 
@@ -54,7 +54,7 @@ problem: |
 
 The folder name is the slug. Every folder in `case-studies` needs its `case-study.yaml`, so a misnamed file is refused instead of skipped. Folders whose name starts with a dot are ignored. The file has `status`, `disclosure`, `position`, `periodStart`, `periodEnd` (left out while ongoing), `teamMin`, `teamMax`, `tags`, `translations` (`title`, `summary`, `role`, `problem`, `myRole`, `choices`, `result`, `metaDescription`), and `assets`.
 
-Each asset has a `slug`, a `file`, a `kind` (`diagram` or `screenshot`), and `translations` with `alt` and an optional `caption`, `en` required and `fr` optional.
+Each asset has a `slug`, a `file`, a `kind` (`diagram` or `screenshot`), a `section` (`problem`, `myRole`, `choices` or `result`), and `translations` with `alt` and an optional `caption`, `en` required and `fr` optional. A figure is shown at the end of its section, and the order of the list is the order of the figures.
 
 ### cv.yaml
 

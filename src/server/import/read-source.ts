@@ -25,7 +25,10 @@ export const CV_FILE = "cv.yaml";
 export const CASE_STUDIES_FOLDER = "case-studies";
 export const CASE_STUDY_FILE = "case-study.yaml";
 
-export type AssetContent = AssetSource & { image: PreparedImage };
+export type AssetContent = AssetSource & {
+  position: number;
+  image: PreparedImage;
+};
 
 export type CaseStudyContent = Omit<CaseStudySource, "assets"> & {
   slug: string;
@@ -125,10 +128,11 @@ async function readAssets(
   assets: AssetSource[],
 ): Promise<AssetContent[]> {
   const prepared: AssetContent[] = [];
-  for (const asset of assets) {
+  for (const [position, asset] of assets.entries()) {
     const { path, label } = resolveFile(root, yamlPath, asset.file);
     prepared.push({
       ...asset,
+      position,
       image: await prepareImage(readFileSync(path), label),
     });
   }

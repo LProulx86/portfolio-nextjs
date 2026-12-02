@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   ASSET_KINDS,
   ASSET_MIME_TYPES,
+  CASE_STUDY_SECTIONS,
   DISCLOSURES,
   LOCALES,
 } from "@/server/db/schema";
@@ -53,6 +54,7 @@ export const FIGURE_TEXT_FIELDS = ["alt", "caption"] as const;
 export const figureSchema = z.object({
   slug: text,
   kind: z.enum(ASSET_KINDS),
+  section: z.enum(CASE_STUDY_SECTIONS),
   mimeType: z.enum(ASSET_MIME_TYPES),
   width: z.int().positive(),
   height: z.int().positive(),
