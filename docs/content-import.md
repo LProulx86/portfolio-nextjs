@@ -39,7 +39,7 @@ content/
       review-flow.svg
 ```
 
-Every file is optional. A missing file means that section is left as it is in the database, so a folder with only `cv.yaml` updates only the CVs. File paths inside a YAML file are relative to that file.
+Every file is optional. A missing file means that section is left as it is in the database, so a folder with only `cv.yaml` updates only the CVs. File paths inside a YAML file are relative to that file. Any other YAML file at the top of the folder, such as a former `profile.yaml`, is refused, so a file that would be ignored never looks imported.
 
 Field names are the ones of the [content model](content-model.md), in camelCase. A field the format does not know is an error, so a typo never goes unnoticed. Write months in quotes (`"2023-01"`), and put a text in quotes when it contains a comma inside `{ }`. Texts are plain text ([decision 0008](decisions/0008-plain-text-and-case-studies-only.md)). A long text is a YAML block, with a blank line between paragraphs:
 

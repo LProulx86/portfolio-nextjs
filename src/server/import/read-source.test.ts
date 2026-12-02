@@ -69,6 +69,14 @@ describe("readContentSource", () => {
     expect(error.message).not.toContain("Secret");
   });
 
+  it("refuses a YAML file it does not read, such as profile.yaml", async () => {
+    await writeTestContent(contentFolder.folder, content);
+    writeFileSync(join(contentFolder.folder, "profile.yaml"), "name: Test\n");
+    await expect(readContentSource(contentFolder.folder)).rejects.toThrow(
+      /^profile\.yaml is not a content file\./,
+    );
+  });
+
   it("names the field that does not match the schema", async () => {
     namedSource().periodStart = "2023-13";
     await expect(readTestContent()).rejects.toThrow(/at periodStart/);
