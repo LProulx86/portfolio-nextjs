@@ -87,7 +87,7 @@ A 4px base. Spacing tokens are multiples of it: 4, 8, 12, 16, 20, 24, 28, 32, 40
 | --- | --- | --- |
 | Page gutter | 20px | 72px, fluid in between: `clamp(1.25rem, -0.174rem + 5.843vw, 4.5rem)` |
 | Header padding, top and bottom | 16px | 28px |
-| Hero padding, top and bottom | 56px and 48px | 120px and 96px |
+| Hero padding, top and bottom | 32px and 48px | 64px and 96px. Less on top than the mockup, which left too much space under the header. |
 | Case study header padding | 40px and 36px | 72px and 56px |
 | Row padding in the case study list | 28px | 36px |
 | Space between sections of a case study | 32px | 40px |

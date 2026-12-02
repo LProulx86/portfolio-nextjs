@@ -24,11 +24,31 @@ export const footer: typeof english.footer = {
 };
 
 export const home: typeof english.home = {
-  status: "Portfolio en construction.",
+  metaTitle: "Développeur full-stack",
+  metaDescription:
+    "{name}, développeur full-stack à {location}. Études de cas sur des plateformes d’apprentissage, de l’interface à la base de données.",
+  headline:
+    "Je construis des plateformes d’apprentissage, <accent>de l’interface à la base de données.</accent>",
+  location: "Basé à {location}",
+  intro:
+    "Développeur full-stack sur des produits d’apprentissage en ligne. Vue.js et Angular à l’avant, Java, PHP et SQL à l’arrière. Ce site en Next.js est le portfolio de mes expériences antérieures.",
+  links: "Me trouver",
+  github: "GitHub",
+  linkedin: "LinkedIn",
+  cv: "CV (PDF)",
+  email: "Courriel",
 };
 
-export const work: typeof english.work = {
+export const caseStudies: typeof english.caseStudies = {
+  heading: "Études de cas",
+  count: "{count, plural, one {# projet} other {# projets}}",
   empty: "Aucune étude de cas n’est publiée pour l’instant.",
+  team: "{size, select, exact {équipe de {max}} other {équipe de {min} à {max}}}",
+};
+
+export const fallback: typeof english.fallback = {
+  label: "Non traduit",
+  text: "Certains textes ne sont pas encore traduits, et s’affichent en anglais.",
 };
 
 export const placeholderPage: typeof english.placeholderPage = {
