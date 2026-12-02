@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { publishedSlugs } from "@/server/content/case-studies";
 import { CONTENT_TAG, slugOfCaseStudyTag } from "@/server/content/tags";
 import { runMigrations } from "@/server/db/migrate";
-import { databasePath, openDatabase } from "@/server/db/open";
+import { databasePath, openDatabase, type Db } from "@/server/db/open";
 import { refreshSite } from "@/server/refresh/refresh-site";
 import { ContentError } from "./content-error";
 import { importContent } from "./import-content";
@@ -65,58 +65,72 @@ function contentFolder(options: Options): string {
 }
 
 /**
- * Opens the existing database. It never creates one, so a wrong
- * DATABASE_PATH cannot import into a new, empty file.
- * @returns The database, migrated.
+ * Opens the database file. It never creates one, so a wrong DATABASE_PATH
+ * cannot import into a new, empty file.
+ * @returns The database, as it is.
  * @throws {ContentError} When the file does not exist.
  */
-function openExistingDatabase() {
+function openDatabaseFile(): Db {
   const path = databasePath();
   if (!existsSync(path)) {
     throw new ContentError(
       `The database ${path} does not exist. Check DATABASE_PATH, or run pnpm db:migrate.`,
     );
   }
-  console.log(`Database: ${path}`);
   const db = openDatabase(path);
   db.$client.pragma("busy_timeout = 5000");
-  runMigrations(db);
   return db;
+}
+
+/**
+ * Lists the case studies whose page to request after an import: the published
+ * ones, and the ones the tags name, which may have just been unpublished.
+ * @param db The database to read.
+ * @param tags The cache tags to refresh.
+ * @returns The slugs, each once.
+ */
+function slugsToRequest(db: Db, tags: string[]): string[] {
+  return [
+    ...new Set([...publishedSlugs(db), ...tags.flatMap(slugOfCaseStudyTag)]),
+  ];
 }
 
 /**
  * Imports the content folder, and prints the names of what changes, never the
  * content itself.
  * @param options The command line options.
- * @returns The cache tags of what was written.
+ * @returns The cache tags of what was written, and the case studies whose page
+ * to request.
  */
-async function runImport(options: Options): Promise<string[]> {
+async function runImport(
+  options: Options,
+): Promise<{ tags: string[]; slugs: string[] }> {
   const folder = contentFolder(options);
   console.log(`Content folder: ${folder}`);
   const source = await readContentSource(folder);
 
-  const db = openExistingDatabase();
+  const db = openDatabaseFile();
+  console.log(`Database: ${databasePath()}`);
   try {
+    runMigrations(db);
     const report = importContent(db, source, options.dryRun);
     console.log(["", ...formatReport(report, options.dryRun)].join("\n"));
-    return options.dryRun ? [] : changedTags(report);
+    if (options.dryRun) return { tags: [], slugs: [] };
+    const tags = changedTags(report);
+    return { tags, slugs: slugsToRequest(db, tags) };
   } finally {
     db.$client.close();
   }
 }
 
 /**
- * Lists the case studies whose page to request: the published ones, and the
- * ones the tags name, which may have just been unpublished.
- * @param tags The cache tags to refresh.
- * @returns The slugs, each once.
+ * Lists the published case studies, without changing the database.
+ * @returns The slugs.
  */
-function slugsToRequest(tags: string[]): string[] {
-  const db = openExistingDatabase();
+function readPublishedSlugs(): string[] {
+  const db = openDatabaseFile();
   try {
-    return [
-      ...new Set([...publishedSlugs(db), ...tags.flatMap(slugOfCaseStudyTag)]),
-    ];
+    return publishedSlugs(db);
   } finally {
     db.$client.close();
   }
@@ -125,13 +139,15 @@ function slugsToRequest(tags: string[]): string[] {
 /**
  * Refreshes the running site, and prints the result.
  * @param tags The cache tags to refresh.
+ * @param slugs The case studies whose page to request, or every published one
+ * when left out.
  * @returns True when the site is refreshed.
  */
-async function runRefresh(tags: string[]): Promise<boolean> {
+async function runRefresh(tags: string[], slugs?: string[]): Promise<boolean> {
   try {
     const secret = process.env.REFRESH_SECRET;
     if (!secret) throw new ContentError("REFRESH_SECRET is not set.");
-    await refreshSite(tags, secret, slugsToRequest(tags));
+    await refreshSite(tags, secret, slugs ?? readPublishedSlugs());
     console.log("The site is refreshed.");
     return true;
   } catch (error) {
@@ -156,8 +172,8 @@ export async function runImportCli(args: string[]): Promise<number> {
     const options = parseOptions(args);
     if (options.refresh) return (await runRefresh([CONTENT_TAG])) ? 0 : 1;
 
-    const tags = await runImport(options);
-    if (tags.length > 0) await runRefresh(tags);
+    const { tags, slugs } = await runImport(options);
+    if (tags.length > 0) await runRefresh(tags, slugs);
     return 0;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

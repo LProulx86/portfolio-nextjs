@@ -129,6 +129,13 @@ describe("refreshSite", () => {
     expect(visitsOf("/en/work/flow")).toBe(2);
   });
 
+  it("refuses a main page that answers 404", async () => {
+    answerPage("/fr/work", [new Response(null, { status: 404 })]);
+    await expect(refreshSite(["cv"], SECRET, [], 0)).rejects.toThrow(
+      "No new version of /fr/work.",
+    );
+  });
+
   it("names every page without a new version", async () => {
     answerPage("/en", [pageWith("STALE"), pageWith("HIT", 30)]);
     answerPage("/fr/about", [new Response(null, { status: 500 })]);

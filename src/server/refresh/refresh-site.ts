@@ -1,6 +1,6 @@
 import "server-only";
 import { setTimeout as wait } from "node:timers/promises";
-import { LOCALES } from "@/i18n/locales";
+import { caseStudyPath, LOCALES } from "@/i18n/locales";
 import { credentialsFromEnv } from "@/server/basic-auth";
 import { refreshAuthorization } from "./authorization";
 
@@ -23,14 +23,23 @@ function localOrigin(): string {
   return `http://127.0.0.1:${process.env.PORT || 3000}`;
 }
 
+/** A page to request, and whether it may answer 404 once refreshed. */
+type PageToRequest = { path: string; mayBeGone: boolean };
+
 /**
- * Lists the paths of the public pages, in every language.
+ * Lists the public pages, in every language. A case study page may be gone,
+ * once unpublished.
  * @param slugs The slugs of the case studies whose page to request.
- * @returns The paths.
+ * @returns The pages.
  */
-function publicPaths(slugs: string[]): string[] {
-  const pages = [...PAGES, ...slugs.map((slug) => `/work/${slug}`)];
-  return LOCALES.flatMap((locale) => pages.map((page) => `/${locale}${page}`));
+function pagesToRequest(slugs: string[]): PageToRequest[] {
+  return LOCALES.flatMap((locale) => [
+    ...PAGES.map((page) => ({ path: `/${locale}${page}`, mayBeGone: false })),
+    ...slugs.map((slug) => ({
+      path: caseStudyPath(locale, slug),
+      mayBeGone: true,
+    })),
+  ]);
 }
 
 /**
@@ -76,13 +85,15 @@ function isFailedRefresh(response: Response): boolean {
 
 /**
  * Requests a page until its new version is ready.
- * @param path The path.
+ * @param page The page.
+ * @param page.path Its path.
+ * @param page.mayBeGone Whether a 404 counts as its new version.
  * @param delayMs The time between two requests.
- * @returns True when the new version is served, or the page no longer exists.
- * False when it failed or takes too long.
+ * @returns True when the new version is served, or the page is gone and may
+ * be. False when it failed or takes too long.
  */
 async function isPageRefreshed(
-  path: string,
+  { path, mayBeGone }: PageToRequest,
   delayMs: number,
 ): Promise<boolean> {
   for (let attempt = 1; attempt <= PAGE_ATTEMPTS; attempt += 1) {
@@ -90,7 +101,7 @@ async function isPageRefreshed(
       headers: passwordHeaders(),
     });
     await response.arrayBuffer();
-    if (response.status === 404) return true;
+    if (mayBeGone && response.status === 404) return true;
     if (!response.ok) return false;
     if (response.headers.get("x-nextjs-cache") !== "STALE") {
       return !isFailedRefresh(response);
@@ -117,8 +128,8 @@ export async function refreshSite(
 ): Promise<void> {
   await requestRefresh(tags, secret);
   const failed: string[] = [];
-  for (const path of publicPaths(slugs)) {
-    if (!(await isPageRefreshed(path, delayMs))) failed.push(path);
+  for (const page of pagesToRequest(slugs)) {
+    if (!(await isPageRefreshed(page, delayMs))) failed.push(page.path);
   }
   if (failed.length > 0) {
     throw new Error(`No new version of ${failed.join(", ")}.`);
