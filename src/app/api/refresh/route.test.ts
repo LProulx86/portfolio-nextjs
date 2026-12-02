@@ -35,18 +35,18 @@ afterEach(() => {
 
 describe("POST /api/refresh", () => {
   it("refreshes each tag, keeping the previous version meanwhile", async () => {
-    const response = await send('{"tags":["profile","case-study:brio"]}');
+    const response = await send('{"tags":["cv","case-study:brio"]}');
     expect(response.status).toBe(200);
     expect(vi.mocked(revalidateTag).mock.calls).toEqual([
-      ["profile", "max"],
+      ["cv", "max"],
       ["case-study:brio", "max"],
     ]);
   });
 
   it("refuses a wrong secret, and every secret when none is set", async () => {
-    expect((await send('{"tags":["profile"]}', "wrong")).status).toBe(401);
+    expect((await send('{"tags":["cv"]}', "wrong")).status).toBe(401);
     vi.stubEnv("REFRESH_SECRET", "");
-    expect((await send('{"tags":["profile"]}', "")).status).toBe(401);
+    expect((await send('{"tags":["cv"]}', "")).status).toBe(401);
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 
@@ -57,9 +57,9 @@ describe("POST /api/refresh", () => {
     '{"tags":[]}',
     '{"tags":[""]}',
     '{"tags":[1]}',
-    '{"tags":["profile"],"other":1}',
+    '{"tags":["cv"],"other":1}',
     JSON.stringify({ tags: ["a".repeat(257)] }),
-    JSON.stringify({ tags: Array(501).fill("profile") }),
+    JSON.stringify({ tags: Array(501).fill("cv") }),
   ])("refuses a wrong body", async (body) => {
     expect((await send(body)).status).toBe(400);
     expect(revalidateTag).not.toHaveBeenCalled();

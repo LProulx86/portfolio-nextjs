@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { PROFILE_FILE, readContentSource } from "./read-source";
+import { CV_FILE, readContentSource } from "./read-source";
 import {
   createContentFolder,
   createTestContent,
@@ -41,8 +41,6 @@ afterEach(() => {
 describe("readContentSource", () => {
   it("reads every section", async () => {
     const source = await readTestContent();
-    expect(source.profile?.name).toBe("Test Person");
-    expect(source.skillGroups).toHaveLength(2);
     expect(source.caseStudies?.map((study) => study.slug)).toEqual([
       "anonymized-study",
       "named-study",
@@ -51,35 +49,41 @@ describe("readContentSource", () => {
   });
 
   it("leaves out a section whose file is absent", async () => {
-    content.skills = undefined;
+    content.cv = undefined;
     content.caseStudies = {};
     const source = await readTestContent();
-    expect(source.skillGroups).toBeUndefined();
+    expect(source.cvs).toBeUndefined();
     expect(source.caseStudies).toBeUndefined();
   });
 
   it("gives the line of a YAML error, without the text", async () => {
     await writeTestContent(contentFolder.folder, content);
     writeFileSync(
-      join(contentFolder.folder, PROFILE_FILE),
-      "name: Test Person\nlocation: [Secret text\n",
+      join(contentFolder.folder, CV_FILE),
+      "en:\n  file: [Secret text\n",
     );
     const error = await readContentSource(contentFolder.folder).catch(
       (caught) => caught,
     );
-    expect(error.message).toMatch(
-      /^profile\.yaml: YAML error \w+ at line \d+\.$/,
-    );
+    expect(error.message).toMatch(/^cv\.yaml: YAML error \w+ at line \d+\.$/);
     expect(error.message).not.toContain("Secret");
   });
 
+  it("refuses a YAML file it does not read, such as profile.yaml", async () => {
+    await writeTestContent(contentFolder.folder, content);
+    writeFileSync(join(contentFolder.folder, "profile.yaml"), "name: Test\n");
+    await expect(readContentSource(contentFolder.folder)).rejects.toThrow(
+      /^profile\.yaml is not a content file\./,
+    );
+  });
+
   it("names the field that does not match the schema", async () => {
-    content.profile!.email = "not-an-email";
-    await expect(readTestContent()).rejects.toThrow(/at email/);
+    namedSource().periodStart = "2023-13";
+    await expect(readTestContent()).rejects.toThrow(/at periodStart/);
   });
 
   it("refuses a field the format does not have", async () => {
-    Object.assign(content.profile!, { phone: "555" });
+    Object.assign(namedSource(), { phone: "555" });
     await expect(readTestContent()).rejects.toThrow(
       /Unrecognized key: "phone"/,
     );

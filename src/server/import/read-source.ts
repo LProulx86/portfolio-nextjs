@@ -15,18 +15,12 @@ import {
   caseStudySource,
   cvsSource,
   findDuplicates,
-  profileSource,
-  skillGroupsSource,
   SLUG_PATTERN,
   type AssetSource,
   type CaseStudySource,
   type CvSource,
-  type ProfileSource,
-  type SkillGroupSource,
 } from "./source-schemas";
 
-export const PROFILE_FILE = "profile.yaml";
-export const SKILLS_FILE = "skills.yaml";
 export const CV_FILE = "cv.yaml";
 export const CASE_STUDIES_FOLDER = "case-studies";
 export const CASE_STUDY_FILE = "case-study.yaml";
@@ -46,8 +40,6 @@ export type CvContent = CvSource & {
 
 /** What the content folder holds. A section is undefined when its file is absent. */
 export type ContentSource = {
-  profile?: ProfileSource;
-  skillGroups?: SkillGroupSource[];
   caseStudies?: CaseStudyContent[];
   cvs?: CvContent[];
 };
@@ -229,6 +221,24 @@ function readCvs(root: string): CvContent[] | undefined {
 }
 
 /**
+ * Refuses a YAML file at the top of the content folder that the import does
+ * not read, such as the former profile.yaml.
+ * @param root The content folder.
+ * @throws {ContentError} When such a file is found.
+ */
+function refuseUnknownYaml(root: string): void {
+  const unknown = readdirSync(root, { withFileTypes: true }).find(
+    (entry) =>
+      entry.isFile() && /\.ya?ml$/.test(entry.name) && entry.name !== CV_FILE,
+  );
+  if (unknown) {
+    throw new ContentError(
+      `${unknown.name} is not a content file. The top of the folder holds ${CV_FILE} and ${CASE_STUDIES_FOLDER}/ only. The profile and the skills are in the code (decision 0008).`,
+    );
+  }
+}
+
+/**
  * Reads, validates and prepares the whole content folder, before anything is
  * written.
  * @param root The content folder.
@@ -239,9 +249,8 @@ export async function readContentSource(root: string): Promise<ContentSource> {
   if (!existsSync(root)) {
     throw new ContentError(`The content folder ${root} does not exist.`);
   }
+  refuseUnknownYaml(root);
   return {
-    profile: readYaml(root, join(root, PROFILE_FILE), profileSource),
-    skillGroups: readYaml(root, join(root, SKILLS_FILE), skillGroupsSource),
     caseStudies: await readCaseStudies(root),
     cvs: readCvs(root),
   };

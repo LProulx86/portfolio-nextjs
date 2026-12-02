@@ -4,8 +4,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { MobileMenu } from "@/components/mobile-menu";
 import { NavigationLinks } from "@/components/navigation-links";
 import { currentLocale } from "@/i18n/request";
-import { PLACEHOLDERS } from "@/placeholders";
-import { getProfile } from "@/server/content";
+import { PROFILE } from "@/profile";
 
 /**
  * Renders the header of every page.
@@ -13,14 +12,11 @@ import { getProfile } from "@/server/content";
  */
 export async function SiteHeader() {
   const locale = await currentLocale();
-  const site = await getTranslations("site");
   const navigation = await getTranslations("navigation");
-  const profile = await getProfile(locale);
-  const { email } = profile ?? PLACEHOLDERS;
   const links = [
     { href: `/${locale}/work`, label: navigation("work") },
     { href: `/${locale}/about`, label: navigation("about") },
-    { href: `mailto:${email}`, label: navigation("contact") },
+    { href: `mailto:${PROFILE.email}`, label: navigation("contact") },
   ];
   return (
     <header className="border-b border-border pt-[env(safe-area-inset-top)]">
@@ -29,7 +25,7 @@ export async function SiteHeader() {
           href={`/${locale}`}
           className="touch-target font-medium text-text color-change hover:text-accent"
         >
-          {profile?.name ?? site("name")}
+          {PROFILE.name}
         </Link>
         <div className="flex items-center gap-2 lg:gap-6">
           <nav aria-label={navigation("label")} className="hidden lg:block">

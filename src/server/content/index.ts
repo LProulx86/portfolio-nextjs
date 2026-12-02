@@ -2,38 +2,12 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/server/db/client";
 import { createContentReader } from "./reader";
-import type {
-  CaseStudy,
-  CaseStudySummary,
-  Cv,
-  Locale,
-  Profile,
-  SkillGroup,
-} from "./schemas";
-import {
-  CASE_STUDIES_TAG,
-  CONTENT_TAG,
-  CV_TAG,
-  PROFILE_TAG,
-  SKILLS_TAG,
-  tagOfCaseStudy,
-} from "./tags";
+import type { CaseStudy, CaseStudySummary, Cv, Locale } from "./schemas";
+import { CASE_STUDIES_TAG, CONTENT_TAG, CV_TAG, tagOfCaseStudy } from "./tags";
 
 const reader = createContentReader(db);
 
 export const { getCvFile, getAssetFile } = reader;
-
-/**
- * Reads the profile, from the cache.
- * @param locale The language of the page.
- * @returns The profile, or null until it is published.
- */
-export async function getProfile(locale: Locale): Promise<Profile | null> {
-  "use cache";
-  cacheLife("max");
-  cacheTag(CONTENT_TAG, PROFILE_TAG);
-  return reader.getProfile(locale);
-}
 
 /**
  * Lists the published case studies, from the cache.
@@ -63,19 +37,6 @@ export async function getCaseStudy(
   cacheLife("max");
   cacheTag(CONTENT_TAG, tagOfCaseStudy(slug));
   return reader.getCaseStudy(slug, locale);
-}
-
-/**
- * Reads the skills, from the cache.
- * @param locale The language of the page.
- * @returns The groups and their skills, or an empty list until the profile is
- * published.
- */
-export async function getSkills(locale: Locale): Promise<SkillGroup[]> {
-  "use cache";
-  cacheLife("max");
-  cacheTag(CONTENT_TAG, SKILLS_TAG, PROFILE_TAG);
-  return reader.getSkills(locale);
 }
 
 /**

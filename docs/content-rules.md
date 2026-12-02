@@ -58,7 +58,7 @@ I am not asking my employer for approval. The disclosure follows from whether th
 
 - No phone number, anywhere: pages, PDFs, file metadata, structured data.
 - No home address. The location is the city, "Québec".
-- The email shown is the public contact address from the profile.
+- The email shown is the public contact address from `src/profile.ts`.
 
 ## Writing
 

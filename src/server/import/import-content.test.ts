@@ -2,13 +2,7 @@ import { resolve } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createContentReader } from "@/server/content/reader";
-import {
-  asset,
-  caseStudy,
-  caseStudyTranslation,
-  profileTranslation,
-  skill,
-} from "@/server/db/schema";
+import { asset, caseStudy, caseStudyTranslation } from "@/server/db/schema";
 import { createTestDb } from "@/server/db/testing";
 import { SAMPLE_CONTENT_DIR } from "./cli";
 import { ContentError } from "./content-error";
@@ -96,7 +90,6 @@ describe("importContent", () => {
       true,
     );
     const reader = createContentReader(testDb.db);
-    expect(reader.getProfile("en")?.name).toBe("Test Person");
     expect(reader.listCaseStudies("en").map((study) => study.slug)).toEqual([
       "named-study",
       "anonymized-study",
@@ -109,22 +102,17 @@ describe("importContent", () => {
       "named-flow",
     ]);
     expect(reader.getCv("fr")).toMatchObject({ locale: "en", fallback: true });
-    expect(reader.getSkills("fr").map((group) => group.name)).toEqual([
-      "Front-end",
-      "Practices",
-    ]);
   });
 
   it("changes nothing and creates no duplicate on a second run", async () => {
     await runImport();
-    const skillCount = testDb.db.select().from(skill).all().length;
 
     const report = await runImport();
 
     expect(
       report.changes.every((change) => change.action === "unchanged"),
     ).toBe(true);
-    expect(testDb.db.select().from(skill).all()).toHaveLength(skillCount);
+    expect(testDb.db.select().from(asset).all()).toHaveLength(3);
     expect(testDb.db.select().from(caseStudy).all()).toHaveLength(2);
     expect(namedStudy().version).toBe(1);
   });
@@ -149,11 +137,11 @@ describe("importContent", () => {
     expect(changedTags(await runImport())).toEqual([]);
 
     namedSource().tags = ["Docker"];
-    content.profile!.location = "Elsewhere";
+    content.cv!.en!.status = "draft";
     expect(changedTags(await runImport()).sort()).toEqual([
       "case-studies",
       "case-study:named-study",
-      "profile",
+      "cv",
     ]);
   });
 
@@ -166,17 +154,18 @@ describe("importContent", () => {
 
   it("deletes a French translation the source no longer has", async () => {
     await runImport();
-    delete content.profile!.translations.fr;
+    delete namedSource().translations.fr;
 
     const report = await runImport();
 
-    expect(changeFor(report, "profile")).toMatchObject({
+    expect(changeFor(report, "case study named-study")).toMatchObject({
       action: "updated",
       parts: ["fr translation"],
     });
     const locales = testDb.db
-      .select({ locale: profileTranslation.locale })
-      .from(profileTranslation)
+      .select({ locale: caseStudyTranslation.locale })
+      .from(caseStudyTranslation)
+      .where(eq(caseStudyTranslation.caseStudyId, namedStudy().id))
       .all();
     expect(locales).toEqual([{ locale: "en" }]);
   });
@@ -196,12 +185,13 @@ describe("importContent", () => {
 
   it("leaves a section alone when its file is absent", async () => {
     await runImport();
-    content.skills = undefined;
+    content.cv = undefined;
 
     const report = await runImport();
 
-    expect(changeFor(report, "skill group front-end")).toBeUndefined();
-    expect(testDb.db.select().from(skill).all()).toHaveLength(3);
+    expect(changeFor(report, "CV en")).toBeUndefined();
+    expect(report.notInSource).toEqual([]);
+    expect(createContentReader(testDb.db).getCv("en")).not.toBeNull();
   });
 
   it("unpublishes a case study, then publishes it again", async () => {

@@ -23,27 +23,6 @@ function fallbackFields<
   return z.array(z.enum(fields));
 }
 
-export const PROFILE_TEXT_FIELDS = [
-  "headline",
-  "intro",
-  "about",
-  "metaDescription",
-] as const;
-
-export const profileSchema = z.object({
-  name: text,
-  location: text,
-  email: z.email(),
-  githubUrl: z.url(),
-  linkedinUrl: z.url(),
-  headline: text,
-  intro: text,
-  about: text,
-  metaDescription: text.max(160),
-  fallbackFields: fallbackFields(PROFILE_TEXT_FIELDS),
-});
-export type Profile = z.infer<typeof profileSchema>;
-
 export const CASE_STUDY_SUMMARY_FIELDS = ["title", "summary", "role"] as const;
 export const CASE_STUDY_TEXT_FIELDS = [
   ...CASE_STUDY_SUMMARY_FIELDS,
@@ -94,20 +73,6 @@ export const caseStudySchema = caseStudySummarySchema.extend({
   fallbackFields: fallbackFields(CASE_STUDY_TEXT_FIELDS),
 });
 export type CaseStudy = z.infer<typeof caseStudySchema>;
-
-export const skillSchema = z.object({
-  label: text,
-  fallbackFields: fallbackFields(["label"]),
-});
-export type Skill = z.infer<typeof skillSchema>;
-
-export const skillGroupSchema = z.object({
-  slug: text,
-  name: text,
-  skills: z.array(skillSchema),
-  fallbackFields: fallbackFields(["name"]),
-});
-export type SkillGroup = z.infer<typeof skillGroupSchema>;
 
 export const cvSchema = z.object({
   locale: localeSchema,

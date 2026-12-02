@@ -2,8 +2,7 @@ import "server-only";
 
 /** The tag of every content read. */
 export const CONTENT_TAG = "content";
-export const PROFILE_TAG = "profile";
-export const SKILLS_TAG = "skills";
+/** The tag of the CV. */
 export const CV_TAG = "cv";
 /** The tag of the list of case studies. */
 export const CASE_STUDIES_TAG = "case-studies";

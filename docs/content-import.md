@@ -31,8 +31,6 @@ It names records and the parts that changed, never their text. Errors name the f
 
 ```text
 content/
-  profile.yaml
-  skills.yaml
   cv.yaml
   cv/laurent-proulx-cv-en.pdf
   case-studies/
@@ -41,24 +39,16 @@ content/
       review-flow.svg
 ```
 
-Every file is optional. A missing file means that section is left as it is in the database, so a folder with only `cv.yaml` updates only the CVs. File paths inside a YAML file are relative to that file.
+Every file is optional. A missing file means that section is left as it is in the database, so a folder with only `cv.yaml` updates only the CVs. File paths inside a YAML file are relative to that file. Any other YAML file at the top of the folder, such as a former `profile.yaml`, is refused, so a file that would be ignored never looks imported.
 
-Field names are the ones of the [content model](content-model.md), in camelCase. A field the format does not know is an error, so a typo never goes unnoticed. Write months in quotes (`"2023-01"`), and put a text in quotes when it contains a comma inside `{ }`. Long texts are Markdown in a YAML block:
+Field names are the ones of the [content model](content-model.md), in camelCase. A field the format does not know is an error, so a typo never goes unnoticed. Write months in quotes (`"2023-01"`), and put a text in quotes when it contains a comma inside `{ }`. Texts are plain text ([decision 0008](decisions/0008-plain-text-and-case-studies-only.md)). A long text is a YAML block, with a blank line between paragraphs:
 
 ```yaml
 problem: |
   First paragraph.
 
-  ![](asset:brio-review-flow)
+  Second paragraph.
 ```
-
-### profile.yaml
-
-`name`, `location`, `email`, `githubUrl`, `linkedinUrl`, and `translations` with `en` (required) and `fr`. Each translation has `status` (`draft` by default), `headline`, `intro`, `about` and `metaDescription`.
-
-### skills.yaml
-
-A list of groups, in display order. Each group has a `slug`, a `name` with `en` and an optional `fr`, and `skills`, a list of labels in the same shape. Skills have no slug, so when a group's list changes, its skills are replaced as a whole.
 
 ### case-studies/&lt;slug&gt;/case-study.yaml
 
@@ -88,8 +78,8 @@ Then it writes, and the database checks its own rules too. A refusal rolls back 
 
 - A record is found by its slug (or by language for a CV and a translation), so running the same import twice changes nothing and creates no duplicate.
 - A record that changed gets a new `updated_at` and one more `version`. A record that did not change is not touched.
-- Inside a record in the folder, the folder is the truth: a French translation removed from the file is deleted, the tags and skill lists are replaced, and an image no case study lists any more is deleted. An image listed by another case study moves to it. The images are deleted first, so a case study can drop its screenshots and become anonymized in the same import.
-- A case study, a skill group or a CV that is in the database but no longer in the folder is **not** deleted, nor are the images of such a case study. The report lists it under "In the database but not in the content folder". Deleting comes with the admin in v0.2.
+- Inside a record in the folder, the folder is the truth: a French translation removed from the file is deleted, the tags are replaced, and an image no case study lists any more is deleted. An image listed by another case study moves to it. The images are deleted first, so a case study can drop its screenshots and become anonymized in the same import.
+- A case study or a CV that is in the database but no longer in the folder is **not** deleted, nor are the images of such a case study. The report lists it under "In the database but not in the content folder". Deleting comes with the admin in v0.2.
 
 ## Import into production
 

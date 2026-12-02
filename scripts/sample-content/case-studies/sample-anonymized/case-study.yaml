@@ -19,7 +19,7 @@ translations:
     choices: |
       Lorem ipsum dolor sit amet.
 
-      ![](asset:sample-anonymized-architecture)
+      Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
     result: |
       Lorem ipsum dolor sit amet, consectetur adipiscing elit.
     metaDescription: A sample anonymized case study.

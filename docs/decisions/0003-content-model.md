@@ -1,6 +1,6 @@
 # 0003. Content model and the code/content boundary
 
-- **Status:** Accepted
+- **Status:** Partly superseded by [0008](0008-plain-text-and-case-studies-only.md): points 1 to 3 (the boundary, the profile and skills entities, Markdown)
 - **Date:** 2026-11-13
 - **Issue:** #4
 

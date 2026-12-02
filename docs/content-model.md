@@ -1,13 +1,13 @@
 # Content model
 
-This describes what the database holds, field by field, and the rules the data layer and the import script enforce. The reasoning behind it is in [decision 0003](decisions/0003-content-model.md). The Drizzle schema (issue #13) implements this file. If the two disagree, the schema is updated in the same pull request as this file.
+This describes what the database holds, field by field, and the rules the data layer and the import script enforce. The reasoning behind it is in [decision 0003](decisions/0003-content-model.md) and [decision 0008](decisions/0008-plain-text-and-case-studies-only.md). The Drizzle schema (issue #13) implements this file. If the two disagree, the schema is updated in the same pull request as this file.
 
 ## Principles
 
-- **The code is the structure, the database holds the content.**
-  - The code holds the routes, the layout, the components and the interface strings, such as "Problem", "Next" or "Download CV".
-  - The database holds every text that describes me or my work.
-- **Two languages.** Every editorial text exists in English (`en`) and optionally in French (`fr`). Fields that do not depend on language, such as a URL, a date or a slug, live on the main record. Fields that do live on its translation.
+- **The database holds what changes from one page to another.**
+  - The database holds the case studies, with their tags and images, and the CV.
+  - The code holds the routes, the layout, the components, the interface strings, such as "Problem", "Next" or "Download CV", and the texts written once: the personal details, the home intro, the about text and the skills. See [What lives in the code instead](#what-lives-in-the-code-instead).
+- **Two languages.** Every text in the database exists in English (`en`) and optionally in French (`fr`). Fields that do not depend on language, such as a URL, a date or a slug, live on the main record. Fields that do live on its translation.
 - **Nothing is published by accident.** Every item starts as `draft`.
 
 ## Shared rules
@@ -22,7 +22,7 @@ This describes what the database holds, field by field, and the rules the data l
 | Order | A `position` integer sets the order wherever a list is shown. |
 | Timestamps | `created_at` and `updated_at` on every main record, stored as Unix time in seconds (UTC) and read as dates. |
 | Version | A `version` integer on every main record, incremented on each change. In v0.2 it prevents two edits from overwriting each other (issue #38). |
-| Markdown | See [Markdown](#markdown). |
+| Plain text | See [Plain text](#plain-text). |
 | Enforcement | Rules on a single row (allowed values, slug and date formats, lengths, required fields) are CHECK constraints in `src/server/db/schema.ts`. Rules across two tables are triggers in `drizzle/0001_publish_rules.sql`. |
 
 ## Language fallback
@@ -36,37 +36,9 @@ Decided in [decision 0004](decisions/0004-languages-and-i18n.md). French texts f
 - **On the page.**
   - Each block that fell back carries `lang="en"`.
   - The page shows one notice in French, from the message files, when `fallbackFields` is not empty.
-- **Required in French.** A French translation needs the fields that name the item, so a list or a heading never mixes languages: `title` and `summary` for a case study, `headline` for the profile, `name` for a skill group, `alt` for an asset. Without them, the French translation cannot be published and the whole item falls back.
+- **Required in French.** A French translation needs the fields that name the item, so a list or a heading never mixes languages: `title` and `summary` for a case study, `alt` for an asset. Without them, the French translation cannot be published and the whole item falls back.
 
 ## Entities
-
-### Profile
-
-There is a single profile record, about me.
-
-**`profile`**
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | integer | Always 1. |
-| `name` | text | "Laurent Proulx". |
-| `location` | text | Shown as written, for example "Québec". |
-| `email` | text | Public contact address. |
-| `github_url` | text | |
-| `linkedin_url` | text | |
-
-**`profile_translation`**
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `profile_id`, `locale` | | Together unique. |
-| `status` | status | |
-| `headline` | text | The home page heading, for example "I build learning platforms, from the interface to the database." |
-| `intro` | Markdown | The short text under the heading. |
-| `about` | Markdown | The about page text. |
-| `meta_description` | text | For search engines and share previews, 160 characters at most. |
-
-There is no phone number field, on purpose.
 
 ### Case study
 
@@ -92,10 +64,10 @@ There is no phone number field, on purpose.
 | `title` | text | |
 | `summary` | text | One sentence, shown on the home page and the index, 200 characters at most. |
 | `role` | text | My role, for example "Development lead". |
-| `problem` | Markdown | The "Problem" section. |
-| `my_role` | Markdown | The "Role" section: what leading or contributing looked like. |
-| `choices` | Markdown | The "Technical choices" section. |
-| `result` | Markdown | The "Result" section. |
+| `problem` | plain text | The "Problem" section. |
+| `my_role` | plain text | The "Role" section: what leading or contributing looked like. |
+| `choices` | plain text | The "Technical choices" section. |
+| `result` | plain text | The "Result" section. |
 | `meta_description` | text, optional | Falls back to `summary`. |
 
 **`case_study_tag`**
@@ -110,32 +82,6 @@ The stack shown on the case study and on the cards, for example "Vue.js" or "Ora
 
 The section headings ("Problem", "Role", "Technical choices", "Result") and the anonymized note ("Client details are general on purpose") are interface strings, in the message files.
 
-### Skills
-
-Skills are shown in groups, for example "Front end" or "Ways of working".
-
-**`skill_group`**
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | integer | |
-| `slug` | slug | |
-| `position` | integer | |
-
-**`skill_group_translation`**: `skill_group_id`, `locale`, `name`.
-
-**`skill`**
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | integer | |
-| `skill_group_id` | integer | |
-| `position` | integer | |
-
-**`skill_translation`**: `skill_id`, `locale`, `label`. Most labels are the same in both languages ("TypeScript"), and some are not ("Code review" and "Revue de code").
-
-Skills have no draft state. They are shown once the profile is published, that is once its English translation is. A group or a skill with no English text is left out.
-
 ### Asset
 
 An image used in a case study: a diagram or a screenshot.
@@ -145,7 +91,7 @@ An image used in a case study: a diagram or a screenshot.
 | Field | Type | Notes |
 | --- | --- | --- |
 | `id` | integer | |
-| `slug` | slug | Used to reference the asset from Markdown and in its URL. |
+| `slug` | slug | Used in its URL. |
 | `case_study_id` | integer | The case study it belongs to. |
 | `kind` | `diagram` or `screenshot` | |
 | `mime_type` | text | `image/svg+xml`, `image/png`, `image/jpeg` or `image/webp`. |
@@ -214,40 +160,20 @@ Messages are deleted automatically after a retention period decided in issue #41
 
 Every change made from the admin keeps the previous version of the record, so it can be restored (issue #38). The table is designed in that issue and is not part of the v0.1 schema.
 
-## Markdown
+## Plain text
 
-Editorial text is written in Markdown (CommonMark, plus tables from GitHub Flavored Markdown), rendered on the server.
+Every text is plain text: no Markdown, no HTML. The components give it its structure, and the CSS its style.
 
-**Allowed**
-
-- Paragraphs.
-- Emphasis.
-- Headings from level 3 down. Levels 1 and 2 belong to the page.
-- Lists.
-- Links.
-- Inline code and code blocks.
-- Tables.
-- Images, through the `asset:` reference below.
-
-**Not allowed**
-
-- Raw HTML. It is not rendered.
-- Images from any other URL.
-
-**Figures.** An image is placed by its asset slug:
-
-```markdown
-![](asset:rac-review-flow)
-```
-
-The page replaces it with the `Figure` component. The alt text and the caption come from the asset's translation in the page's language, not from the Markdown, so they cannot drift between languages.
-
-**Links.** Links to other sites open in the same tab and carry `rel="noopener noreferrer"`. Links between pages of the site are written as paths without the language, for example `/work/brio`, and the page adds the current language.
+- A short text, such as a title or a summary, is one line.
+- A long text of a case study is paragraphs separated by a blank line. The page shows each paragraph as a `<p>`.
+- Where figures go among the paragraphs is decided with the case study page (issue #21). The alt text and the caption come from the asset's translation in the page's language.
 
 ## What lives in the code instead
 
-| In the message files | Examples |
+| In the code | Examples |
 | --- | --- |
+| Personal details, in `src/profile.ts` | The name, the location, the email, GitHub and LinkedIn. They are the same in both languages, and there is no phone number, on purpose. |
+| Texts written once, in the message files | The home heading and intro, the about text, the skills (issues #20 and #22) |
 | Navigation and footer | "Work", "About", "CV", "Contact", the licence notice |
 | Fixed headings and labels | "Problem", "Role", "Technical choices", "Result", "Period", "Team", "Stack" |
 | Notes and states | The anonymized note, the untranslated text notice, "ongoing", the 404 page |

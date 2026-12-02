@@ -8,12 +8,6 @@ import {
   caseStudyTag,
   caseStudyTranslation,
   document,
-  profile,
-  profileTranslation,
-  skill,
-  skillGroup,
-  skillGroupTranslation,
-  skillTranslation,
 } from "@/server/db/schema";
 import { createTestDb } from "@/server/db/testing";
 import { createContentReader, type ContentReader } from "./reader";
@@ -123,84 +117,11 @@ function addAsset(
   return row!.id;
 }
 
-/**
- * Adds the profile with a published English translation and a French one.
- * @param frenchStatus The status of the French translation.
- */
-function addProfile(frenchStatus: "draft" | "published" = "published") {
-  testDb.db
-    .insert(profile)
-    .values({
-      id: 1,
-      name: "Sample Person",
-      location: "Sample City",
-      email: "sample@example.com",
-      githubUrl: "https://github.com/example",
-      linkedinUrl: "https://www.linkedin.com/in/example",
-    })
-    .run();
-  testDb.db
-    .insert(profileTranslation)
-    .values([
-      {
-        profileId: 1,
-        locale: "en",
-        status: "published",
-        headline: "Sample headline",
-        intro: "Lorem ipsum intro.",
-        about: "Lorem ipsum about.",
-        metaDescription: "Sample description.",
-      },
-      {
-        profileId: 1,
-        locale: "fr",
-        status: frenchStatus,
-        headline: "Titre d'exemple",
-        intro: "Introduction d'exemple.",
-      },
-    ])
-    .run();
-}
-
 beforeEach(() => {
   testDb = createTestDb();
   content = createContentReader(testDb.db);
 });
 afterEach(() => testDb.cleanup());
-
-describe("getProfile", () => {
-  it("returns nothing until the English translation is published", () => {
-    expect(content.getProfile("en")).toBeNull();
-  });
-
-  it("returns the English profile with no fallback", () => {
-    addProfile();
-    expect(content.getProfile("en")).toMatchObject({
-      name: "Sample Person",
-      headline: "Sample headline",
-      fallbackFields: [],
-    });
-  });
-
-  it("falls back to English one field at a time", () => {
-    addProfile();
-    expect(content.getProfile("fr")).toMatchObject({
-      headline: "Titre d'exemple",
-      intro: "Introduction d'exemple.",
-      about: "Lorem ipsum about.",
-      metaDescription: "Sample description.",
-      fallbackFields: ["about", "metaDescription"],
-    });
-  });
-
-  it("falls back entirely while the French translation is a draft", () => {
-    addProfile("draft");
-    expect(content.getProfile("fr")).toMatchObject({
-      headline: "Sample headline",
-      fallbackFields: ["headline", "intro", "about", "metaDescription"],
-    });
-  });
-});
 
 describe("case studies", () => {
   let named: number;
@@ -344,74 +265,6 @@ describe("getAssetFile", () => {
     expect(file?.mimeType).toBe("image/svg+xml");
     expect(file?.byteSize).toBe(file?.data.length);
     expect(content.getAssetFile("unknown")).toBeNull();
-  });
-});
-
-describe("getSkills", () => {
-  beforeEach(() => {
-    const [front] = testDb.db
-      .insert(skillGroup)
-      .values([
-        { slug: "ways-of-working", position: 2 },
-        { slug: "front-end", position: 1 },
-        { slug: "untitled", position: 3 },
-      ])
-      .returning()
-      .all();
-    // Group ids follow insertion: 1 ways-of-working, 2 front-end, 3 untitled.
-    expect(front?.slug).toBe("ways-of-working");
-    testDb.db
-      .insert(skillGroupTranslation)
-      .values([
-        { skillGroupId: 1, locale: "en", name: "Ways of working" },
-        { skillGroupId: 1, locale: "fr", name: "Façons de travailler" },
-        { skillGroupId: 2, locale: "en", name: "Front end" },
-        // Group 3 has a French name only, so it is left out.
-        { skillGroupId: 3, locale: "fr", name: "Sans titre" },
-      ])
-      .run();
-    testDb.db
-      .insert(skill)
-      .values([
-        { skillGroupId: 1, position: 1 },
-        { skillGroupId: 2, position: 2 },
-        { skillGroupId: 2, position: 1 },
-      ])
-      .run();
-    testDb.db
-      .insert(skillTranslation)
-      .values([
-        { skillId: 1, locale: "en", label: "Code review" },
-        { skillId: 1, locale: "fr", label: "Revue de code" },
-        { skillId: 2, locale: "en", label: "TypeScript" },
-        { skillId: 3, locale: "en", label: "Vue.js" },
-      ])
-      .run();
-  });
-
-  it("stays hidden until the profile is published", () => {
-    expect(content.getSkills("en")).toEqual([]);
-  });
-
-  it("returns groups and skills in order, with French fallbacks", () => {
-    addProfile();
-    expect(content.getSkills("fr")).toEqual([
-      {
-        slug: "front-end",
-        name: "Front end",
-        fallbackFields: ["name"],
-        skills: [
-          { label: "Vue.js", fallbackFields: ["label"] },
-          { label: "TypeScript", fallbackFields: ["label"] },
-        ],
-      },
-      {
-        slug: "ways-of-working",
-        name: "Façons de travailler",
-        fallbackFields: [],
-        skills: [{ label: "Revue de code", fallbackFields: [] }],
-      },
-    ]);
   });
 });
 

@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { currentLocale } from "@/i18n/request";
-import { PLACEHOLDERS } from "@/placeholders";
-import { getProfile } from "@/server/content";
+import { markPlaceholder, PLACEHOLDERS } from "@/placeholders";
+import { PROFILE } from "@/profile";
 
 const LINK_CLASSES =
   "touch-target color-change text-footer-link underline underline-offset-4 hover:text-footer-text";
@@ -12,25 +11,23 @@ const LINK_CLASSES =
  */
 export async function SiteFooter() {
   const translate = await getTranslations("footer");
-  const profile = await getProfile(await currentLocale());
-  const { githubUrl, linkedinUrl, email } = profile ?? PLACEHOLDERS;
-  const profileMark = profile ? "" : ` ${PLACEHOLDERS.mark}`;
+  const { githubUrl, linkedinUrl, email } = PROFILE;
   const links = [
     {
       href: githubUrl,
-      label: translate("github") + profileMark,
+      label: markPlaceholder(translate("github"), githubUrl),
     },
     {
       href: linkedinUrl,
-      label: translate("linkedin") + profileMark,
+      label: markPlaceholder(translate("linkedin"), linkedinUrl),
     },
     {
       href: `mailto:${email}`,
-      label: translate("email") + profileMark,
+      label: markPlaceholder(translate("email"), email),
     },
     {
       href: PLACEHOLDERS.sourceUrl,
-      label: `${translate("source")} ${PLACEHOLDERS.mark}`,
+      label: markPlaceholder(translate("source"), PLACEHOLDERS.sourceUrl),
     },
   ];
   return (
@@ -47,7 +44,7 @@ export async function SiteFooter() {
         </ul>
         <p className="flex flex-wrap items-center gap-x-2 text-footer-muted">
           <a href={PLACEHOLDERS.licenceUrl} className={LINK_CLASSES}>
-            {translate("code")} {PLACEHOLDERS.mark}
+            {markPlaceholder(translate("code"), PLACEHOLDERS.licenceUrl)}
           </a>
           <span>· {translate("content")}</span>
         </p>
