@@ -2,7 +2,7 @@
 
 Until the admin exists (v0.2), content gets into the database through the import script. It reads a content folder, checks everything, and writes it in one transaction: either everything is written, or nothing is.
 
-The real content folder is private. It lives outside this repository, in my personal cloud storage, and is never committed ([content rules](content-rules.md#where-the-content-lives)). The only folder in this repository is the fake sample in `scripts/sample-content/`, which also serves as a full example of the format.
+The real content folder is private. It is `text-content/`, ignored by Git and Docker, and is never committed ([content rules](content-rules.md#where-the-content-lives)). The only folder in this repository is the fake sample in `scripts/sample-content/`, which also serves as a full example of the format.
 
 ## Commands
 
