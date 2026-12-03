@@ -116,6 +116,7 @@ corepack enable           # pnpm then follows the version in package.json
 git clone https://github.com/LProulx86/portfolio-nextjs.git
 cd portfolio-nextjs
 pnpm install
+git config core.hooksPath .githooks   # refuses commits and pushes on main
 cp .env.example .env
 pnpm dev
 ```
