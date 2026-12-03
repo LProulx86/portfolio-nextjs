@@ -122,6 +122,7 @@ There is no tablet mockup. The base layout was checked in the browser at 768px i
 | Case study text | Full width. | At most 680px wide, next to the contents column. |
 | Figures | Full width, the image at its own ratio. | Same, within the text column. |
 | Previous and next | Stacked. | Two columns, the next one aligned right. |
+| About page | Title, lead and text stacked, then the skills under a section heading. Each group is a mono label over its skills as pills: one group per row, two per row from 768px. | Text at most 680px wide. Skill groups in three columns. |
 | Footer | Stacked. | Two parts on one line. |
 
 Pages without a mockup (the case study index, about and skills, the 404 page, the open mobile menu, and later the contact form and the admin) reuse these parts and are designed in their own issues.

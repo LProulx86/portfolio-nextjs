@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placeInList } from "./case-study-order";
+import { placeInList } from "./order";
 import { splitParagraphs } from "./plain-text";
 
 describe("splitParagraphs", () => {

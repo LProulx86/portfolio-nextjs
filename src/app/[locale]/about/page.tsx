@@ -1,12 +1,49 @@
-import { getTranslations } from "next-intl/server";
-import { PageIntro } from "@/components/page-intro";
+import type { Metadata } from "next";
+import { getMessages, getTranslations } from "next-intl/server";
+import { SkillGroups } from "@/components/about/skill-groups";
+import { PageIntro } from "@/components/ui/page-intro";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { PROFILE } from "@/profile";
+
+const SKILLS_ID = "skills";
+
+/**
+ * Gives the title and the description of the about page.
+ * @returns The metadata, in the language of the path.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const navigation = await getTranslations("navigation");
+  const about = await getTranslations("about");
+  return {
+    title: `${navigation("about")} · ${PROFILE.name}`,
+    description: about("lead"),
+  };
+}
 
 /**
  * Renders the about page.
- * @returns A page in progress.
+ * @returns The about text, then the skills in their groups.
  */
 export default async function About() {
   const navigation = await getTranslations("navigation");
-  const placeholder = await getTranslations("placeholderPage");
-  return <PageIntro title={navigation("about")} text={placeholder("text")} />;
+  const translate = await getTranslations("about");
+  const { about } = await getMessages();
+  return (
+    <>
+      <PageIntro title={navigation("about")} text={translate("lead")}>
+        <div className="flex max-w-reading flex-col gap-4 text-body">
+          {about.paragraphs.map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
+        </div>
+      </PageIntro>
+      <section
+        aria-labelledby={SKILLS_ID}
+        className="page-container pb-12 lg:pb-18"
+      >
+        <SectionHeading id={SKILLS_ID} label={translate("skills")} />
+        <SkillGroups groups={about.skillGroups} />
+      </section>
+    </>
+  );
 }

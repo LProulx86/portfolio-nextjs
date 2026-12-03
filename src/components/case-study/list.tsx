@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { FallbackNotice } from "@/components/fallback-notice";
+import { FallbackNotice } from "@/components/case-study/fallback-notice";
 import { formatListNumber } from "@/i18n/format";
 import { caseStudyPath, type Locale } from "@/i18n/locales";
 import type { CaseStudySummary } from "@/server/content";

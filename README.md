@@ -93,7 +93,7 @@ This is the planned layout and may change.
 
 ```
 src/app/             routes, layouts and pages, under a locale segment
-src/components/      interface components
+src/components/      interface components, by domain: layout, case-study, home, about, ui
 src/server/db/       Drizzle schema and database client
 src/server/content/  server-only content reads, validated with zod
 src/server/refresh/  page refreshes and the warm-up, see docs/caching.md

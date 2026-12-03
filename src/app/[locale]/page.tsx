@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { CaseStudyList } from "@/components/case-study-list";
-import { HomeHero } from "@/components/home-hero";
-import { SectionHeading } from "@/components/section-heading";
+import { CaseStudyList } from "@/components/case-study/list";
+import { HomeHero } from "@/components/home/hero";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
 import { listCaseStudies } from "@/server/content";

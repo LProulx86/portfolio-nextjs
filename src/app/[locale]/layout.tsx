@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { CONTENT_ID, SkipLink } from "@/components/skip-link";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { CONTENT_ID, SkipLink } from "@/components/layout/skip-link";
 import { LOCALES } from "@/i18n/locales";
 import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
