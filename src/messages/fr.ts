@@ -84,7 +84,7 @@ export const fallback: typeof english.fallback = {
 export const about: typeof english.about = {
   lead: "Développeur full-stack à Québec depuis 2022. Je mène des fonctionnalités de l’analyse à la mise en production, dans de petites équipes agiles.",
   paragraphs: [
-    "Je suis développeur principal chez Ciao, une firme de consultation, où j’ai travaillé sur Brio pour l’Université Laval et dirigé un projet avec une équipe de 3 développeurs. Avant, j’ai refait les interfaces d’administration de Praxar, une plateforme d’apprentissage, et passé deux ans chez nventive sur des applications mobiles et web en C# et .NET, dont un module de cartes à code source ouvert.",
+    "Je suis développeur principal chez Ciao, une firme de consultation, où j’ai travaillé sur Brio pour l’Université Laval et dirigé un projet avec une équipe de 3 à 5 développeurs. Avant, j’ai refait les interfaces d’administration de Praxar, une plateforme d’apprentissage, et passé deux ans chez nventive sur des applications mobiles et web en C# et .NET, dont un module de cartes à code source ouvert.",
     "Je prends en charge une fonctionnalité de l’analyse à la mise en production. Je la précise avec les designers, les responsables de produit et les gens qui vont l’utiliser, je la développe de bout en bout, je la teste et j’écris la documentation. Ma formation en photographie se voit dans mon regard sur la mise en page.",
     "Ce site est mon travail en Next.js : je l’ai construit seul pour présenter mes projets antérieurs, en anglais et en français. Mon expérience professionnelle en interface est en Vue.js et en Angular.",
   ],

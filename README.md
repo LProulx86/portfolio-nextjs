@@ -136,6 +136,7 @@ The database starts empty. Run `pnpm content:sample` to fill it with fake sample
 | `pnpm db:reset` | Deletes the local database and recreates it from the migrations |
 | `pnpm content:sample` | Loads the fake sample content into the local database |
 | `pnpm content:import` | Imports the content folder named by `CONTENT_DIR`, see [content import](docs/content-import.md). Add `--dry-run` to see what would change |
+| `pnpm content:deploy` | Imports the content folder into production on Fly, after a dry run and a confirmation |
 
 ## Licence
 

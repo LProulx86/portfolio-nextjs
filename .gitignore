@@ -37,6 +37,9 @@ yarn-error.log*
 # local SQLite files
 /data/
 
+# real content, private
+/text-content/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

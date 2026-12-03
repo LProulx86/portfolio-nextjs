@@ -82,7 +82,7 @@ export const fallback = {
 export const about = {
   lead: "Full-stack developer in Québec since 2022. I take features from analysis to production in small agile teams.",
   paragraphs: [
-    "I’m a lead developer at Ciao, a consulting firm, where I worked on Brio for Université Laval and led a project with a team of 3 developers. Before that, I rebuilt the administration interfaces of Praxar, a learning platform, and spent two years at nventive on mobile and web apps in C# and .NET, including an open-source map module.",
+    "I’m a lead developer at Ciao, a consulting firm, where I worked on Brio for Université Laval and led a project with a team of 3 to 5 developers. Before that, I rebuilt the administration interfaces of Praxar, a learning platform, and spent two years at nventive on mobile and web apps in C# and .NET, including an open-source map module.",
     "I own a feature from analysis to the production release. I work it out with designers, product owners and the people who will use it, build it across the stack, test it, and write the documentation. A background in photography shows in how I look at layout.",
     "This site is my Next.js work: I built it on my own to show my past projects, in English and in French. My professional front-end work is in Vue.js and Angular.",
   ],
