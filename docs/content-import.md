@@ -85,7 +85,7 @@ Then it writes, and the database checks its own rules too. A refusal rolls back 
 
 The script runs inside the Fly machine, on the database in place. The content is copied to the volume for the import only, then deleted.
 
-`pnpm content:deploy` runs the steps below in one command. It checks the folder named by `CONTENT_DIR` locally, copies it to the volume, runs a dry run there, and imports only once I answer yes. It deletes every copy at the end, even after an error. It needs `fly` on the path, signed in.
+`pnpm content:deploy` runs the steps below in one command. It checks the folder named by `CONTENT_DIR` locally, copies `case-studies/`, `cv.yaml` and `cv/` to the volume, and nothing else from the folder, runs a dry run there, and imports only once I answer yes. It deletes every copy at the end, even after an error. It needs `fly` on the path, signed in.
 
 The same steps by hand:
 

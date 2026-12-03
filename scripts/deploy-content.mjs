@@ -8,6 +8,7 @@ import { createInterface } from "node:readline/promises";
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 const ARCHIVE_NAME = "content.tgz";
+const IMPORTED_ENTRIES = ["case-studies", "cv.yaml", "cv"];
 const REMOTE_ARCHIVE = "/data/import.tgz";
 const REMOTE_FOLDER = "/data/import";
 const REMOTE_IMPORT = `cd /app && DATABASE_PATH=/data/portfolio.db CONTENT_DIR=${REMOTE_FOLDER} node dist/import-content.mjs`;
@@ -44,7 +45,7 @@ function runOnFly(command, { asNode = false } = {}) {
 /**
  * Asks a yes or no question in the terminal.
  * @param question The question.
- * @returns True when the answer is "y" or "yes".
+ * @returns True when the answer is yes: y, yes, o or oui.
  */
 async function confirm(question) {
   const prompt = createInterface({ input: stdin, output: stdout });
@@ -67,6 +68,23 @@ function contentFolder() {
 }
 
 /**
+ * Lists the entries of the content folder that the import reads, so drafts and
+ * notes beside them stay on this machine.
+ * @param folder The content folder.
+ * @returns The names of the entries that exist.
+ */
+function importedEntries(folder) {
+  const entries = IMPORTED_ENTRIES.filter((name) =>
+    existsSync(join(folder, name)),
+  );
+  if (entries.length === 0) {
+    console.error(`${folder} has none of ${IMPORTED_ENTRIES.join(", ")}.`);
+    process.exit(1);
+  }
+  return entries;
+}
+
+/**
  * Checks the content locally, copies it to the Fly volume, imports it after a
  * dry run and a confirmation, then deletes every copy.
  */
@@ -79,7 +97,13 @@ async function deployContent() {
   const workFolder = mkdtempSync(join(tmpdir(), "deploy-content-"));
   const archive = join(workFolder, ARCHIVE_NAME);
   try {
-    run("tar", ["-czf", ARCHIVE_NAME, "-C", folder, "."], { cwd: workFolder });
+    run(
+      "tar",
+      ["-czf", ARCHIVE_NAME, "-C", folder, ...importedEntries(folder)],
+      {
+        cwd: workFolder,
+      },
+    );
     runOnFly(`rm -rf ${REMOTE_FOLDER} ${REMOTE_ARCHIVE}`);
     run("fly", ["ssh", "sftp", "put", archive, REMOTE_ARCHIVE]);
     runOnFly(
@@ -94,7 +118,21 @@ async function deployContent() {
   } finally {
     console.log("\nDeleting the copies of the content.");
     rmSync(workFolder, { recursive: true, force: true });
+    deleteRemoteCopy();
+  }
+}
+
+/**
+ * Deletes the copy of the content on the Fly volume, and only warns when it
+ * fails, so the error of an earlier step stays the one reported.
+ */
+function deleteRemoteCopy() {
+  try {
     runOnFly(`rm -rf ${REMOTE_FOLDER} ${REMOTE_ARCHIVE}`);
+  } catch (error) {
+    console.error(
+      `\nThe copy on Fly was not deleted (${error.message}). Delete it with: fly ssh console -C "rm -rf ${REMOTE_FOLDER} ${REMOTE_ARCHIVE}"`,
+    );
   }
 }
 

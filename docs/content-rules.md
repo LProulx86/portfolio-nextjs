@@ -96,7 +96,7 @@ These apply in both languages.
 ## Where the content lives
 
 - The real content (texts, images, CV PDFs) lives in `text-content/`, a private folder that Git and Docker ignore. It is never committed, and never part of the image.
-- The import script reads the content file from the path in the `CONTENT_FILE` environment variable (issue #15).
+- The import script reads the folder named by the `CONTENT_DIR` environment variable (issue #15).
 - Only fake sample content is committed, in `scripts/`. It is obviously fake ("Sample case study", lorem ipsum, a placeholder diagram), so it can never be mistaken for real content.
 - Drafts, notes, sources for figures and anything not yet cleared under these rules stay in the private folder.
 
