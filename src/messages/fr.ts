@@ -31,7 +31,7 @@ export const home: typeof english.home = {
     "Je construis des plateformes d’apprentissage, <accent>de l’interface à la base de données.</accent>",
   location: "Basé à {location}",
   intro:
-    "Développeur full-stack sur des produits d’apprentissage en ligne. Vue.js et Angular à l’avant, Java, PHP et SQL à l’arrière. Ce site en Next.js est le portfolio de mes expériences antérieures.",
+    "Développeur full-stack depuis 2022, surtout sur des plateformes d’apprentissage ces dernières années. Vue.js et Angular à l’avant, Java, PHP et SQL à l’arrière. Ce site est mon travail en Next.js.",
   links: "Me trouver",
   github: "GitHub",
   linkedin: "LinkedIn",
@@ -82,29 +82,72 @@ export const fallback: typeof english.fallback = {
 };
 
 export const about: typeof english.about = {
-  lead: "Développeur full-stack sur des produits d’apprentissage en ligne, de l’interface à la base de données.",
+  lead: "Développeur full-stack à Québec depuis 2022. Je mène des fonctionnalités de l’analyse à la mise en production, dans de petites équipes agiles.",
   paragraphs: [
-    "Je travaille sur des produits d’apprentissage en ligne. Je mène habituellement une fonctionnalité de l’interface jusqu’à la base de données : l’écran en Vue.js ou en Angular, le service en Java ou en PHP derrière, puis le schéma et les requêtes SQL.",
-    "J’aime le travail qui reste facile à modifier : des noms clairs, de petites fonctions, des tests là où ils sont utiles et des décisions écrites.",
-    "Ce site est mon travail en Next.js. Je l’ai construit pour présenter mes projets antérieurs, en anglais et en français.",
+    "Je suis développeur principal chez Ciao, une firme de consultation, où j’ai travaillé sur Brio pour l’Université Laval et dirigé un projet avec une équipe de 3 développeurs. Avant, j’ai refait les interfaces d’administration de Praxar, une plateforme d’apprentissage, et passé deux ans chez nventive sur des applications mobiles et web en C# et .NET, dont un module de cartes à code source ouvert.",
+    "Je prends en charge une fonctionnalité de l’analyse à la mise en production. Je la précise avec les designers, les responsables de produit et les gens qui vont l’utiliser, je la développe de bout en bout, je la teste et j’écris la documentation. Ma formation en photographie se voit dans mon regard sur la mise en page.",
+    "Ce site est mon travail en Next.js : je l’ai construit seul pour présenter mes projets antérieurs, en anglais et en français. Mon expérience professionnelle en interface est en Vue.js et en Angular.",
   ],
   skills: "Compétences",
   skillGroups: [
     {
       name: "Langages",
-      skills: ["Java", "PHP", "TypeScript", "JavaScript", "SQL"],
+      skills: [
+        "TypeScript",
+        "JavaScript",
+        "Java",
+        "PHP",
+        "SQL",
+        "C#",
+        "Python",
+        "HTML",
+        "CSS",
+        "SCSS",
+      ],
     },
     {
       name: "Interface",
-      skills: ["Vue.js", "Angular", "React", "HTML", "CSS"],
+      skills: [
+        "Vue.js",
+        "Vuetify",
+        "Angular",
+        "Uno Platform",
+        "Mises en page adaptatives",
+      ],
     },
     {
-      name: "Serveur",
-      skills: ["API REST", "Bases de données relationnelles"],
+      name: "Serveur et API",
+      skills: ["Node.js", "Express", "REST", "WebSockets", "Hibernate", ".NET"],
+    },
+    {
+      name: "Données",
+      skills: ["Oracle", "MongoDB", "Firebase", "OpenSearch"],
+    },
+    {
+      name: "Infonuagique et outils",
+      skills: [
+        "AWS",
+        "Docker",
+        "Git",
+        "GitHub",
+        "Jenkins",
+        "Azure",
+        "Jira",
+        "Confluence",
+      ],
     },
     {
       name: "Façons de travailler",
-      skills: ["Revue de code", "Tests automatisés", "Git"],
+      skills: [
+        "Scrum",
+        "SAFe",
+        "Tests fonctionnels et de bout en bout",
+        "Documentation technique",
+      ],
+    },
+    {
+      name: "Utilisé sur ce site",
+      skills: ["Next.js", "React", "Tailwind CSS", "Drizzle", "SQLite"],
     },
   ],
 };
