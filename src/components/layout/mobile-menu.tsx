@@ -1,7 +1,7 @@
 import {
   NavigationLinks,
   type NavigationLink,
-} from "@/components/navigation-links";
+} from "@/components/layout/navigation-links";
 
 const MENU_ID = "menu";
 const BUTTON_CLASSES =

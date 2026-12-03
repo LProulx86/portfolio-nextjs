@@ -56,3 +56,32 @@ describe("case study texts", () => {
     },
   );
 });
+
+/**
+ * Counts the skills of each group.
+ * @param messages The messages of a language.
+ * @returns The number of skills, group by group.
+ */
+function skillsPerGroup(messages: typeof english): number[] {
+  return messages.about.skillGroups.map((group) => group.skills.length);
+}
+
+describe("about texts", () => {
+  it.each(["en", "fr"] as const)(
+    "keeps the lead, the meta description, within 160 characters in %s",
+    (locale) => {
+      const messages = locale === "en" ? english : french;
+      expect(messages.about.lead.length).toBeLessThanOrEqual(160);
+    },
+  );
+
+  it("lists as many skills in French as in English, group by group", () => {
+    expect(skillsPerGroup(french)).toEqual(skillsPerGroup(english));
+  });
+
+  it("writes as many paragraphs in French as in English", () => {
+    expect(french.about.paragraphs).toHaveLength(
+      english.about.paragraphs.length,
+    );
+  });
+});

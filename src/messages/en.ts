@@ -79,8 +79,29 @@ export const fallback = {
   text: "Some texts are not translated yet, and are shown in English.",
 };
 
-export const placeholderPage = {
-  text: "This page is in progress.",
+export const about = {
+  lead: "Full-stack developer on e-learning products, from the interface to the database.",
+  paragraphs: [
+    "I work on e-learning products. I usually take a feature from the interface to the database: the Vue.js or Angular screen, the Java or PHP service behind it, then the SQL schema and queries.",
+    "I like work that stays easy to change: clear names, small functions, tests where they pay off, and decisions written down.",
+    "This site is my Next.js work. I built it to show my past projects, in English and in French.",
+  ],
+  skills: "Skills",
+  skillGroups: [
+    {
+      name: "Languages",
+      skills: ["Java", "PHP", "TypeScript", "JavaScript", "SQL"],
+    },
+    {
+      name: "Front end",
+      skills: ["Vue.js", "Angular", "React", "HTML", "CSS"],
+    },
+    { name: "Back end", skills: ["REST APIs", "Relational databases"] },
+    {
+      name: "Ways of working",
+      skills: ["Code review", "Automated tests", "Git"],
+    },
+  ],
 };
 
 export const notFound = {

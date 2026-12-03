@@ -81,8 +81,32 @@ export const fallback: typeof english.fallback = {
   text: "Certains textes ne sont pas encore traduits, et s’affichent en anglais.",
 };
 
-export const placeholderPage: typeof english.placeholderPage = {
-  text: "Cette page est en construction.",
+export const about: typeof english.about = {
+  lead: "Développeur full-stack sur des produits d’apprentissage en ligne, de l’interface à la base de données.",
+  paragraphs: [
+    "Je travaille sur des produits d’apprentissage en ligne. Je mène habituellement une fonctionnalité de l’interface jusqu’à la base de données : l’écran en Vue.js ou en Angular, le service en Java ou en PHP derrière, puis le schéma et les requêtes SQL.",
+    "J’aime le travail qui reste facile à modifier : des noms clairs, de petites fonctions, des tests là où ils sont utiles et des décisions écrites.",
+    "Ce site est mon travail en Next.js. Je l’ai construit pour présenter mes projets antérieurs, en anglais et en français.",
+  ],
+  skills: "Compétences",
+  skillGroups: [
+    {
+      name: "Langages",
+      skills: ["Java", "PHP", "TypeScript", "JavaScript", "SQL"],
+    },
+    {
+      name: "Interface",
+      skills: ["Vue.js", "Angular", "React", "HTML", "CSS"],
+    },
+    {
+      name: "Serveur",
+      skills: ["API REST", "Bases de données relationnelles"],
+    },
+    {
+      name: "Façons de travailler",
+      skills: ["Revue de code", "Tests automatisés", "Git"],
+    },
+  ],
 };
 
 export const notFound: typeof english.notFound = {

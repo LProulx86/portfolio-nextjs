@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Note } from "@/components/note";
+import { Note } from "@/components/ui/note";
 
 /**
  * Renders the notice that some texts of the page are shown in English.

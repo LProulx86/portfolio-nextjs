@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorMessage } from "@/components/error-message";
+import { ErrorMessage } from "@/components/ui/error-message";
 import { error as english } from "@/messages/en";
 import { error as french } from "@/messages/fr";
 import { fontVariables } from "./fonts";

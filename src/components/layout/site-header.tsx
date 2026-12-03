@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { LanguageSwitcher } from "@/components/language-switcher";
-import { MobileMenu } from "@/components/mobile-menu";
-import { NavigationLinks } from "@/components/navigation-links";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { MobileMenu } from "@/components/layout/mobile-menu";
+import { NavigationLinks } from "@/components/layout/navigation-links";
 import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
 
