@@ -139,7 +139,7 @@ These are the parts the mockup shows. Each one becomes a component in issue #18 
 - **Metadata grid:** label in `eyebrow`, value in `small`.
 - **Contents:** the sidebar on desktop and the pills on a phone, the same links.
 - **Note:** a block on the accent tint, with a mono label ("Anonymized", or the untranslated text notice).
-- **Figure:** the image, then a mono caption ("Fig. 1 · ...").
+- **Figure:** the image in a thin `border-strong` outline with a small shadow, so a white image stands apart from the page, then a mono caption ("Fig. 1 · ...").
 - **Previous and next.**
 - **Footer:** the contact links, the link to the source code and the licence notice. GitHub, LinkedIn and the email come from `src/profile.ts`. A value not known yet comes from `src/placeholders.ts`, wrong on purpose and marked `[PLACEHOLDER]`, as do the source code and the licence links.
 
