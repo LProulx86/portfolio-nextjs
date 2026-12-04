@@ -58,6 +58,9 @@ describe("proxy", () => {
     "/media/0123/flow.svg",
     "/_next/static/a.js",
     "/robots.txt",
+    "/sitemap.xml",
+    "/icon",
+    "/apple-icon",
   ])("passes %s on", (path) => {
     const response = send(path);
     expect(response.headers.get("x-middleware-next")).toBe("1");

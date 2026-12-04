@@ -85,7 +85,8 @@ jobs:
         run: |
           docker run --detach --name portfolio --publish 3000:3000 \
             --env DATABASE_PATH=/tmp/portfolio.db \
-            --env REFRESH_SECRET=ci-only portfolio-ci
+            --env REFRESH_SECRET=ci-only \
+            --env SITE_URL=http://localhost:3000 portfolio-ci
           for attempt in $(seq 1 30); do
             if curl --silent --fail http://localhost:3000/api/health; then
               exit 0

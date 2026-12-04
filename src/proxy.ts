@@ -8,7 +8,15 @@ import { REQUEST_ID_HEADER, requestIdFrom } from "@/server/security/request";
 const OPEN_PATHS = ["/api/health", "/api/refresh"];
 
 /** The first path segments that never have a language. */
-const SERVER_SEGMENTS = ["api", "_next", "media", "robots.txt"];
+const SERVER_SEGMENTS = [
+  "api",
+  "_next",
+  "media",
+  "robots.txt",
+  "sitemap.xml",
+  "icon",
+  "apple-icon",
+];
 
 /**
  * Tells whether a request may go through without the site password.

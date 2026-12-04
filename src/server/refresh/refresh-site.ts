@@ -1,13 +1,10 @@
 import "server-only";
 import { setTimeout as wait } from "node:timers/promises";
-import { caseStudyPath, LOCALES } from "@/i18n/locales";
+import { caseStudyPath, LOCALES, PUBLIC_PAGES } from "@/i18n/locales";
 import { credentialsFromEnv } from "@/server/basic-auth";
 import { refreshAuthorization } from "./authorization";
 
 const REFRESH_PATH = "/api/refresh";
-
-/** The public pages, without their language. */
-const PAGES = ["", "/work", "/about"];
 
 const PAGE_ATTEMPTS = 40;
 const PAGE_DELAY_MS = 250;
@@ -34,7 +31,10 @@ type PageToRequest = { path: string; mayBeGone: boolean };
  */
 function pagesToRequest(slugs: string[]): PageToRequest[] {
   return LOCALES.flatMap((locale) => [
-    ...PAGES.map((page) => ({ path: `/${locale}${page}`, mayBeGone: false })),
+    ...PUBLIC_PAGES.map((page) => ({
+      path: `/${locale}${page}`,
+      mayBeGone: false,
+    })),
     ...slugs.map((slug) => ({
       path: caseStudyPath(locale, slug),
       mayBeGone: true,

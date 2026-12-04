@@ -1,0 +1,40 @@
+# SEO and metadata
+
+Every public page describes itself to search engines and to the apps where a link is shared.
+
+## The site address
+
+`SITE_URL` is the public address of the site. Canonical links, language links, the sitemap, Open Graph and the `Person` data are built from it.
+
+- Locally, it is `http://localhost:3000`, the default when it is not set.
+- On Fly, it is in `fly.toml`. Until the site goes public, it is the `fly.dev` address, which is never shared: the site keeps its password and `noindex`. It becomes the domain in issue #35.
+- A production server refuses to start without it (`src/instrumentation.ts`), so a deploy without it never takes traffic.
+
+## What each page has
+
+`pageMetadata` in `src/i18n/page-metadata.ts` builds, for each page:
+
+- its translated title and description, from the messages or from the case study in the database;
+- its canonical address, in its own language;
+- its language links: `en`, `fr`, and `x-default`, the path without a language, which sends the visitor to the language of their browser;
+- its Open Graph and Twitter tags, with a large card and the share image of its language.
+
+**A new public page calls `pageMetadata`**, and is added to `PUBLIC_PAGES` in `src/i18n/locales.ts`, which the sitemap and the refresh both read.
+
+## Generated images
+
+Next.js draws them with `next/og`, in Instrument Serif and IBM Plex Mono. The TTF files are in `assets/fonts/`, with their OFL licence, because `next/og` does not read the woff2 files of `next/font`. `next/og` does not read `oklch` either, so the colours are repeated in hex in `src/server/og/brand.ts`.
+
+| File | Address | What it draws |
+| --- | --- | --- |
+| `src/app/[locale]/share.png/route.tsx` | `/en/share.png`, `/fr/share.png` | The share image of every page: my name, what I do and where, 1200 × 630 |
+| `src/app/icon.tsx` | `/icon` | The favicon: the LP monogram, 48 × 48 |
+| `src/app/apple-icon.tsx` | `/apple-icon` | The iPhone home screen icon, 180 × 180 |
+
+Each image is drawn once per server, kept in memory, and cached for a day by the browser (`src/server/og/png-response.ts`). The share image is a plain route rather than an `opengraph-image` file: that file only reaches the pages of its own folder, and its route cannot read the language through `next-intl`. An image per page comes later (issue #46).
+
+## Sitemap, robots and Person data
+
+- `/sitemap.xml` lists every public page in both languages, with its language links. It reads the published case studies on each request.
+- `robots.txt` blocks everything until the site goes public. Issue #35 opens it and adds the sitemap address.
+- The home page has `Person` data in JSON-LD (`src/components/home/person-data.tsx`): my name, my title, Québec, my languages, GitHub and LinkedIn. No email and no phone number.

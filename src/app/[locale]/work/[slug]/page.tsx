@@ -13,6 +13,7 @@ import { splitParagraphs } from "@/components/case-study/plain-text";
 import { Note } from "@/components/ui/note";
 import { formatListNumber, formatTwoDigits } from "@/i18n/format";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { pageMetadata } from "@/i18n/page-metadata";
 import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
 import {
@@ -55,12 +56,15 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const study = await getCaseStudy(slug, await currentLocale());
+  const locale = await currentLocale();
+  const study = await getCaseStudy(slug, locale);
   if (!study) return {};
-  return {
+  return pageMetadata({
+    locale,
+    path: `/work/${slug}`,
     title: `${study.title} · ${PROFILE.name}`,
     description: study.metaDescription,
-  };
+  });
 }
 
 /**

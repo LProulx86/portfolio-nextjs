@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { CaseStudyList } from "@/components/case-study/list";
 import { PageIntro } from "@/components/ui/page-intro";
+import { pageMetadata } from "@/i18n/page-metadata";
 import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
 import { listCaseStudies } from "@/server/content";
@@ -13,10 +14,12 @@ import { listCaseStudies } from "@/server/content";
 export async function generateMetadata(): Promise<Metadata> {
   const navigation = await getTranslations("navigation");
   const work = await getTranslations("work");
-  return {
+  return pageMetadata({
+    locale: await currentLocale(),
+    path: "/work",
     title: `${navigation("work")} · ${PROFILE.name}`,
     description: work("intro"),
-  };
+  });
 }
 
 /**

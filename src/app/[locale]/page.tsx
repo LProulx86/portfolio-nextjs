@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { CaseStudyList } from "@/components/case-study/list";
 import { HomeHero } from "@/components/home/hero";
+import { PersonData } from "@/components/home/person-data";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { pageMetadata } from "@/i18n/page-metadata";
 import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
 import { listCaseStudies } from "@/server/content";
@@ -15,18 +17,20 @@ const CASE_STUDIES_ID = "case-studies";
  */
 export async function generateMetadata(): Promise<Metadata> {
   const translate = await getTranslations("home");
-  return {
+  return pageMetadata({
+    locale: await currentLocale(),
+    path: "",
     title: `${PROFILE.name} · ${translate("metaTitle")}`,
     description: translate("metaDescription", {
       name: PROFILE.name,
       location: PROFILE.location,
     }),
-  };
+  });
 }
 
 /**
  * Renders the home page.
- * @returns Who I am, then the list of case studies.
+ * @returns Who I am, then the list of case studies, with my Person data.
  */
 export default async function Home() {
   const locale = await currentLocale();
@@ -34,6 +38,7 @@ export default async function Home() {
   const caseStudies = await listCaseStudies(locale);
   return (
     <>
+      <PersonData locale={locale} />
       <HomeHero />
       <section
         aria-labelledby={CASE_STUDIES_ID}
