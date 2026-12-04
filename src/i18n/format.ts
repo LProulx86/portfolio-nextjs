@@ -17,6 +17,16 @@ export function formatMonth(yearMonth: string, locale: Locale): string {
 }
 
 /**
+ * Writes the month of a date in a language.
+ * @param date The date.
+ * @param locale The language.
+ * @returns For example "December 2026" or "décembre 2026".
+ */
+export function formatMonthOf(date: Date, locale: Locale): string {
+  return formatMonth(date.toISOString().slice(0, 7), locale);
+}
+
+/**
  * Writes a count on two digits.
  * @param value The count.
  * @returns For example "03".

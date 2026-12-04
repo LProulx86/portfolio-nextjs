@@ -1,5 +1,6 @@
 export const site = {
   skip: "Skip to content",
+  newTab: "opens in a new tab",
 };
 
 export const navigation = {
@@ -33,8 +34,13 @@ export const home = {
   links: "Find me",
   github: "GitHub",
   linkedin: "LinkedIn",
-  cv: "CV (PDF)",
   email: "Email",
+};
+
+export const cv = {
+  label: "CV (PDF)",
+  labelInEnglish: "CV (PDF, in English)",
+  updated: "updated {date}",
 };
 
 export const caseStudies = {

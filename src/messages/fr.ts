@@ -2,6 +2,7 @@ import type * as english from "./en";
 
 export const site: typeof english.site = {
   skip: "Aller au contenu",
+  newTab: "s’ouvre dans un nouvel onglet",
 };
 
 export const navigation: typeof english.navigation = {
@@ -35,8 +36,13 @@ export const home: typeof english.home = {
   links: "Me trouver",
   github: "GitHub",
   linkedin: "LinkedIn",
-  cv: "CV (PDF)",
   email: "Courriel",
+};
+
+export const cv: typeof english.cv = {
+  label: "CV (PDF)",
+  labelInEnglish: "CV (PDF, en anglais)",
+  updated: "mis à jour en {date}",
 };
 
 export const caseStudies: typeof english.caseStudies = {

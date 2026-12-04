@@ -1,10 +1,8 @@
-import { PLACEHOLDERS } from "@/placeholders";
-
 /** The personal details shown on every page, the same in both languages. */
 export const PROFILE = {
   name: "Laurent Proulx",
   location: "Québec",
-  email: PLACEHOLDERS.email,
+  email: "proulx.laurent@gmail.com",
   githubUrl: "https://github.com/LProulx86",
-  linkedinUrl: PLACEHOLDERS.linkedinUrl,
+  linkedinUrl: "https://www.linkedin.com/in/proulxlaurent/",
 };

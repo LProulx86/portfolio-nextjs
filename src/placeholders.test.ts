@@ -3,8 +3,8 @@ import { markPlaceholder, PLACEHOLDERS } from "./placeholders";
 
 describe("markPlaceholder", () => {
   it("marks a label while its value is a placeholder", () => {
-    expect(markPlaceholder("CV (PDF)", PLACEHOLDERS.cvUrl)).toBe(
-      "CV (PDF) [PLACEHOLDER]",
+    expect(markPlaceholder("Source code", PLACEHOLDERS.sourceUrl)).toBe(
+      "Source code [PLACEHOLDER]",
     );
   });
 

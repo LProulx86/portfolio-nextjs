@@ -334,6 +334,8 @@ describe("CV", () => {
 
     const file = content.getCvFile("fr");
     expect(file?.mimeType).toBe("application/pdf");
+    expect(file?.filename).toBe("sample-cv-fr.pdf");
+    expect(file?.updatedAt).toBeInstanceOf(Date);
     expect(Buffer.from(file!.data).toString()).toBe("%PDF-1.7 fr");
   });
 });

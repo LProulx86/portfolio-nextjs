@@ -3,10 +3,10 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "@/server/db/open";
 import { document } from "@/server/db/schema";
 import {
+  cvFileSchema,
   cvSchema,
-  fileSchema,
-  type ContentFile,
   type Cv,
+  type CvFile,
   type Locale,
 } from "./schemas";
 
@@ -89,15 +89,17 @@ export function getCv(db: Db, locale: Locale): Cv | null {
  * Reads the PDF of the CV, for the route that serves it.
  * @param db The database to read.
  * @param locale The language of the page.
- * @returns The file, or null when no CV is published.
+ * @returns The file, its name and its date, or null when no CV is published.
  */
-export function getCvFile(db: Db, locale: Locale): ContentFile | null {
+export function getCvFile(db: Db, locale: Locale): CvFile | null {
   const found = findCvForPage(db, locale, CV_WITH_FILE);
   if (!found) return null;
-  return fileSchema.parse({
+  return cvFileSchema.parse({
     mimeType: "application/pdf",
     data: found.cv.data,
     byteSize: found.cv.byteSize,
     sha256: found.cv.sha256,
+    filename: found.cv.filename,
+    updatedAt: found.cv.updatedAt,
   });
 }

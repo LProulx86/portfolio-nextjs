@@ -1,11 +1,8 @@
 /** Wrong on purpose, until the real values are known. */
 export const PLACEHOLDERS = {
   mark: "[PLACEHOLDER]",
-  linkedinUrl: "https://linkedin.example.invalid/placeholder",
-  email: "placeholder@example.invalid",
   sourceUrl: "https://source.example.invalid/placeholder",
   licenceUrl: "https://licence.example.invalid/placeholder",
-  cvUrl: "https://cv.example.invalid/placeholder",
 };
 
 /**
