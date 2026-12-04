@@ -31,7 +31,7 @@ export const home: typeof english.home = {
     "Je construis des plateformes d’apprentissage, <accent>de l’interface à la base de données.</accent>",
   location: "Basé à {location}",
   intro:
-    "Développeur full-stack depuis 2022, surtout sur des plateformes d’apprentissage ces dernières années. Vue.js et Angular à l’avant, Java, PHP et SQL à l’arrière. Ce site est mon travail en Next.js.",
+    "Développeur full-stack depuis 2022, récemment sur des plateformes d’apprentissage. Vue.js et Angular côté client, Java, PHP et SQL côté serveur. Ce site est mon projet en Next.js.",
   links: "Me trouver",
   github: "GitHub",
   linkedin: "LinkedIn",
@@ -73,7 +73,7 @@ export const caseStudy: typeof english.caseStudy = {
 
 export const work: typeof english.work = {
   intro:
-    "Des études de cas tirées de mon travail récent : le problème, mon rôle, les choix techniques et le résultat.",
+    "Des études de cas tirées de mon travail récent : le problème, mon rôle, les choix techniques et le résultat.",
 };
 
 export const fallback: typeof english.fallback = {
@@ -84,9 +84,9 @@ export const fallback: typeof english.fallback = {
 export const about: typeof english.about = {
   lead: "Développeur full-stack à Québec depuis 2022. Je mène des fonctionnalités de l’analyse à la mise en production, dans de petites équipes agiles.",
   paragraphs: [
-    "Je suis développeur principal chez Ciao, une firme de consultation, où j’ai travaillé sur Brio pour l’Université Laval et dirigé un projet avec une équipe de 3 à 5 développeurs. Avant, j’ai refait les interfaces d’administration de Praxar, une plateforme d’apprentissage, et passé deux ans chez nventive sur des applications mobiles et web en C# et .NET, dont un module de cartes à code source ouvert.",
-    "Je prends en charge une fonctionnalité de l’analyse à la mise en production. Je la précise avec les designers, les responsables de produit et les gens qui vont l’utiliser, je la développe de bout en bout, je la teste et j’écris la documentation. Ma formation en photographie se voit dans mon regard sur la mise en page.",
-    "Ce site est mon travail en Next.js : je l’ai construit seul pour présenter mes projets antérieurs, en anglais et en français. Mon expérience professionnelle en interface est en Vue.js et en Angular.",
+    "Je suis développeur principal chez Ciao, une firme de services-conseils, où j’ai travaillé sur Brio pour l’Université Laval et dirigé un projet avec une équipe de 3 à 5 développeurs. Auparavant, j’ai refait les interfaces d’administration de Praxar, une plateforme d’apprentissage, et passé deux ans chez nventive sur des applications mobiles et web en C# et .NET, dont un module cartographique en code source ouvert.",
+    "Je prends en charge une fonctionnalité de l’analyse jusqu’à la mise en production. Je la définis avec les designers, les responsables de produit et les personnes qui vont l’utiliser, je la développe de bout en bout, je la teste et j’en rédige la documentation. Ma formation en photographie se reflète dans mon regard sur la mise en page.",
+    "Ce site est mon projet en Next.js : je l’ai construit seul pour présenter mes réalisations, en anglais et en français. Côté interface, mon expérience professionnelle est en Vue.js et en Angular.",
   ],
   skills: "Compétences",
   skillGroups: [
@@ -137,7 +137,7 @@ export const about: typeof english.about = {
       ],
     },
     {
-      name: "Façons de travailler",
+      name: "Méthodes de travail",
       skills: [
         "Scrum",
         "SAFe",
@@ -161,6 +161,6 @@ export const notFound: typeof english.notFound = {
 export const error: typeof english.error = {
   title: "Une erreur est survenue",
   text: "Veuillez réessayer dans un instant.",
-  reference: "Référence :",
+  reference: "Référence :",
   retry: "Réessayer",
 };
