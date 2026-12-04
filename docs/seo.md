@@ -4,11 +4,12 @@ Every public page describes itself to search engines and to the apps where a lin
 
 ## The site address
 
-`SITE_URL` is the public address of the site. Canonical links, language links, the sitemap, Open Graph and the `Person` data are built from it.
+`SITE_URL` is the public address of the site, an origin without a path, such as `https://example.com`. Canonical links, language links, the sitemap, Open Graph and the `Person` data are built from it.
 
 - Locally, it is `http://localhost:3000`, the default when it is not set.
 - On Fly, it is in `fly.toml`. Until the site goes public, it is the `fly.dev` address, which is never shared: the site keeps its password and `noindex`. It becomes the domain in issue #35.
-- A production server refuses to start without it (`src/instrumentation.ts`), so a deploy without it never takes traffic.
+- A production server refuses to start when it is missing, invalid or has a path (`src/instrumentation.ts`), so such a deploy never takes traffic.
+- The Docker build has no `SITE_URL`, so the pages it builds point to `localhost`. The warm-up replaces them about a second after a start, the same window as the pages without content ([caching](caching.md)).
 
 ## What each page has
 

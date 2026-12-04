@@ -2,7 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-/** The colours of the site, in hex: next/og does not read oklch. */
+/** The colours of the site, in hex. */
 export const BRAND_COLOURS = {
   background: "#ffffff",
   text: "#0f1115",

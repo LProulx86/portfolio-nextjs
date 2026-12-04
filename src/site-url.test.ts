@@ -22,4 +22,21 @@ describe("requireSiteUrl", () => {
     vi.stubEnv("SITE_URL", "");
     expect(requireSiteUrl).toThrow("SITE_URL");
   });
+
+  it("throws when SITE_URL has no scheme", () => {
+    vi.stubEnv("SITE_URL", "lproulx.dev");
+    expect(requireSiteUrl).toThrow("not a valid address");
+  });
+
+  it("throws when SITE_URL has a path", () => {
+    vi.stubEnv("SITE_URL", "https://site.test/portfolio");
+    expect(requireSiteUrl).toThrow("no path");
+  });
+
+  it("accepts an origin, with or without its final slash", () => {
+    vi.stubEnv("SITE_URL", "https://site.test/");
+    expect(requireSiteUrl).not.toThrow();
+    vi.stubEnv("SITE_URL", "https://site.test");
+    expect(requireSiteUrl).not.toThrow();
+  });
 });
