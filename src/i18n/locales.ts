@@ -3,6 +3,9 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
 
+/** The public pages other than case studies, without their language. */
+export const PUBLIC_PAGES = ["", "/work", "/about"];
+
 /** The name of each language, in that language. */
 export const LANGUAGE_NAMES: Record<Locale, string> = {
   en: "English",

@@ -657,6 +657,9 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] In production, the health check, security headers, migrations, the refresh trigger and a backup restore are verified.
   - [ ] The repository is public again, and the CI check is required on `main` through branch protection.
   - [ ] The password and the `noindex` setting are removed together, and only then is the link shared.
+  - [ ] `SITE_URL` in `fly.toml` is the domain, and `robots.txt` allows indexing and gives the sitemap address ([SEO](seo.md)).
+  - [ ] `/llms.txt` gives AI tools a short Markdown summary of the site, in both languages: who I am, the pages, the published case studies and the CV, read from the database like the sitemap. `robots.txt` lets AI crawlers read the public pages.
+  - [ ] The GitHub profile points to the site: this repository is pinned, and the website field and the profile README link to the production domain.
   - [ ] The README is updated: status, live URL, screenshots, real run instructions.
   - [ ] The `v0.1.0` tag and release notes link to the closed issues.
 

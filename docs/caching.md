@@ -31,7 +31,7 @@ A refresh marks the tags as out of date. The next visit to a page still gets the
 - **The import script**, with the tags of what it changed. It then requests every public page until its new version is ready, and prints `The site is refreshed.` or the pages that failed. It also requests the page of a case study it just unpublished, until that page answers 404, so no visitor sees it again.
 - **`--refresh`**, an option of the import script, for everything.
 
-**Add a new public page to `PAGES`** in `src/server/refresh/refresh-site.ts`. The pages of the case studies are added from the database.
+**Add a new public page to `PUBLIC_PAGES`** in `src/i18n/locales.ts`. The pages of the case studies are added from the database.
 
 ## When a refresh fails
 

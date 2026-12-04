@@ -3,6 +3,8 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { SkillGroups } from "@/components/about/skill-groups";
 import { PageIntro } from "@/components/ui/page-intro";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { pageMetadata } from "@/i18n/page-metadata";
+import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
 
 const SKILLS_ID = "skills";
@@ -14,10 +16,12 @@ const SKILLS_ID = "skills";
 export async function generateMetadata(): Promise<Metadata> {
   const navigation = await getTranslations("navigation");
   const about = await getTranslations("about");
-  return {
+  return pageMetadata({
+    locale: await currentLocale(),
+    path: "/about",
     title: `${navigation("about")} · ${PROFILE.name}`,
     description: about("lead"),
-  };
+  });
 }
 
 /**

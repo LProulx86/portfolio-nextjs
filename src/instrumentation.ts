@@ -2,8 +2,8 @@ import type { Instrumentation } from "next";
 
 /**
  * Applies the database migrations when a Node.js server starts, before it
- * accepts requests, and starts the warm-up in production. It does nothing in
- * the Edge runtime or during the build.
+ * accepts requests. In production, it also checks SITE_URL and starts the
+ * warm-up. It does nothing in the Edge runtime or during the build.
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
@@ -14,6 +14,8 @@ export async function register() {
   runMigrations(db);
 
   if (process.env.NODE_ENV !== "production") return;
+  const { requireSiteUrl } = await import("./site-url");
+  requireSiteUrl();
   const { warmUp } = await import("./server/refresh/warm-up");
   void warmUp();
 }
