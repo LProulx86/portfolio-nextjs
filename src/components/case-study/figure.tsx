@@ -28,7 +28,10 @@ export function Figure({
   const src = mediaPath(figure);
   return (
     <figure>
-      <a href={src} className="block bg-accent-tint">
+      <a
+        href={src}
+        className="block border border-border-strong bg-accent-tint shadow-sm"
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
