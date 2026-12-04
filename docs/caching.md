@@ -8,7 +8,7 @@ Public pages are served from a cache, so a visitor never waits on the database. 
 - Pages read the content through `@/server/content`. Each read is cached with `"use cache"`, the `max` profile and its tags.
 - The build never reads the database. Its pages hold no content, and are replaced when the server starts.
 - The cache lives in memory (`isrFlushToDisk: false` in `next.config.ts`). The app user cannot write to `.next` in the Docker image, and an address made up by a visitor leaves no file behind. A restart empties it, and the warm-up fills it again.
-- The files (images and CV PDFs) are not in this cache. Their routes send their own cache headers. An image is served at `/media/<sha256>/<slug>.<extension>`, cached for a year: a changed file gets a new address.
+- The files (images and CV PDFs) are not in this cache. Their routes send their own cache headers. An image is served at `/media/<sha256>/<slug>.<extension>`, cached for a year: a changed file gets a new address. A CV is served at `/en/cv.pdf` and `/fr/cv.pdf`, an address that stays the same from one version to the next, so it is cached for an hour and checked again with its ETag. `/fr/cv.pdf` serves the English CV while the French one is missing.
 
 ## Tags
 

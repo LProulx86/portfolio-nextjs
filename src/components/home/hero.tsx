@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { markPlaceholder, PLACEHOLDERS } from "@/placeholders";
+import { cvLink } from "@/components/layout/cv-link";
+import { OutboundLink } from "@/components/layout/outbound-link";
+import { markPlaceholder } from "@/placeholders";
 import { PROFILE } from "@/profile";
 
 const LINK_CLASSES =
@@ -22,6 +24,7 @@ function accent(chunks: ReactNode) {
  */
 export async function HomeHero() {
   const translate = await getTranslations("home");
+  const cv = await cvLink();
   const links = [
     {
       href: PROFILE.githubUrl,
@@ -33,11 +36,7 @@ export async function HomeHero() {
       label: markPlaceholder(translate("linkedin"), PROFILE.linkedinUrl),
       external: true,
     },
-    {
-      href: PLACEHOLDERS.cvUrl,
-      label: markPlaceholder(translate("cv"), PLACEHOLDERS.cvUrl),
-      external: false,
-    },
+    ...(cv ? [{ ...cv, external: false }] : []),
     {
       href: `mailto:${PROFILE.email}`,
       label: markPlaceholder(translate("email"), PROFILE.email),
@@ -60,10 +59,10 @@ export async function HomeHero() {
         >
           {links.map(({ href, label, external }) => (
             <li key={href}>
-              <a href={href} className={LINK_CLASSES}>
+              <OutboundLink href={href} className={LINK_CLASSES}>
                 {label}
                 {external && <span aria-hidden="true">&nbsp;↗</span>}
-              </a>
+              </OutboundLink>
             </li>
           ))}
         </ul>

@@ -93,3 +93,9 @@ export const fileSchema = z.object({
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
 });
 export type ContentFile = z.infer<typeof fileSchema>;
+
+export const cvFileSchema = fileSchema.extend({
+  filename: cvSchema.shape.filename,
+  updatedAt: z.date(),
+});
+export type CvFile = z.infer<typeof cvFileSchema>;
