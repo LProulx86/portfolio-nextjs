@@ -2,9 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { markPlaceholder, PLACEHOLDERS } from "@/placeholders";
 import { PROFILE } from "@/profile";
 import { cvLink } from "./cv-link";
-
-/** The attributes of a link that opens in a new tab. */
-const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
+import { OutboundLink } from "./outbound-link";
 
 const LINK_CLASSES =
   "touch-target color-change text-footer-link underline underline-offset-4 hover:text-footer-text";
@@ -15,7 +13,6 @@ const LINK_CLASSES =
  */
 export async function SiteFooter() {
   const translate = await getTranslations("footer");
-  const site = await getTranslations("site");
   const { githubUrl, linkedinUrl, email } = PROFILE;
   const cv = await cvLink();
   const links = [
@@ -43,28 +40,16 @@ export async function SiteFooter() {
         <ul className="flex flex-wrap gap-x-6">
           {links.map(({ href, label }) => (
             <li key={href}>
-              <a
-                href={href}
-                className={LINK_CLASSES}
-                {...(href.startsWith("mailto:") ? {} : NEW_TAB)}
-              >
+              <OutboundLink href={href} className={LINK_CLASSES}>
                 {label}
-                {!href.startsWith("mailto:") && (
-                  <span className="sr-only"> ({site("newTab")})</span>
-                )}
-              </a>
+              </OutboundLink>
             </li>
           ))}
         </ul>
         <p className="flex flex-wrap items-center gap-x-2 text-footer-muted">
-          <a
-            href={PLACEHOLDERS.licenceUrl}
-            className={LINK_CLASSES}
-            {...NEW_TAB}
-          >
+          <OutboundLink href={PLACEHOLDERS.licenceUrl} className={LINK_CLASSES}>
             {markPlaceholder(translate("code"), PLACEHOLDERS.licenceUrl)}
-            <span className="sr-only"> ({site("newTab")})</span>
-          </a>
+          </OutboundLink>
           <span>· {translate("content")}</span>
         </p>
       </div>

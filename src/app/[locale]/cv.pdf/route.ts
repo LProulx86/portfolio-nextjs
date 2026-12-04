@@ -30,9 +30,23 @@ function cacheHeaders(file: CvFile): Record<string, string> {
 }
 
 /**
+ * Tells whether the browser already has this version of the CV.
+ * @param request The incoming request.
+ * @param file The CV.
+ * @returns True when `If-None-Match` lists its ETag, weak or not, or is `*`.
+ */
+function browserHasVersion(request: Request, file: CvFile): boolean {
+  const header = request.headers.get("if-none-match");
+  if (!header) return false;
+  return header
+    .split(",")
+    .map((tag) => tag.trim().replace(/^W\//, ""))
+    .some((tag) => tag === "*" || tag === `"${file.sha256}"`);
+}
+
+/**
  * Serves the CV of a language, or the English one while the French one is
- * missing. The address stays the same from one version to the next, so the
- * browser checks it again after an hour.
+ * missing.
  * @param request The incoming request.
  * @param context The route context.
  * @param context.params The language from the URL.
@@ -47,7 +61,7 @@ export async function GET(
   if (!isLocale(locale)) return notFound();
   const file = getCvFile(locale);
   if (!file) return notFound();
-  if (request.headers.get("if-none-match") === `"${file.sha256}"`) {
+  if (browserHasVersion(request, file)) {
     return new Response(null, { status: 304, headers: cacheHeaders(file) });
   }
   return new Response(new Uint8Array(file.data), {

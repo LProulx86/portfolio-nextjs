@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatListNumber, formatMonth, formatNumber } from "./format";
+import {
+  formatListNumber,
+  formatMonth,
+  formatMonthOf,
+  formatNumber,
+} from "./format";
 import { isLocale, pathInLocale } from "./locales";
 import { preferredLocale } from "./preferred-locale";
 
@@ -39,6 +44,14 @@ describe("formatMonth", () => {
   it("writes the month in each language", () => {
     expect(formatMonth("2023-01", "en")).toBe("January 2023");
     expect(formatMonth("2023-01", "fr")).toBe("janvier 2023");
+  });
+});
+
+describe("formatMonthOf", () => {
+  it("writes the month at the time of Québec", () => {
+    const lateNovemberInQuebec = new Date("2026-12-01T02:00:00Z");
+    expect(formatMonthOf(lateNovemberInQuebec, "en")).toBe("November 2026");
+    expect(formatMonthOf(lateNovemberInQuebec, "fr")).toBe("novembre 2026");
   });
 });
 

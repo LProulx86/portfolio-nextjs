@@ -2,6 +2,9 @@ import type { Locale } from "./locales";
 
 const FORMAT_LOCALES: Record<Locale, string> = { en: "en-CA", fr: "fr-CA" };
 
+/** The time zone of Québec. */
+const SITE_TIME_ZONE = "America/Toronto";
+
 /**
  * Writes a month in a language.
  * @param yearMonth The month, as YYYY-MM.
@@ -17,13 +20,17 @@ export function formatMonth(yearMonth: string, locale: Locale): string {
 }
 
 /**
- * Writes the month of a date in a language.
+ * Writes the month of a date in a language, at the time of Québec.
  * @param date The date.
  * @param locale The language.
  * @returns For example "December 2026" or "décembre 2026".
  */
 export function formatMonthOf(date: Date, locale: Locale): string {
-  return formatMonth(date.toISOString().slice(0, 7), locale);
+  return new Intl.DateTimeFormat(FORMAT_LOCALES[locale], {
+    year: "numeric",
+    month: "long",
+    timeZone: SITE_TIME_ZONE,
+  }).format(date);
 }
 
 /**

@@ -14,6 +14,12 @@ describe("inlineDisposition", () => {
     );
   });
 
+  it("encodes the apostrophes and parentheses of the UTF-8 name", () => {
+    expect(inlineDisposition("cv d'un (dev).pdf")).toContain(
+      "filename*=UTF-8''cv%20d%27un%20%28dev%29.pdf",
+    );
+  });
+
   it("removes the quotes that would end the plain name", () => {
     expect(inlineDisposition('a"b.pdf')).toContain('filename="ab.pdf"');
   });

@@ -1,11 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { cvLink } from "@/components/layout/cv-link";
+import { OutboundLink } from "@/components/layout/outbound-link";
 import { markPlaceholder } from "@/placeholders";
 import { PROFILE } from "@/profile";
-
-/** The attributes of a link that opens in a new tab. */
-const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 const LINK_CLASSES =
   "touch-target color-change text-accent underline underline-offset-4 hover:text-text lg:pointer-fine:min-h-0";
@@ -26,7 +24,6 @@ function accent(chunks: ReactNode) {
  */
 export async function HomeHero() {
   const translate = await getTranslations("home");
-  const site = await getTranslations("site");
   const cv = await cvLink();
   const links = [
     {
@@ -62,17 +59,10 @@ export async function HomeHero() {
         >
           {links.map(({ href, label, external }) => (
             <li key={href}>
-              <a
-                href={href}
-                className={LINK_CLASSES}
-                {...(href.startsWith("mailto:") ? {} : NEW_TAB)}
-              >
+              <OutboundLink href={href} className={LINK_CLASSES}>
                 {label}
                 {external && <span aria-hidden="true">&nbsp;↗</span>}
-                {!href.startsWith("mailto:") && (
-                  <span className="sr-only"> ({site("newTab")})</span>
-                )}
-              </a>
+              </OutboundLink>
             </li>
           ))}
         </ul>

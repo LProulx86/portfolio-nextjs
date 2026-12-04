@@ -55,6 +55,21 @@ describe("GET /[locale]/cv.pdf", () => {
     expect(getCvFile).toHaveBeenCalledWith("fr");
   });
 
+  it.each([`W/"${SHA}"`, `"old", "${SHA}"`, "*"])(
+    "answers 304 when If-None-Match is %s",
+    async (ifNoneMatch) => {
+      vi.mocked(getCvFile).mockReturnValue(CV);
+      const response = await request("en", { "if-none-match": ifNoneMatch });
+      expect(response.status).toBe(304);
+    },
+  );
+
+  it("serves the PDF when the browser has another version", async () => {
+    vi.mocked(getCvFile).mockReturnValue(CV);
+    const response = await request("en", { "if-none-match": '"old"' });
+    expect(response.status).toBe(200);
+  });
+
   it("answers 404 when no CV is published", async () => {
     vi.mocked(getCvFile).mockReturnValue(null);
     expect((await request("en")).status).toBe(404);
