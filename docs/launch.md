@@ -36,11 +36,12 @@ On `https://lproulx.ca`, the password still on:
 ```sh
 curl -s https://lproulx.ca/api/health
 fly logs --no-tail
+fly ssh console --user node -C "sh -c 'cd /app && DATABASE_PATH=/data/portfolio.db node dist/import-content.mjs --refresh'"
 ```
 
 - The health check answers `{"ok":true}`. It reads the database, so it fails when a migration fails at start.
 - The logs show `warm_up_done`, and neither `warm_up_failed` nor `warm_up_skipped`.
-- `pnpm content:deploy` ends with `The site is refreshed.`
+- The refresh prints `The site is refreshed.` If it prints `REFRESH_SECRET is not set`, the SSH session did not inherit it, and `fly apps restart` refreshes every page instead ([content import](content-import.md)).
 
 ## 4. Open the site
 
