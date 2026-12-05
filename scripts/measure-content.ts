@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { createContentReader } from "@/server/content/reader";
 import { publishedSlugs } from "@/server/content/case-studies";
 import { LOCALES } from "@/i18n/locales";
@@ -30,9 +31,14 @@ function time(read: string, run: () => unknown): Timing {
 /**
  * Times every content read of the site against the database of DATABASE_PATH.
  * @returns The timings.
+ * @throws {Error} When the database file does not exist.
  */
 function measure(): Timing[] {
-  const db = openDatabase(databasePath());
+  const path = databasePath();
+  if (!existsSync(path)) {
+    throw new Error(`No database at ${path}. Run pnpm content:import first.`);
+  }
+  const db = openDatabase(path);
   const reader = createContentReader(db);
   const timings: Timing[] = [];
   for (const locale of LOCALES) {
