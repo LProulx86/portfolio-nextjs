@@ -44,10 +44,10 @@ export async function HomeHero() {
   ];
   return (
     <section className="page-container flex flex-col gap-7 pt-8 pb-12 lg:grid lg:grid-cols-[minmax(0,1fr)_18.75rem] lg:items-end lg:gap-18 lg:pt-16 lg:pb-24">
-      <h1 className="font-display text-display">
+      <h1 className="rise font-display text-display">
         {translate.rich("headline", { accent })}
       </h1>
-      <div className="flex flex-col gap-7 lg:gap-5">
+      <div className="arrive flex flex-col gap-7 lg:gap-5">
         <p className="font-mono text-label text-text-muted">
           {translate("location", { location: PROFILE.location })}
         </p>

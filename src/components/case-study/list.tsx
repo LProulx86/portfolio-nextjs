@@ -50,10 +50,12 @@ function CaseStudyRow({
       className="group flex flex-col gap-2.5 border-b border-border py-7 lg:grid lg:grid-cols-[4rem_minmax(0,1fr)_21.25rem_1.5rem] lg:items-baseline lg:gap-8 lg:py-9"
     >
       <div className="flex items-center justify-between lg:contents">
-        <span className="font-mono text-label text-accent">{number}</span>
+        <span className="inline-block origin-bottom-left font-mono text-label text-accent transition-[scale] duration-(--duration-fast) ease-out motion-safe:group-hover:scale-125">
+          {number}
+        </span>
         <span
           aria-hidden="true"
-          className="text-[1.25rem] text-accent lg:col-start-4 lg:row-start-1"
+          className="text-[1.25rem] text-accent move-change motion-safe:group-hover:translate-x-3 lg:col-start-4 lg:row-start-1"
         >
           →
         </span>
@@ -61,7 +63,7 @@ function CaseStudyRow({
       <div className="flex flex-col gap-2.5 lg:col-start-2 lg:row-start-1">
         <Title
           lang={fallbackLang(study, "title")}
-          className="font-display text-card color-change group-hover:text-accent"
+          className="font-display text-card transition-[color] duration-(--duration-fast) ease-out group-hover:text-accent"
         >
           {study.title}
         </Title>
@@ -113,7 +115,7 @@ export async function CaseStudyList({
   return (
     <>
       {anyFallback && <FallbackNotice className="mt-6" />}
-      <ol>
+      <ol className="unroll-list">
         {caseStudies.map((study, index) => (
           <li key={study.slug}>
             <CaseStudyRow

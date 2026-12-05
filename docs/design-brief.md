@@ -162,6 +162,8 @@ Present but sober. Motion shows that something changed or where something went. 
 | `--duration-fast` | 150ms | Colour and underline changes, hover |
 | `--duration-base` | 250ms | Menu, small movements |
 | `--duration-slow` | 400ms | Content appearing on page load |
+| `--duration-unroll` | 900ms | Case study rows unrolling on page load |
+| `--duration-roll` | 600ms | The roll between two case studies |
 | `--ease-out` | `cubic-bezier(0.2, 0.7, 0.2, 1)` | Things arriving |
 | `--ease-in-out` | `cubic-bezier(0.4, 0, 0.2, 1)` | Things changing in place |
 
@@ -169,8 +171,8 @@ Present but sober. Motion shows that something changed or where something went. 
 
 | Moment | Motion |
 | --- | --- |
-| Page load | The hero, then the rows of the case study list, fade in and rise by 8px. Rows follow each other 40ms apart, six at most. |
-| Hover on a case study row | The colour changes, and the arrow moves 4px to the right. |
+| Page load | The home title rises by 8px without fading, so it can be read from the first paint. The rest of the hero fades in and rises by 8px. The rows of the case study list unroll downward like a blind over `--duration-unroll`, one after the other, 250ms apart, six at most. |
+| Hover on a case study row | The colour changes, the arrow moves 12px to the right, and the number grows by a quarter. |
 | Links | The colour and the underline change over `--duration-fast`. |
 | Mobile menu | It fades in and slides down 8px. Closing is faster than opening. |
 | Contents | The current section indicator moves to the new section as the reader scrolls. |
@@ -178,7 +180,7 @@ Present but sober. Motion shows that something changed or where something went. 
 
 **Rules**
 
-- Only `opacity` and `transform` are animated, so nothing causes layout or jank.
+- Only `opacity`, `transform` and `clip-path` are animated, so nothing causes layout or jank.
 - Nothing loops, nothing is triggered by the scroll position except the contents indicator, and there is no parallax.
 - Content is visible without JavaScript and without the animation. Motion is added on top.
 - With `prefers-reduced-motion: reduce`, nothing moves: content appears at once, and only colour changes remain.

@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/layout/page-transition";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -137,9 +138,11 @@ export default function CaseStudyPage({
   params,
 }: PageProps<"/[locale]/work/[slug]">) {
   return (
-    <Suspense>
-      <CaseStudyArticle params={params} />
-    </Suspense>
+    <PageTransition>
+      <Suspense>
+        <CaseStudyArticle params={params} />
+      </Suspense>
+    </PageTransition>
   );
 }
 

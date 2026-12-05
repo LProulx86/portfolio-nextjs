@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/layout/page-transition";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { CaseStudyList } from "@/components/case-study/list";
@@ -37,7 +38,7 @@ export default async function Home() {
   const translate = await getTranslations("caseStudies");
   const caseStudies = await listCaseStudies(locale);
   return (
-    <>
+    <PageTransition>
       <PersonData locale={locale} />
       <HomeHero />
       <section
@@ -55,6 +56,6 @@ export default async function Home() {
           titleTag="h3"
         />
       </section>
-    </>
+    </PageTransition>
   );
 }
