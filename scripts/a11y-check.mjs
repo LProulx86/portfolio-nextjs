@@ -139,11 +139,37 @@ async function connect(address) {
  * @returns The page paths.
  */
 async function pagePaths() {
-  const sitemap = await (await fetch(`${ORIGIN}/sitemap.xml`)).text();
+  const response = await fetch(`${ORIGIN}/sitemap.xml`);
+  if (!response.ok) {
+    throw new Error(`The sitemap answered ${response.status}.`);
+  }
+  const sitemap = await response.text();
   const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     ([, address]) => new URL(address).pathname,
   );
+  if (paths.length === 0) throw new Error("The sitemap lists no page.");
   return [...paths, ...MISSING_PAGES];
+}
+
+/**
+ * Runs JavaScript in the page.
+ * @param devtools The DevTools connection.
+ * @param sessionId The page.
+ * @param expression The JavaScript.
+ * @returns The value of the expression.
+ * @throws {Error} When the JavaScript throws.
+ */
+async function evaluate(devtools, sessionId, expression) {
+  const { result, exceptionDetails } = await devtools.send(
+    "Runtime.evaluate",
+    { expression, awaitPromise: true, returnByValue: true },
+    sessionId,
+  );
+  if (exceptionDetails) {
+    const reason = exceptionDetails.exception?.description;
+    throw new Error(`The page threw: ${reason ?? exceptionDetails.text}`);
+  }
+  return result.value;
 }
 
 /**
@@ -161,23 +187,19 @@ async function checkPage(devtools, sessionId, path, viewport) {
     sessionId,
   );
   const loaded = devtools.nextEvent("Page.loadEventFired", sessionId);
-  await devtools.send("Page.navigate", { url: `${ORIGIN}${path}` }, sessionId);
+  const { errorText } = await devtools.send(
+    "Page.navigate",
+    { url: `${ORIGIN}${path}` },
+    sessionId,
+  );
+  if (errorText) throw new Error(`${path} did not load: ${errorText}`);
   await loaded;
-  await devtools.send(
-    "Runtime.evaluate",
-    { expression: AXE_SOURCE },
+  await evaluate(devtools, sessionId, AXE_SOURCE);
+  return evaluate(
+    devtools,
     sessionId,
+    `axe.run(document, { runOnly: ${JSON.stringify(AXE_TAGS)} }).then((results) => results.violations.map(({ id, impact, help, nodes }) => ({ id, impact, help, targets: nodes.map((node) => node.target.join(" ")) })))`,
   );
-  const { result } = await devtools.send(
-    "Runtime.evaluate",
-    {
-      expression: `axe.run(document, { runOnly: ${JSON.stringify(AXE_TAGS)} }).then((results) => results.violations.map(({ id, impact, help, nodes }) => ({ id, impact, help, targets: nodes.map((node) => node.target.join(" ")) })))`,
-      awaitPromise: true,
-      returnByValue: true,
-    },
-    sessionId,
-  );
-  return result.value;
 }
 
 /**
@@ -199,35 +221,64 @@ function report(path, viewport, violations) {
 }
 
 /**
+ * Checks every page at every viewport in the browser.
+ * @param address The DevTools address of the browser.
+ * @returns The number of serious or critical violations.
+ */
+async function checkAllPages(address) {
+  const devtools = await connect(address);
+  try {
+    const { targetId } = await devtools.send("Target.createTarget", {
+      url: "about:blank",
+    });
+    const { sessionId } = await devtools.send("Target.attachToTarget", {
+      targetId,
+      flatten: true,
+    });
+    await devtools.send("Page.enable", {}, sessionId);
+    await devtools.send("Page.setBypassCSP", { enabled: true }, sessionId);
+    let blocking = 0;
+    for (const path of await pagePaths()) {
+      for (const viewport of VIEWPORTS) {
+        const violations = await checkPage(devtools, sessionId, path, viewport);
+        report(path, viewport.name, violations);
+        blocking += violations.filter(({ impact }) =>
+          BLOCKING_IMPACTS.has(impact),
+        ).length;
+      }
+    }
+    return blocking;
+  } finally {
+    devtools.socket.close();
+  }
+}
+
+/**
+ * Stops the browser and removes its profile folder.
+ * @param browser The browser process.
+ * @param profile The profile folder.
+ */
+async function stopBrowser(browser, profile) {
+  if (browser.exitCode === null) {
+    const exited = new Promise((resolve) => browser.on("exit", resolve));
+    browser.kill();
+    await exited;
+  }
+  rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+}
+
+/**
  * Checks every page at every viewport, and fails on a serious or critical
  * violation.
  */
 async function main() {
   const { browser, address, profile } = startBrowser();
-  const devtools = await connect(await address);
-  const { targetId } = await devtools.send("Target.createTarget", {
-    url: "about:blank",
-  });
-  const { sessionId } = await devtools.send("Target.attachToTarget", {
-    targetId,
-    flatten: true,
-  });
-  await devtools.send("Page.enable", {}, sessionId);
-  await devtools.send("Page.setBypassCSP", { enabled: true }, sessionId);
-  let blocking = 0;
-  for (const path of await pagePaths()) {
-    for (const viewport of VIEWPORTS) {
-      const violations = await checkPage(devtools, sessionId, path, viewport);
-      report(path, viewport.name, violations);
-      blocking += violations.filter(({ impact }) =>
-        BLOCKING_IMPACTS.has(impact),
-      ).length;
-    }
+  let blocking;
+  try {
+    blocking = await checkAllPages(await address);
+  } finally {
+    await stopBrowser(browser, profile);
   }
-  devtools.socket.close();
-  browser.kill();
-  await new Promise((resolve) => browser.on("exit", resolve));
-  rmSync(profile, { recursive: true, force: true });
   if (blocking > 0) {
     console.error(`${blocking} serious or critical violations.`);
     process.exit(1);
