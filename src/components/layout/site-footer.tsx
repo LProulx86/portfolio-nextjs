@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { markPlaceholder, PLACEHOLDERS } from "@/placeholders";
 import { PROFILE } from "@/profile";
 import { cvLink } from "./cv-link";
 import { BUTTON_ON_PHONE } from "./link-styles";
@@ -13,25 +12,25 @@ const LINK_CLASSES = `touch-target color-change text-footer-link hover:text-foot
  */
 export async function SiteFooter() {
   const translate = await getTranslations("footer");
-  const { githubUrl, linkedinUrl, email } = PROFILE;
+  const { githubUrl, linkedinUrl, email, sourceUrl, licenceUrl } = PROFILE;
   const cv = await cvLink();
   const links = [
     {
       href: githubUrl,
-      label: markPlaceholder(translate("github"), githubUrl),
+      label: translate("github"),
     },
     {
       href: linkedinUrl,
-      label: markPlaceholder(translate("linkedin"), linkedinUrl),
+      label: translate("linkedin"),
     },
     ...(cv ? [cv] : []),
     {
       href: `mailto:${email}`,
-      label: markPlaceholder(translate("email"), email),
+      label: translate("email"),
     },
     {
-      href: PLACEHOLDERS.sourceUrl,
-      label: markPlaceholder(translate("source"), PLACEHOLDERS.sourceUrl),
+      href: sourceUrl,
+      label: translate("source"),
     },
   ];
   return (
@@ -47,8 +46,8 @@ export async function SiteFooter() {
           ))}
         </ul>
         <p className="flex flex-wrap items-center gap-3 text-footer-muted lg:gap-x-2 lg:gap-y-0">
-          <OutboundLink href={PLACEHOLDERS.licenceUrl} className={LINK_CLASSES}>
-            {markPlaceholder(translate("code"), PLACEHOLDERS.licenceUrl)}
+          <OutboundLink href={licenceUrl} className={LINK_CLASSES}>
+            {translate("code")}
           </OutboundLink>
           <span>
             <span aria-hidden="true" className="hidden lg:inline">

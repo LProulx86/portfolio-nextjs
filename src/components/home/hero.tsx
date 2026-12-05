@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { cvLink } from "@/components/layout/cv-link";
 import { BUTTON_ON_PHONE } from "@/components/layout/link-styles";
 import { OutboundLink } from "@/components/layout/outbound-link";
-import { markPlaceholder } from "@/placeholders";
 import { PROFILE } from "@/profile";
 
 const LINK_CLASSES = `touch-target color-change text-accent hover:text-text lg:pointer-fine:min-h-0 ${BUTTON_ON_PHONE}`;
@@ -28,18 +27,18 @@ export async function HomeHero() {
   const links = [
     {
       href: PROFILE.githubUrl,
-      label: markPlaceholder(translate("github"), PROFILE.githubUrl),
+      label: translate("github"),
       external: true,
     },
     {
       href: PROFILE.linkedinUrl,
-      label: markPlaceholder(translate("linkedin"), PROFILE.linkedinUrl),
+      label: translate("linkedin"),
       external: true,
     },
     ...(cv ? [{ ...cv, external: false }] : []),
     {
       href: `mailto:${PROFILE.email}`,
-      label: markPlaceholder(translate("email"), PROFILE.email),
+      label: translate("email"),
       external: false,
     },
   ];

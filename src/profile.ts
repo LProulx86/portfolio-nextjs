@@ -5,4 +5,6 @@ export const PROFILE = {
   email: "proulx.laurent@gmail.com",
   githubUrl: "https://github.com/LProulx86",
   linkedinUrl: "https://www.linkedin.com/in/proulxlaurent/",
+  sourceUrl: "https://github.com/LProulx86/portfolio-nextjs",
+  licenceUrl: "https://github.com/LProulx86/portfolio-nextjs/blob/main/LICENSE",
 };

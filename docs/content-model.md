@@ -108,7 +108,7 @@ An image used in a case study: a diagram or a screenshot.
 | --- | --- | --- |
 | `asset_id`, `locale` | | Together unique. |
 | `alt` | text | Required. Describes what the image shows, for someone who cannot see it. |
-| `caption` | text, optional | Shown under the figure, for example "Fig. 1 · Where the plugin sits in Moodle." |
+| `caption` | text, optional | Shown under the figure, for example "Fig. 1 · Where the plugin sits in the platform." |
 
 One file serves both languages. A screenshot of an interface that exists in only one language is fine. Its alt text and caption are translated.
 

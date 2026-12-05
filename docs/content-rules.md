@@ -10,7 +10,7 @@ My client work is confidential by default. A case study can say more only when t
 
 | Case study | Disclosure | Why |
 | --- | --- | --- |
-| A. Moodle plugin for recognition of prior learning | `anonymized` | My most recent project, in its final phase and not public yet. |
+| A. Learning platform plugin for recognition of prior learning | `anonymized` | My most recent project, in its final phase and not public yet. |
 | B. Brio, Université Laval | `named` | A public project. |
 | C. Praxar | `named` | A public online training site. |
 

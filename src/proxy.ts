@@ -17,6 +17,7 @@ const SERVER_SEGMENTS = [
   "media",
   "robots.txt",
   "sitemap.xml",
+  "llms.txt",
   "icon",
   "apple-icon",
 ];

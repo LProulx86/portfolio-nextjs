@@ -5,6 +5,7 @@ export const site = {
 
 export const navigation = {
   label: "Main",
+  home: "Home",
   languages: "Language",
   work: "Work",
   about: "About",

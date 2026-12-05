@@ -22,18 +22,15 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "200kb",
   },
   /**
-   * Sets the security and no-index headers of every path, and a stricter
-   * policy for the images.
+   * Sets the security headers of every path, and a stricter policy for the
+   * images.
    * @returns The header rules.
    */
   async headers() {
     return [
       {
         source: "/:path*",
-        headers: [
-          ...securityHeaders(process.env.NODE_ENV === "production"),
-          { key: "X-Robots-Tag", value: "noindex, nofollow" },
-        ],
+        headers: securityHeaders(process.env.NODE_ENV === "production"),
       },
       {
         source: "/media/:path*",

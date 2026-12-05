@@ -146,10 +146,10 @@ jobs:
       - name: Check the deployed site
         run: |
           for attempt in $(seq 1 30); do
-            if curl --silent --fail https://lproulx-portfolio.fly.dev/api/health; then
+            if curl --silent --fail https://lproulx.ca/api/health; then
               exit 0
             fi
             sleep 5
           done
-          echo "::error::https://lproulx-portfolio.fly.dev/api/health did not answer after the deploy."
+          echo "::error::https://lproulx.ca/api/health did not answer after the deploy."
           exit 1

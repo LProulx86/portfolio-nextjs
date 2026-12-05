@@ -25,7 +25,7 @@ POR-<issue number>_<short-name>
 
 One branch per issue. Branches start from an up-to-date `main`.
 
-Nothing is committed or pushed on `main` directly: changes reach it through a pull request. The hooks in `.githooks/` refuse a commit on `main`, merge commits included, and a push to it. They work once `git config core.hooksPath .githooks` has been run in the clone. GitHub cannot enforce this on a private repository on the Free plan, so `git commit --no-verify` and `git push --no-verify` still get through.
+Nothing is committed or pushed on `main` directly: changes reach it through a pull request. The hooks in `.githooks/` refuse a commit on `main`, merge commits included, and a push to it. They work once `git config core.hooksPath .githooks` has been run in the clone. GitHub cannot enforce this on a private repository on the Free plan, so `git commit --no-verify` and `git push --no-verify` still get through. Once the repository is public, branch protection requires the CI checks on `main` ([launch](launch.md)).
 
 ## Commits
 
