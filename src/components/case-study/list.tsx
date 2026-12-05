@@ -7,6 +7,8 @@ import type { CaseStudySummary } from "@/server/content";
 
 type SummaryField = CaseStudySummary["fallbackFields"][number];
 
+export type TitleTag = "h2" | "h3";
+
 /**
  * Gives the language of a field that came from English on a French page.
  * @param study The case study.
@@ -24,6 +26,7 @@ function fallbackLang(study: CaseStudySummary, field: SummaryField) {
  * @param props.number Its number in the list, such as "01".
  * @param props.team Its team size, written out.
  * @param props.href Where the row leads.
+ * @param props.titleTag The heading level of the title.
  * @returns The row.
  */
 function CaseStudyRow({
@@ -31,11 +34,13 @@ function CaseStudyRow({
   number,
   team,
   href,
+  titleTag: Title,
 }: {
   study: CaseStudySummary;
   number: string;
   team: string;
   href: string;
+  titleTag: TitleTag;
 }) {
   const tags = study.tags.join(" · ");
   return (
@@ -54,12 +59,12 @@ function CaseStudyRow({
         </span>
       </div>
       <div className="flex flex-col gap-2.5 lg:col-start-2 lg:row-start-1">
-        <h3
+        <Title
           lang={fallbackLang(study, "title")}
           className="font-display text-card color-change group-hover:text-accent"
         >
           {study.title}
-        </h3>
+        </Title>
         <p lang={fallbackLang(study, "summary")} className="text-small">
           {study.summary}
         </p>
@@ -82,14 +87,17 @@ function CaseStudyRow({
  * @param props The list props.
  * @param props.locale The language of the page.
  * @param props.caseStudies The published case studies, in their order.
+ * @param props.titleTag The heading level of the titles.
  * @returns The rows, after the fallback notice when a text is in English.
  */
 export async function CaseStudyList({
   locale,
   caseStudies,
+  titleTag,
 }: {
   locale: Locale;
   caseStudies: CaseStudySummary[];
+  titleTag: TitleTag;
 }) {
   const translate = await getTranslations("caseStudies");
   if (caseStudies.length === 0) {
@@ -117,6 +125,7 @@ export async function CaseStudyList({
                 max: study.teamMax,
               })}
               href={caseStudyPath(locale, study.slug)}
+              titleTag={titleTag}
             />
           </li>
         ))}

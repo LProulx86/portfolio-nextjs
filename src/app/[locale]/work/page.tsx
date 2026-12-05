@@ -35,7 +35,11 @@ export default async function Work() {
     <>
       <PageIntro title={navigation("work")} text={work("intro")} />
       <section className="page-container pb-12 lg:pb-18">
-        <CaseStudyList locale={locale} caseStudies={caseStudies} />
+        <CaseStudyList
+          locale={locale}
+          caseStudies={caseStudies}
+          titleTag="h2"
+        />
       </section>
     </>
   );

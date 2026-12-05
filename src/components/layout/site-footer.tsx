@@ -2,10 +2,10 @@ import { getTranslations } from "next-intl/server";
 import { markPlaceholder, PLACEHOLDERS } from "@/placeholders";
 import { PROFILE } from "@/profile";
 import { cvLink } from "./cv-link";
+import { BUTTON_ON_PHONE } from "./link-styles";
 import { OutboundLink } from "./outbound-link";
 
-const LINK_CLASSES =
-  "touch-target color-change text-footer-link underline underline-offset-4 hover:text-footer-text";
+const LINK_CLASSES = `touch-target color-change text-footer-link hover:text-footer-text ${BUTTON_ON_PHONE}`;
 
 /**
  * Renders the footer of every page.
@@ -37,7 +37,7 @@ export async function SiteFooter() {
   return (
     <footer className="mt-auto bg-footer-bg pb-[env(safe-area-inset-bottom)] font-mono text-label text-footer-text">
       <div className="page-container flex flex-col gap-6 py-8 lg:flex-row lg:items-end lg:justify-between">
-        <ul className="flex flex-wrap gap-x-6">
+        <ul className="flex flex-wrap gap-3 lg:gap-x-6 lg:gap-y-0">
           {links.map(({ href, label }) => (
             <li key={href}>
               <OutboundLink href={href} className={LINK_CLASSES}>
@@ -46,11 +46,16 @@ export async function SiteFooter() {
             </li>
           ))}
         </ul>
-        <p className="flex flex-wrap items-center gap-x-2 text-footer-muted">
+        <p className="flex flex-wrap items-center gap-3 text-footer-muted lg:gap-x-2 lg:gap-y-0">
           <OutboundLink href={PLACEHOLDERS.licenceUrl} className={LINK_CLASSES}>
             {markPlaceholder(translate("code"), PLACEHOLDERS.licenceUrl)}
           </OutboundLink>
-          <span>· {translate("content")}</span>
+          <span>
+            <span aria-hidden="true" className="hidden lg:inline">
+              ·{" "}
+            </span>
+            {translate("content")}
+          </span>
         </p>
       </div>
     </footer>

@@ -21,7 +21,8 @@
     "content:build": "esbuild scripts/import-content.ts --bundle --platform=node --format=esm --target=node26 --packages=external --alias:server-only=./node_modules/server-only/empty.js --outfile=dist/import-content.mjs",
     "content:import": "pnpm content:build && node dist/import-content.mjs",
     "content:sample": "pnpm content:build && node dist/import-content.mjs --sample",
-    "content:deploy": "node scripts/deploy-content.mjs"
+    "content:deploy": "node scripts/deploy-content.mjs",
+    "a11y:check": "node scripts/a11y-check.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^13.1.1",
@@ -41,6 +42,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "axe-core": "^4.14.1",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
     "eslint": "^9",

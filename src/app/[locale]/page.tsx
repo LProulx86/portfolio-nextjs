@@ -49,7 +49,11 @@ export default async function Home() {
           label={translate("heading")}
           count={translate("count", { count: caseStudies.length })}
         />
-        <CaseStudyList locale={locale} caseStudies={caseStudies} />
+        <CaseStudyList
+          locale={locale}
+          caseStudies={caseStudies}
+          titleTag="h3"
+        />
       </section>
     </>
   );
