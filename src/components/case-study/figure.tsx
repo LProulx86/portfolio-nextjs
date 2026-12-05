@@ -1,4 +1,8 @@
+import Image from "next/image";
 import { mediaPath, type Figure as FigureData } from "@/server/content";
+
+/** The width of a figure: the reading column on large screens, the screen otherwise. */
+const FIGURE_SIZES = "(min-width: 48rem) 42.5rem, 100vw";
 
 /**
  * Gives the language of a text of a figure that came from English.
@@ -32,15 +36,13 @@ export function Figure({
         href={src}
         className="block border border-border-strong bg-accent-tint shadow-sm"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={src}
           alt={figure.alt}
           lang={fallbackLang(figure, "alt")}
           width={figure.width}
           height={figure.height}
-          loading="lazy"
-          decoding="async"
+          sizes={FIGURE_SIZES}
           className="h-auto w-full"
         />
         <span className="sr-only">{openLabel}</span>

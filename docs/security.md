@@ -134,6 +134,13 @@ handler that reads the database without a request API (`headers()`,
 without `REFRESH_SECRET`, compared in constant time, and reads the body only
 after that. See [caching](caching.md).
 
+### Images
+
+The password does not cover `/media/`. The image optimizer of `next/image`
+requests the image from the app without the visitor's headers, so the
+password would turn it away. An image address holds the sha256 of its file,
+so it cannot be guessed from the pages, which stay behind the password.
+
 ### Logs and request IDs
 
 - The proxy gives each request an ID: `Fly-Request-Id` on Fly, which the Fly

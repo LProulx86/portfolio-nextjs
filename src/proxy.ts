@@ -7,6 +7,9 @@ import { REQUEST_ID_HEADER, requestIdFrom } from "@/server/security/request";
 /** The paths the site password does not cover. */
 const OPEN_PATHS = ["/api/health", "/api/refresh"];
 
+/** The start of the paths the site password does not cover: the images. */
+const OPEN_PREFIXES = ["/media/"];
+
 /** The first path segments that never have a language. */
 const SERVER_SEGMENTS = [
   "api",
@@ -26,8 +29,20 @@ const SERVER_SEGMENTS = [
  */
 function passesPassword(request: NextRequest): boolean {
   const expected = credentialsFromEnv();
-  if (!expected || OPEN_PATHS.includes(request.nextUrl.pathname)) return true;
+  if (!expected || isOpenPath(request.nextUrl.pathname)) return true;
   return isAuthorized(request.headers.get("authorization"), expected);
+}
+
+/**
+ * Tells whether the site password leaves a path open.
+ * @param path The path.
+ * @returns True for an open path, or a path under an open prefix.
+ */
+function isOpenPath(path: string): boolean {
+  return (
+    OPEN_PATHS.includes(path) ||
+    OPEN_PREFIXES.some((prefix) => path.startsWith(prefix))
+  );
 }
 
 /**

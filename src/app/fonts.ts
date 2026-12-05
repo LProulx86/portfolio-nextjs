@@ -23,6 +23,7 @@ const label = IBM_Plex_Mono({
   weight: ["400", "500"],
   subsets: ["latin"],
   display: "swap",
+  preload: false,
   variable: "--font-plex-mono",
 });
 
