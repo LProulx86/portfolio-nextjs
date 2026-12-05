@@ -61,7 +61,7 @@ describe("next.config", () => {
     expect(rules[0].source).toBe("/:path*");
     const keys = rules[0].headers.map((header) => header.key);
     expect(keys).toContain("Content-Security-Policy");
-    expect(keys).toContain("X-Robots-Tag");
+    expect(keys).not.toContain("X-Robots-Tag");
     expect(nextConfig.poweredByHeader).toBe(false);
   });
 

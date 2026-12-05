@@ -59,6 +59,7 @@ describe("proxy", () => {
     "/_next/static/a.js",
     "/robots.txt",
     "/sitemap.xml",
+    "/llms.txt",
     "/icon",
     "/apple-icon",
   ])("passes %s on", (path) => {

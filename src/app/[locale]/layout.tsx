@@ -14,7 +14,6 @@ import "../globals.css";
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: PROFILE.name,
-  robots: { index: false, follow: false },
 };
 
 export const ensureStatic = "navigation";

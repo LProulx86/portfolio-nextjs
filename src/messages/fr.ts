@@ -7,6 +7,7 @@ export const site: typeof english.site = {
 
 export const navigation: typeof english.navigation = {
   label: "Principale",
+  home: "Accueil",
   languages: "Langue",
   work: "Projets",
   about: "À propos",

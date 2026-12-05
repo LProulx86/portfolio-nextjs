@@ -17,7 +17,7 @@ Then, in a second terminal:
 pnpm dlx lighthouse@12 http://localhost:3419/en --only-categories=performance,accessibility,best-practices,seo --view
 ```
 
-Scores move by a point or two from one run to the next: take the median of three runs. The SEO score stays at 66 to 69 while the site sends `noindex` (until the launch, #35).
+Scores move by a point or two from one run to the next: take the median of three runs.
 
 ## Where the time goes
 

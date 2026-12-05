@@ -7,7 +7,7 @@ Every public page describes itself to search engines and to the apps where a lin
 `SITE_URL` is the public address of the site, an origin without a path, such as `https://example.com`. Canonical links, language links, the sitemap, Open Graph and the `Person` data are built from it.
 
 - Locally, it is `http://localhost:3000`, the default when it is not set.
-- On Fly, it is in `fly.toml`. Until the site goes public, it is the `fly.dev` address, which is never shared: the site keeps its password and `noindex`. It becomes the domain in issue #35.
+- On Fly, it is in `fly.toml`: the domain of the site.
 - A production server refuses to start when it is missing, invalid or has a path (`src/instrumentation.ts`), so such a deploy never takes traffic.
 - The Docker build has no `SITE_URL`, so the pages it builds point to `localhost`. The warm-up replaces them about a second after a start, the same window as the pages without content ([caching](caching.md)).
 
@@ -37,5 +37,6 @@ Each image is drawn once per server, kept in memory, and cached for a day by the
 ## Sitemap, robots and Person data
 
 - `/sitemap.xml` lists every public page in both languages, with its language links. It reads the published case studies on each request.
-- `robots.txt` blocks everything until the site goes public. Issue #35 opens it and adds the sitemap address.
+- `robots.txt` lets every crawler, AI crawlers included, read the pages, keeps them out of `/api/`, and gives the sitemap address. It reads `SITE_URL` on each request, like the sitemap.
+- `/llms.txt` gives AI tools a short Markdown summary of the site, in both languages (`src/app/llms.txt/route.ts`): who I am, the pages, the published case studies and the CV.
 - The home page has `Person` data in JSON-LD (`src/components/home/person-data.tsx`): my name, my title, Québec, my languages, GitHub and LinkedIn. No email and no phone number.

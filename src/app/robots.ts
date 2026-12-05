@@ -1,10 +1,15 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
+import { siteUrl } from "@/site-url";
 
 /**
- * Builds robots.txt. Nothing is indexed until the site goes public
- * (issue #35).
- * @returns Rules that disallow every path.
+ * Builds robots.txt: every crawler may read the pages, but not the API.
+ * @returns The rules and the sitemap address.
  */
-export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", disallow: "/" } };
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  await connection();
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: "/api/" },
+    sitemap: new URL("/sitemap.xml", siteUrl()).href,
+  };
 }

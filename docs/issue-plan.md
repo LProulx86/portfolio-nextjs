@@ -88,9 +88,9 @@ flowchart LR
   PAGES --> Q["31 SEO, 32 Accessibility, 33 Performance"]
   CONT --> Q
   CACHE --> Q
-  X["29 CV, 30 GitHub profile, 34 Backups"] --> LA
+  X["29 CV, 30 GitHub profile"] --> LA
   Q --> LA["35 Going public v0.1.0"]
-  LA --> W["v0.2: 36 to 46 Write side and polish"]
+  LA --> W["v0.2: 34, 36 to 46 Write side and polish"]
   LA --> LT["Later: 47 to 49"]
 ```
 
@@ -134,7 +134,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 | 31 | SEO and metadata | v0.1 | |
 | 32 | Accessibility pass | v0.1 | |
 | 33 | Performance pass | v0.1 | |
-| 34 | Database backups and a tested restore | v0.1 | yes |
+| 34 | Database backups and a tested restore | v0.2 | yes |
 | 35 | Going public checklist and v0.1.0 | v0.1 | yes |
 | 36 | Decision: admin authentication | v0.2 | yes |
 | 37 | Admin authentication | v0.2 | yes |
@@ -266,7 +266,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Depends on:** 4, 5
 - **Why:** client work is confidential. The rules must exist before the first case study is written.
 - **Disclosure per case study (settled):** I am not asking my employer for approval. What can be named depends on whether the project is public:
-  - Case study A (Moodle plugin) is my most recent project and is still in its final phase. It is `anonymized`: no client, no project name, no figures.
+  - Case study A (learning platform plugin) is my most recent project and is still in its final phase. It is `anonymized`: no client, no project name, no figures.
   - Case study B (Brio, Université Laval) and case study C (Praxar) are public projects. They are `named`, and can be described in more detail.
 - **Done when:**
   - [ ] `docs/content-rules.md` states: no confidential data; anonymized diagrams instead of screenshots for anonymized projects; only claim real experience; concrete wording, no long dashes; no personal phone number.
@@ -506,10 +506,10 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 - **Labels:** `content`, `needs-input`
 - **Milestone:** v0.1 Public site
 - **Depends on:** 8, 15
-- **Title:** Moodle plugin for recognition of prior learning. Working title.
+- **Title:** Learning platform plugin for recognition of prior learning. Working title.
 - **Disclosure:** `anonymized`. This is my most recent project, so no client, no project name and no figures appear, and the diagrams are generic.
-- **Known facts:** I was development lead on a team of 2 to 3. It is a Moodle plugin for recognition of prior learning and competencies (RAC). It was built in PHP, my first PHP project. It is in its final phase and not delivered yet.
-- **Still needed from me:** the problem and who it is for; why a Moodle plugin; the main technical choices and trade-offs; what leading the team looked like while learning PHP; what the result is so far; dates and delivery status, confirmed before publishing. If it is still not delivered when the site goes public, the text says so plainly.
+- **Known facts:** I was development lead on a team of 2 to 3. It is a learning platform plugin for recognition of prior learning and competencies (RAC). It was built in PHP, my first PHP project. It is in its final phase and not delivered yet.
+- **Still needed from me:** the problem and who it is for; why a plugin for that platform; the main technical choices and trade-offs; what leading the team looked like while learning PHP; what the result is so far; dates and delivery status, confirmed before publishing. If it is still not delivered when the site goes public, the text says so plainly.
 - **Done when:**
   - [ ] The four sections are written, with at least one anonymized diagram.
   - [ ] The text is proofread and checked against the content rules.
@@ -630,17 +630,6 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] Only the messages a page needs are sent to the browser.
   - [ ] Query times for the content reads are measured and recorded.
 
-#### 34. Database backups and a tested restore
-
-- **Labels:** `infra`, `server`, `needs-input`
-- **Milestone:** v0.1 Public site
-- **Depends on:** 12, 13
-- **Why:** the content now lives only in the database.
-- **Done when:**
-  - [ ] An automated backup runs at least daily, using a consistent SQLite copy (`VACUUM INTO` or the online backup API, or continuous replication such as Litestream), and is stored in a private place outside this repository.
-  - [ ] A restore into an empty database has been done and checked.
-  - [ ] The steps are in `docs/backups.md`, without any secret.
-
 #### 35. Going public checklist and v0.1.0
 
 - **Labels:** `chore`, `docs`, `needs-input`
@@ -654,7 +643,7 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] Links are checked, a 404 page exists in both languages, and the production domain is final.
   - [ ] Language switching works from every page, and `hreflang` is validated.
   - [ ] Every page is checked on a real iPhone (Safari) and a real Android phone (Chrome), in both languages and both orientations.
-  - [ ] In production, the health check, security headers, migrations, the refresh trigger and a backup restore are verified.
+  - [ ] In production, the health check, security headers, migrations and the refresh trigger are verified.
   - [ ] The repository is public again, and the CI check is required on `main` through branch protection.
   - [ ] The password and the `noindex` setting are removed together, and only then is the link shared.
   - [ ] `SITE_URL` in `fly.toml` is the domain, and `robots.txt` allows indexing and gives the sitemap address ([SEO](seo.md)).
@@ -664,6 +653,17 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
   - [ ] The `v0.1.0` tag and release notes link to the closed issues.
 
 ### v0.2 Write side and polish
+
+#### 34. Database backups and a tested restore
+
+- **Labels:** `infra`, `server`, `needs-input`
+- **Milestone:** v0.2 Write side and polish
+- **Depends on:** 12, 13
+- **Why:** the content now lives only in the database.
+- **Done when:**
+  - [ ] An automated backup runs at least daily, using a consistent SQLite copy (`VACUUM INTO` or the online backup API, or continuous replication such as Litestream), and is stored in a private place outside this repository.
+  - [ ] A restore into an empty database has been done and checked.
+  - [ ] The steps are in `docs/backups.md`, without any secret.
 
 #### 36. Decision: admin authentication
 

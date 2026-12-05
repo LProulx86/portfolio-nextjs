@@ -8,9 +8,8 @@ primary_region = "yyz"
 [env]
   # The SQLite file lives on the volume, so it survives deploys and restarts.
   DATABASE_PATH = "/data/portfolio.db"
-  # The public address, in canonical links, the sitemap and Open Graph. It
-  # becomes the domain when the site goes public (issue #35).
-  SITE_URL = "https://lproulx-portfolio.fly.dev"
+  # The public address, in canonical links, the sitemap and Open Graph.
+  SITE_URL = "https://lproulx.ca"
 
 [[mounts]]
   source = "portfolio_data"

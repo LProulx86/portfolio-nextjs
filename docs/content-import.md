@@ -19,7 +19,7 @@ The script prints the database path, then one line per record, for example:
 
 ```text
 created    case study brio
-updated    case study moodle-plugin (fr translation, tags)
+updated    case study rpl-plugin (fr translation, tags)
 unchanged  image brio-review-flow
 ```
 
