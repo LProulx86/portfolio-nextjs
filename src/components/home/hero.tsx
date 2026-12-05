@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { cvLink } from "@/components/layout/cv-link";
+import { BUTTON_ON_PHONE } from "@/components/layout/link-styles";
 import { OutboundLink } from "@/components/layout/outbound-link";
 import { markPlaceholder } from "@/placeholders";
 import { PROFILE } from "@/profile";
 
-const LINK_CLASSES =
-  "touch-target color-change text-accent underline underline-offset-4 hover:text-text lg:pointer-fine:min-h-0";
+const LINK_CLASSES = `touch-target color-change text-accent hover:text-text lg:pointer-fine:min-h-0 ${BUTTON_ON_PHONE}`;
 
 /**
  * Renders the accented end of the heading.
@@ -55,7 +55,7 @@ export async function HomeHero() {
         <p>{translate("intro")}</p>
         <ul
           aria-label={translate("links")}
-          className="flex flex-wrap gap-x-5 font-mono text-label lg:gap-y-2"
+          className="flex flex-wrap gap-3 font-mono text-label lg:gap-x-5 lg:gap-y-2"
         >
           {links.map(({ href, label, external }) => (
             <li key={href}>

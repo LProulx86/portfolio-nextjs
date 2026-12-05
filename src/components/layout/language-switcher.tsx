@@ -37,11 +37,11 @@ export function LanguageSwitcher({
             href={pathInLocale(path, language)}
             lang={language}
             hrefLang={language}
-            aria-label={LANGUAGE_NAMES[language]}
             aria-current={language === locale ? "true" : undefined}
             className="touch-target justify-center uppercase color-change hover:text-accent aria-[current]:font-medium aria-[current]:text-accent aria-[current]:underline aria-[current]:underline-offset-4"
           >
             {language}
+            <span className="sr-only"> {LANGUAGE_NAMES[language]}</span>
           </Link>
         </Fragment>
       ))}
