@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  images: {
+    localPatterns: [{ pathname: "/media/**", search: "" }],
+    qualities: [75],
+  },
   experimental: {
     globalNotFound: true,
     isrFlushToDisk: false,
