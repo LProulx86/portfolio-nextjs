@@ -108,6 +108,9 @@ export function defaultShareImage(locale: Locale): Promise<Response> {
   );
 }
 
+/** The pages whose share image is their name in the navigation. */
+export type ShareSection = "work" | "about";
+
 /**
  * Serves the share image of one page: a small line, its title and my name.
  * @param page The texts of the page.
@@ -122,7 +125,7 @@ export function pageShareImage({
   eyebrow: string;
   title: string;
 }): Promise<Response> {
-  return pngResponse(`share-page-${eyebrow}-${title}`, () =>
+  return pngResponse(JSON.stringify(["page", eyebrow, title]), () =>
     drawShareCard({
       eyebrow,
       headline: title,
@@ -131,4 +134,22 @@ export function pageShareImage({
       bylineSize: 56,
     }),
   );
+}
+
+/**
+ * Serves the share image of a page named in the navigation: where I am, its
+ * name and my name.
+ * @param locale The language of the texts.
+ * @param section The page.
+ * @returns The PNG.
+ */
+export function sectionShareImage(
+  locale: Locale,
+  section: ShareSection,
+): Promise<Response> {
+  const translate = shareTranslator(locale);
+  return pageShareImage({
+    eyebrow: translate("home.location", { location: PROFILE.location }),
+    title: translate(`navigation.${section}`),
+  });
 }

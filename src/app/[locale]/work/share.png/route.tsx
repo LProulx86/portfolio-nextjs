@@ -1,6 +1,5 @@
 import { isLocale } from "@/i18n/locales";
-import { PROFILE } from "@/profile";
-import { pageShareImage, shareTranslator } from "@/server/og/share-image";
+import { sectionShareImage } from "@/server/og/share-image";
 
 /**
  * Serves the share image of the work page.
@@ -15,9 +14,5 @@ export async function GET(
 ) {
   const { locale } = await params;
   if (!isLocale(locale)) return new Response("Not found.", { status: 404 });
-  const translate = shareTranslator(locale);
-  return pageShareImage({
-    eyebrow: translate("home.location", { location: PROFILE.location }),
-    title: translate("navigation.work"),
-  });
+  return sectionShareImage(locale, "work");
 }
