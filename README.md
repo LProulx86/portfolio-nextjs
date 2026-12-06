@@ -107,7 +107,7 @@ src/i18n/            languages, browser language, date and number formats
 src/messages/        interface strings, English and French
 drizzle/             generated SQL migrations
 scripts/             content import and deploy, checks, fake sample content
-docs/                issue plan, decision records, content, caching, SEO, security, accessibility, performance, launch, release notes
+docs/                issue plan, decision records, content, caching, SEO, security, accessibility, performance, motion, launch, release notes
 .github/             issue and pull request templates, workflows
 ```
 

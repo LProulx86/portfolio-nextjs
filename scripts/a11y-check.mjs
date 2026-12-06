@@ -172,6 +172,10 @@ async function evaluate(devtools, sessionId, expression) {
   return result.value;
 }
 
+/** Waits until the page stops moving, so axe reads the final colours. */
+const ANIMATIONS_FINISHED =
+  "Promise.allSettled(document.getAnimations().map((animation) => animation.finished))";
+
 /**
  * Runs axe on one page at one viewport.
  * @param devtools The DevTools connection.
@@ -194,6 +198,7 @@ async function checkPage(devtools, sessionId, path, viewport) {
   );
   if (errorText) throw new Error(`${path} did not load: ${errorText}`);
   await loaded;
+  await evaluate(devtools, sessionId, ANIMATIONS_FINISHED);
   await evaluate(devtools, sessionId, AXE_SOURCE);
   return evaluate(
     devtools,
