@@ -94,7 +94,7 @@ export const about: typeof english.about = {
   paragraphs: [
     "Je suis développeur principal chez Ciao, une firme de services-conseils, où j’ai travaillé sur Brio pour l’Université Laval et dirigé un projet avec une équipe de 3 à 5 développeurs. Auparavant, j’ai refait les interfaces d’administration de Praxar, une plateforme d’apprentissage, et passé deux ans chez nventive sur des applications mobiles et web en C# et .NET, dont un module cartographique en code source ouvert.",
     "Je prends en charge une fonctionnalité de l’analyse jusqu’à la mise en production. Je la définis avec les designers, les responsables de produit et les personnes qui vont l’utiliser, je la développe de bout en bout, je la teste et j’en rédige la documentation. Ma formation en photographie se reflète dans mon regard sur la mise en page.",
-    "Ce site est mon projet en Next.js : je l’ai construit seul pour présenter mes réalisations, en anglais et en français. Côté interface, mon expérience professionnelle est en Vue.js et en Angular.",
+    "Ce site est mon projet en Next.js : je l’ai construit avec Claude Code comme assistant de programmation, pour présenter mes réalisations, en anglais et en français. Côté interface, mon expérience professionnelle est en Vue.js et en Angular.",
   ],
   buildingLink: "Voyez comment il est construit.",
   skills: "Compétences",
@@ -176,7 +176,7 @@ export const error: typeof english.error = {
 
 export const building: typeof english.building = {
   title: "Comment ce site est construit",
-  lead: "J’ai planifié et construit ce site seul en environ quatre semaines à temps partiel. Cette page raconte comment : le plan, l’architecture, les décisions, ce qui a changé en chemin et ce qui était nouveau pour moi.",
+  lead: "J’ai planifié et construit ce site en environ quatre semaines à temps partiel, avec un assistant de programmation IA. Cette page raconte comment : le plan, l’architecture, les décisions, ce qui a changé en chemin, ce qui était nouveau pour moi et comment j’ai travaillé avec l’assistant.",
   glance: "En un coup d’œil",
   stack: {
     label: "Technologies",
@@ -293,6 +293,21 @@ export const building: typeof english.building = {
           label: "Toutes les demandes de fusion",
           path: "pulls?q=is%3Apr+is%3Amerged",
         },
+      ],
+    },
+    {
+      id: "ai",
+      heading: "Travailler avec un assistant IA",
+      paragraphs: [
+        "J’ai utilisé Claude Code tous les jours, comme assistant de programmation. J’établissais le plan, je prenais les décisions et j’écrivais les règles de contenu et de design. Il rédigeait le code, les tests et la documentation à partir de ces règles, une tâche à la fois.",
+        "Je réponds de ce qui a été fusionné. Chaque changement passait par le lint, les types, les tests et un build, puis par une revue de code avant sa demande de fusion. J’ai vérifié les pages moi-même dans le navigateur, je les ai mesurées avec Lighthouse et axe, et j’ai renvoyé ce qui ne tenait pas, comme une animation saccadée ou un titre coupé pendant une transition. Je peux expliquer et déboguer chaque partie du site.",
+      ],
+      links: [
+        {
+          label: "La demande de fusion des images de partage",
+          path: "pull/94",
+        },
+        { label: "La façon de travailler", path: "blob/main/docs/workflow.md" },
       ],
     },
   ],
