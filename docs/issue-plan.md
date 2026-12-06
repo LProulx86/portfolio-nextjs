@@ -804,9 +804,9 @@ Issues 2 to 8 are decisions and rules that mostly need my input and block other 
 
 - **Labels:** `content`, `needs-input`
 - **Milestone:** Later
-- **Depends on:** 35, 39
+- **Depends on:** 35
 - **Done when:**
-  - [ ] A page explains in plain language how the site was planned and built: architecture, decisions, what changed from the plan, what was new to me. It exists in both languages and is written through the admin.
+  - [ ] A page explains in plain language how the site was planned and built: architecture, decisions, what changed from the plan, what was new to me. It exists in both languages, and its text lives in the message files, like the about page (decision 0008).
   - [ ] It links to the ADRs and the pull requests that mattered.
   - [ ] It uses the existing history instead of rewriting it.
 

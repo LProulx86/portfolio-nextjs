@@ -2,6 +2,7 @@ import { createTranslator } from "next-intl";
 import { connection } from "next/server";
 import { formatMonthOf } from "@/i18n/format";
 import {
+  BUILDING_PATH,
   caseStudyPath,
   DEFAULT_LOCALE,
   LANGUAGE_NAMES,
@@ -95,6 +96,11 @@ async function sectionOf(locale: Locale): Promise<LlmsSection> {
         title: translate("navigation.about"),
         url: absoluteUrl(`/${locale}/about`),
         description: translate("about.lead"),
+      },
+      {
+        title: translate("building.title"),
+        url: absoluteUrl(`/${locale}${BUILDING_PATH}`),
+        description: translate("building.lead"),
       },
       ...(cv ? [cv] : []),
     ],

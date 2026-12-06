@@ -1,9 +1,11 @@
 import { PageTransition } from "@/components/layout/page-transition";
 import type { Metadata } from "next";
 import { getMessages, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { SkillGroups } from "@/components/about/skill-groups";
 import { PageIntro } from "@/components/ui/page-intro";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { BUILDING_PATH } from "@/i18n/locales";
 import { pageMetadata } from "@/i18n/page-metadata";
 import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
@@ -34,12 +36,26 @@ export default async function About() {
   const navigation = await getTranslations("navigation");
   const translate = await getTranslations("about");
   const { about } = await getMessages();
+  const locale = await currentLocale();
   return (
     <PageTransition>
       <PageIntro title={navigation("about")} text={translate("lead")}>
         <div className="flex max-w-reading flex-col gap-4 text-body">
           {about.paragraphs.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
+            <p key={index}>
+              {paragraph}
+              {index === about.paragraphs.length - 1 && (
+                <>
+                  {" "}
+                  <Link
+                    href={`/${locale}${BUILDING_PATH}`}
+                    className="text-accent underline underline-offset-4 color-change hover:text-text"
+                  >
+                    {translate("buildingLink")}
+                  </Link>
+                </>
+              )}
+            </p>
           ))}
         </div>
       </PageIntro>

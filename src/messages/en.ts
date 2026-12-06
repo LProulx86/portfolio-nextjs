@@ -18,6 +18,7 @@ export const footer = {
   github: "GitHub",
   linkedin: "LinkedIn",
   email: "Email",
+  building: "How this site is built",
   source: "Source code on GitHub",
   code: "Code MIT",
   content: "content all rights reserved",
@@ -93,6 +94,7 @@ export const about = {
     "I own a feature from analysis to the production release. I work it out with designers, product owners and the people who will use it, build it across the stack, test it, and write the documentation. A background in photography shows in how I look at layout.",
     "This site is my Next.js work: I built it on my own to show my past projects, in English and in French. My professional front-end work is in Vue.js and Angular.",
   ],
+  buildingLink: "Read how it is built.",
   skills: "Skills",
   skillGroups: [
     {
@@ -165,4 +167,116 @@ export const error = {
   text: "Please try again in a moment.",
   reference: "Reference:",
   retry: "Try again",
+};
+
+export const building = {
+  title: "How this site is built",
+  lead: "I planned and built this site on my own in about four weeks, part-time. This page tells how: the plan, the architecture, the decisions, what changed along the way, and what was new to me.",
+  glance: "At a glance",
+  stack: {
+    label: "Stack",
+    value: "Next.js {next}, React {react}, TypeScript, Tailwind CSS",
+  },
+  facts: [
+    { label: "Data", value: "SQLite and Drizzle, on Fly.io in Toronto" },
+    { label: "Languages", value: "English and French, on every page" },
+    {
+      label: "Performance",
+      value: "Lighthouse 95 or more on a simulated phone",
+    },
+    {
+      label: "Accessibility",
+      value: "WCAG 2.2 AA, checked with axe on every page",
+    },
+    { label: "Tests", value: "Over 250, run on every pull request" },
+  ],
+  readMore: "Read more",
+  sections: [
+    {
+      id: "plan",
+      heading: "The plan",
+      paragraphs: [
+        "Before any code, I wrote an issue plan: 49 issues in four milestones, each with what it depends on and when it is done. The first issues were decisions, not code: the licence, the stack, the content model, the languages, the visual direction and the hosting.",
+        "Each decision with a real alternative got a short record: the context, the options, the choice and its consequences. Each issue then became one pull request, with a checklist for screen widths, both languages, accessibility and private data.",
+      ],
+      links: [
+        { label: "The issue plan", path: "blob/main/docs/issue-plan.md" },
+        { label: "The decision records", path: "tree/main/docs/decisions" },
+        { label: "The workflow", path: "blob/main/docs/workflow.md" },
+      ],
+    },
+    {
+      id: "architecture",
+      heading: "The architecture",
+      paragraphs: [
+        "One Next.js app, with the App Router. Server components read the content through a small data layer, and every public page is static: it is served from a cache in memory, so a visitor never waits on the database.",
+        "The case studies, their images and the CV live in SQLite, through Drizzle. The rest, such as the about text, lives in the code. When the content changes, a protected route refreshes only the pages that use it. Every input is checked with zod, and the server code cannot be imported by the browser.",
+      ],
+      links: [
+        {
+          label: "Decision: architecture and stack",
+          path: "blob/main/docs/decisions/0002-architecture-and-stack.md",
+        },
+        { label: "Caching and refreshes", path: "blob/main/docs/caching.md" },
+        { label: "Server security", path: "blob/main/docs/security.md" },
+      ],
+    },
+    {
+      id: "decisions",
+      heading: "Decisions that shaped it",
+      paragraphs: [
+        "The code is open under the MIT licence, and the content is all rights reserved. The site runs on Fly.io in Toronto, the only region in Canada, on one machine that never sleeps, for a few dollars a month.",
+        "Each language has its own address, /en and /fr. When a French text is missing, only that text falls back to English, with a notice and the right language tag for screen readers. The design started from a mockup, turned into a brief of rules: typefaces, colours with measured contrast, spacing and motion.",
+      ],
+      links: [
+        {
+          label: "Decision: licence",
+          path: "blob/main/docs/decisions/0001-licence.md",
+        },
+        {
+          label: "Decision: languages",
+          path: "blob/main/docs/decisions/0004-languages-and-i18n.md",
+        },
+        {
+          label: "Decision: hosting and domain",
+          path: "blob/main/docs/decisions/0006-hosting-and-domain.md",
+        },
+        { label: "The design brief", path: "blob/main/docs/design-brief.md" },
+      ],
+    },
+    {
+      id: "changes",
+      heading: "What changed from the plan",
+      paragraphs: [
+        "Every text was going to live in the database, in Markdown. While building the home page, I saw that only the case studies change and grow. The rest moved to the code, and every text became plain text, with no Markdown to render or secure.",
+        "Each pull request was going to get its own preview site. One password-protected site, deployed from main, was enough until launch. The Docker image also runs next start rather than the standalone output, which left out the native SQLite driver.",
+        "Measuring changed smaller things. The mono font is no longer preloaded, because it delayed the title, and the motion was tuned until the scores held.",
+      ],
+      links: [
+        {
+          label: "Decision: plain text, case studies only",
+          path: "blob/main/docs/decisions/0008-plain-text-and-case-studies-only.md",
+        },
+        {
+          label: "Decision: one site until launch",
+          path: "blob/main/docs/decisions/0007-single-site-until-public.md",
+        },
+        { label: "Pull request: performance", path: "pull/91" },
+        { label: "Pull request: motion", path: "pull/93" },
+      ],
+    },
+    {
+      id: "new",
+      heading: "What was new to me",
+      paragraphs: [
+        "My professional front-end work is in Vue.js and Angular, with Java, PHP and SQL behind. React and Next.js were new to me, and this site is where I learned them: server components, server actions, the cache and its tags, and view transitions between pages.",
+        "Drizzle, Fly.io and Tailwind CSS were new as well. What I already knew carried over: planning before coding, writing decisions down, testing, and checking accessibility along the way.",
+      ],
+      links: [
+        { label: "Pull request: cache and refreshes", path: "pull/78" },
+        { label: "Pull request: accessibility", path: "pull/90" },
+        { label: "Every pull request", path: "pulls?q=is%3Apr+is%3Amerged" },
+      ],
+    },
+  ],
 };
