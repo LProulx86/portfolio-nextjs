@@ -108,8 +108,15 @@ export function defaultShareImage(locale: Locale): Promise<Response> {
   );
 }
 
-/** The pages whose share image is their name in the navigation. */
-export type ShareSection = "work" | "about";
+/** The message that names each page with a share image of its own. */
+const SECTION_TITLES = {
+  work: "navigation.work",
+  about: "navigation.about",
+  building: "building.title",
+} as const;
+
+/** The pages whose share image is their name. */
+export type ShareSection = keyof typeof SECTION_TITLES;
 
 /**
  * Serves the share image of one page: a small line, its title and my name.
@@ -137,7 +144,7 @@ export function pageShareImage({
 }
 
 /**
- * Serves the share image of a page named in the navigation: where I am, its
+ * Serves the share image of a page with a name of its own: where I am, its
  * name and my name.
  * @param locale The language of the texts.
  * @param section The page.
@@ -150,6 +157,6 @@ export function sectionShareImage(
   const translate = shareTranslator(locale);
   return pageShareImage({
     eyebrow: translate("home.location", { location: PROFILE.location }),
-    title: translate(`navigation.${section}`),
+    title: translate(SECTION_TITLES[section]),
   });
 }

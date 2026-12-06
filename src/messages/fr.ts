@@ -20,6 +20,7 @@ export const footer: typeof english.footer = {
   github: "GitHub",
   linkedin: "LinkedIn",
   email: "Courriel",
+  building: "Comment ce site est construit",
   source: "Code source sur GitHub",
   code: "Code MIT",
   content: "contenu tous droits réservés",
@@ -95,6 +96,7 @@ export const about: typeof english.about = {
     "Je prends en charge une fonctionnalité de l’analyse jusqu’à la mise en production. Je la définis avec les designers, les responsables de produit et les personnes qui vont l’utiliser, je la développe de bout en bout, je la teste et j’en rédige la documentation. Ma formation en photographie se reflète dans mon regard sur la mise en page.",
     "Ce site est mon projet en Next.js : je l’ai construit seul pour présenter mes réalisations, en anglais et en français. Côté interface, mon expérience professionnelle est en Vue.js et en Angular.",
   ],
+  buildingLink: "Voyez comment il est construit.",
   skills: "Compétences",
   skillGroups: [
     {
@@ -170,4 +172,128 @@ export const error: typeof english.error = {
   text: "Veuillez réessayer dans un instant.",
   reference: "Référence :",
   retry: "Réessayer",
+};
+
+export const building: typeof english.building = {
+  title: "Comment ce site est construit",
+  lead: "J’ai planifié et construit ce site seul en environ quatre semaines à temps partiel. Cette page raconte comment : le plan, l’architecture, les décisions, ce qui a changé en chemin et ce qui était nouveau pour moi.",
+  glance: "En un coup d’œil",
+  facts: [
+    {
+      label: "Technologies",
+      value: "Next.js 16, React 19, TypeScript, Tailwind CSS",
+    },
+    { label: "Données", value: "SQLite et Drizzle, sur Fly.io à Toronto" },
+    { label: "Langues", value: "Anglais et français, sur chaque page" },
+    {
+      label: "Performance",
+      value: "Lighthouse 95 ou plus sur un téléphone simulé",
+    },
+    {
+      label: "Accessibilité",
+      value: "WCAG 2.2 AA, vérifiée avec axe sur chaque page",
+    },
+    { label: "Tests", value: "Plus de 250, lancés à chaque demande de fusion" },
+  ],
+  readMore: "Pour en savoir plus (en anglais)",
+  sections: [
+    {
+      id: "plan",
+      heading: "Le plan",
+      paragraphs: [
+        "Avant d’écrire du code, j’ai rédigé un plan de travail : 49 tâches en quatre étapes, chacune avec ses dépendances et ses critères de fin. Les premières tâches étaient des décisions, pas du code : la licence, les technologies, le modèle de contenu, les langues, la direction visuelle et l’hébergement.",
+        "Chaque décision qui avait une vraie solution de rechange a fait l’objet d’une courte note : le contexte, les options, le choix et ses conséquences. Chaque tâche est ensuite devenue une demande de fusion, avec une liste de vérification pour les largeurs d’écran, les deux langues, l’accessibilité et les données privées.",
+      ],
+      links: [
+        { label: "Le plan de travail", path: "blob/main/docs/issue-plan.md" },
+        { label: "Les notes de décision", path: "tree/main/docs/decisions" },
+        { label: "La façon de travailler", path: "blob/main/docs/workflow.md" },
+      ],
+    },
+    {
+      id: "architecture",
+      heading: "L’architecture",
+      paragraphs: [
+        "Une seule application Next.js, avec l’App Router. Les composants serveur lisent le contenu par une petite couche de données, et chaque page publique est statique : elle est servie à partir d’un cache en mémoire, alors un visiteur n’attend jamais la base de données.",
+        "Les études de cas, leurs images et le CV sont dans SQLite, par Drizzle. Le reste, comme le texte de la page À propos, est dans le code. Quand le contenu change, une route protégée rafraîchit seulement les pages qui l’utilisent. Chaque entrée est validée avec zod, et le code serveur ne peut pas être importé par le navigateur.",
+      ],
+      links: [
+        {
+          label: "Décision : architecture et technologies",
+          path: "blob/main/docs/decisions/0002-architecture-and-stack.md",
+        },
+        {
+          label: "Cache et rafraîchissements",
+          path: "blob/main/docs/caching.md",
+        },
+        { label: "Sécurité du serveur", path: "blob/main/docs/security.md" },
+      ],
+    },
+    {
+      id: "decisions",
+      heading: "Les décisions qui l’ont façonné",
+      paragraphs: [
+        "Le code est ouvert sous licence MIT, et le contenu est protégé, tous droits réservés. Le site tourne sur Fly.io à Toronto, la seule région au Canada, sur une machine qui ne s’endort jamais, pour quelques dollars par mois.",
+        "Chaque langue a sa propre adresse, /en et /fr. Quand un texte français manque, seul ce texte s’affiche en anglais, avec un avis et la bonne langue indiquée aux lecteurs d’écran. Le design est parti d’une maquette, traduite en règles : polices, couleurs au contraste mesuré, espacements et mouvement.",
+      ],
+      links: [
+        {
+          label: "Décision : licence",
+          path: "blob/main/docs/decisions/0001-licence.md",
+        },
+        {
+          label: "Décision : langues",
+          path: "blob/main/docs/decisions/0004-languages-and-i18n.md",
+        },
+        {
+          label: "Décision : hébergement et domaine",
+          path: "blob/main/docs/decisions/0006-hosting-and-domain.md",
+        },
+        {
+          label: "Les règles de design",
+          path: "blob/main/docs/design-brief.md",
+        },
+      ],
+    },
+    {
+      id: "changes",
+      heading: "Ce qui a changé en cours de route",
+      paragraphs: [
+        "Tous les textes devaient vivre dans la base de données, en Markdown. En construisant la page d’accueil, j’ai vu que seules les études de cas changent et s’ajoutent. Le reste est passé dans le code, et tous les textes sont devenus du texte brut, sans Markdown à afficher ni à sécuriser.",
+        "Chaque demande de fusion devait avoir son propre site d’aperçu. Un seul site protégé par mot de passe, déployé à partir de main, a suffi jusqu’au lancement. L’image Docker lance aussi next start plutôt que la version standalone, qui laissait de côté le pilote SQLite natif.",
+        "Les mesures ont changé de plus petites choses. La police mono n’est plus préchargée, parce qu’elle retardait le titre, et le mouvement a été ajusté jusqu’à ce que les scores tiennent.",
+      ],
+      links: [
+        {
+          label: "Décision : texte brut, études de cas seulement",
+          path: "blob/main/docs/decisions/0008-plain-text-and-case-studies-only.md",
+        },
+        {
+          label: "Décision : un seul site jusqu’au lancement",
+          path: "blob/main/docs/decisions/0007-single-site-until-public.md",
+        },
+        { label: "Demande de fusion : performance", path: "pull/91" },
+        { label: "Demande de fusion : mouvement", path: "pull/93" },
+      ],
+    },
+    {
+      id: "new",
+      heading: "Ce qui était nouveau pour moi",
+      paragraphs: [
+        "Côté interface, mon expérience professionnelle est en Vue.js et en Angular, avec Java, PHP et SQL côté serveur. React et Next.js étaient nouveaux pour moi, et c’est avec ce site que je les ai appris : les composants serveur, les actions serveur, le cache et ses étiquettes, et les transitions entre les pages.",
+        "Drizzle, Fly.io et Tailwind CSS étaient nouveaux aussi. Ce que je savais déjà m’a servi : planifier avant de coder, noter les décisions, tester et vérifier l’accessibilité en chemin.",
+      ],
+      links: [
+        {
+          label: "Demande de fusion : cache et rafraîchissements",
+          path: "pull/78",
+        },
+        { label: "Demande de fusion : accessibilité", path: "pull/90" },
+        {
+          label: "Toutes les demandes de fusion",
+          path: "pulls?q=is%3Apr+is%3Amerged",
+        },
+      ],
+    },
+  ],
 };

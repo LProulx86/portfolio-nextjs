@@ -29,7 +29,7 @@ Next.js draws them with `next/og`, in Instrument Serif and IBM Plex Mono. The TT
 | File | Address | What it draws |
 | --- | --- | --- |
 | `src/app/[locale]/share.png/route.tsx` | `/en/share.png`, `/fr/share.png` | The default share image, for the home page and any page without its own: my name, what I do and where, 1200 × 630 |
-| `src/app/[locale]/work/share.png/route.tsx`, `src/app/[locale]/about/share.png/route.tsx` | `/en/work/share.png`, `/fr/about/share.png` and so on | The share image of the work and about pages: where I am, the title of the page and my name |
+| `src/app/[locale]/work/share.png/route.tsx`, `src/app/[locale]/about/share.png/route.tsx`, `src/app/[locale]/how-its-built/share.png/route.tsx` | `/en/work/share.png`, `/fr/how-its-built/share.png` and so on | The share image of the work, about and "how this site is built" pages: where I am, the title of the page and my name |
 | `src/app/[locale]/work/[slug]/share.png/route.tsx` | `/en/work/brio/share.png` and so on | The share image of a case study: its place in the list, its title and my name |
 | `src/app/icon.tsx` | `/icon` | The favicon: the LP monogram, 48 × 48 |
 | `src/app/apple-icon.tsx` | `/apple-icon` | The iPhone home screen icon, 180 × 180 |

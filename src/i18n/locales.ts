@@ -3,8 +3,11 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
 
+/** The path of the page that tells how the site is built. */
+export const BUILDING_PATH = "/how-its-built";
+
 /** The public pages other than case studies, without their language. */
-export const PUBLIC_PAGES = ["", "/work", "/about"];
+export const PUBLIC_PAGES = ["", "/work", "/about", BUILDING_PATH];
 
 /** The name of each language, in that language. */
 export const LANGUAGE_NAMES: Record<Locale, string> = {
