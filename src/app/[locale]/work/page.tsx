@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/layout/page-transition";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { CaseStudyList } from "@/components/case-study/list";
@@ -33,7 +34,7 @@ export default async function Work() {
   const work = await getTranslations("work");
   const caseStudies = await listCaseStudies(locale);
   return (
-    <>
+    <PageTransition>
       <PageIntro title={navigation("work")} text={work("intro")} />
       <section className="page-container pb-12 lg:pb-18">
         <CaseStudyList
@@ -42,6 +43,6 @@ export default async function Work() {
           titleTag="h2"
         />
       </section>
-    </>
+    </PageTransition>
   );
 }

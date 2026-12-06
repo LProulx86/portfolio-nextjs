@@ -65,6 +65,8 @@
   --duration-fast: 150ms;
   --duration-base: 250ms;
   --duration-slow: 400ms;
+  --duration-unroll: 900ms;
+  --duration-roll: 600ms;
 }
 
 @layer base {
@@ -120,6 +122,190 @@
 
 @utility color-change {
   transition: color var(--duration-fast) var(--ease-in-out);
+}
+
+@utility move-change {
+  transition: translate var(--duration-fast) var(--ease-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 -16px;
+  }
+
+  to {
+    clip-path: inset(0);
+    translate: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 8px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes roll-out {
+  to {
+    translate: var(--roll-to);
+  }
+}
+
+@keyframes roll-in {
+  from {
+    translate: var(--roll-from);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: rise var(--duration-slow) var(--ease-out) both;
+    }
+
+    .arrive {
+      animation: arrive var(--duration-slow) var(--ease-out) both;
+    }
+
+    .unroll-list > li {
+      animation: unroll var(--duration-unroll) var(--ease-in-out) 50ms backwards;
+    }
+
+    .unroll-list > li:nth-child(2) {
+      animation-delay: 300ms;
+    }
+
+    .unroll-list > li:nth-child(3) {
+      animation-delay: 550ms;
+    }
+
+    .unroll-list > li:nth-child(4) {
+      animation-delay: 800ms;
+    }
+
+    .unroll-list > li:nth-child(5) {
+      animation-delay: 1050ms;
+    }
+
+    .unroll-list > li:nth-child(n + 6) {
+      animation-delay: 1300ms;
+    }
+
+    ::view-transition-old(.page-fade) {
+      animation: fade-out var(--duration-fast) var(--ease-in-out) both;
+    }
+
+    ::view-transition-new(.page-fade) {
+      animation: fade-in var(--duration-base) var(--ease-out) both;
+    }
+
+    ::view-transition-old(.slide-next),
+    ::view-transition-old(.slide-previous) {
+      animation: roll-out var(--duration-roll) var(--ease-in-out) both;
+    }
+
+    ::view-transition-new(.slide-next),
+    ::view-transition-new(.slide-previous) {
+      animation: roll-in var(--duration-roll) var(--ease-in-out) both;
+    }
+
+    ::view-transition-old(.slide-next),
+    ::view-transition-new(.slide-next) {
+      --roll-from: -100vw;
+      --roll-to: 100vw;
+    }
+
+    ::view-transition-old(.slide-previous),
+    ::view-transition-new(.slide-previous) {
+      --roll-from: 100vw;
+      --roll-to: -100vw;
+    }
+
+    :root:active-view-transition-type(to-next, to-previous) {
+      &::view-transition-old(neighbour-to-next),
+      &::view-transition-old(neighbour-to-previous) {
+        animation: roll-out var(--duration-roll) var(--ease-in-out) both;
+      }
+
+      &::view-transition-new(neighbour-to-next),
+      &::view-transition-new(neighbour-to-previous) {
+        animation: roll-in var(--duration-roll) var(--ease-in-out) both;
+      }
+    }
+
+    :root:active-view-transition-type(to-next) {
+      &::view-transition-old(neighbour-to-next),
+      &::view-transition-old(neighbour-to-previous),
+      &::view-transition-new(neighbour-to-next),
+      &::view-transition-new(neighbour-to-previous) {
+        --roll-from: -100vw;
+        --roll-to: 100vw;
+      }
+    }
+
+    :root:active-view-transition-type(to-previous) {
+      &::view-transition-old(neighbour-to-next),
+      &::view-transition-old(neighbour-to-previous),
+      &::view-transition-new(neighbour-to-next),
+      &::view-transition-new(neighbour-to-previous) {
+        --roll-from: 100vw;
+        --roll-to: -100vw;
+      }
+    }
+  }
+
+  :root:active-view-transition-type(to-next, to-previous) {
+    &::view-transition-group(case-study-neighbours),
+    &::view-transition-new(case-study-neighbours) {
+      animation: none;
+    }
+
+    &::view-transition-old(case-study-neighbours) {
+      display: none;
+    }
+
+    &::view-transition-group(neighbour-to-next),
+    &::view-transition-group(neighbour-to-previous) {
+      animation: none;
+      z-index: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(*),
+    ::view-transition-new(*),
+    ::view-transition-group(*) {
+      animation: none;
+    }
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
 }
 
 @layer components {

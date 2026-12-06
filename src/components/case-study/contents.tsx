@@ -88,6 +88,38 @@ function useCurrentSection(ids: string[]) {
   return { current, choose };
 }
 
+/** Where the current link sits in the contents, in pixels. */
+type IndicatorPlace = { top: number; height: number };
+
+/**
+ * Follows where the link of the current section sits, so a bar can move to it.
+ * @param current The id of the current section.
+ * @returns The ref of the navigation, and the place of the current link, or
+ * null before it is measured.
+ */
+function useIndicatorPlace(current: string | undefined) {
+  const navigation = useRef<HTMLElement>(null);
+  const [place, setPlace] = useState<IndicatorPlace | null>(null);
+
+  useEffect(() => {
+    /** Measures the link of the current section. */
+    function measure() {
+      const link =
+        navigation.current?.querySelector<HTMLElement>("[aria-current]");
+      setPlace(
+        link ? { top: link.offsetTop, height: link.offsetHeight } : null,
+      );
+    }
+
+    measure();
+    document.fonts.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [current]);
+
+  return { navigation, place };
+}
+
 /**
  * Renders the contents of a case study: a column on desktop, a row of pills
  * that scrolls sideways on a phone. The links work without JavaScript, which
@@ -105,6 +137,7 @@ export function CaseStudyContents({
   sections: ContentsSection[];
 }) {
   const { current, choose } = useCurrentSection(sections.map(({ id }) => id));
+  const { navigation, place } = useIndicatorPlace(current);
 
   /**
    * Marks the section of a clicked link as the current one.
@@ -115,7 +148,7 @@ export function CaseStudyContents({
   }
 
   return (
-    <nav aria-label={label}>
+    <nav ref={navigation} aria-label={label} className="relative">
       <ul className="flex gap-2 overflow-x-auto pb-1 font-mono text-label-sm lg:flex-col lg:gap-1 lg:overflow-visible lg:text-label">
         {sections.map(({ id, title }) => {
           const isCurrent = id === current;
@@ -125,24 +158,25 @@ export function CaseStudyContents({
                 href={`#${id}`}
                 onClick={chooseLinkSection}
                 aria-current={isCurrent ? "location" : undefined}
-                className={`touch-target rounded-full border px-3 whitespace-nowrap color-change hover:text-accent lg:rounded-none lg:border-0 lg:px-0 lg:pointer-fine:min-h-8 ${
+                className={`touch-target rounded-full border px-3 whitespace-nowrap color-change hover:text-accent lg:rounded-none lg:border-0 lg:px-0 lg:pl-4 lg:pointer-fine:min-h-8 ${
                   isCurrent
                     ? "border-accent text-accent"
                     : "border-border text-text-muted"
                 }`}
               >
-                <span
-                  aria-hidden="true"
-                  className={isCurrent ? "hidden lg:inline" : "hidden"}
-                >
-                  →&nbsp;
-                </span>
                 {title}
               </a>
             </li>
           );
         })}
       </ul>
+      {place && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 hidden w-0.5 bg-accent transition-[translate] duration-(--duration-base) ease-out motion-reduce:transition-none lg:block"
+          style={{ translate: `0 ${place.top}px`, height: place.height }}
+        />
+      )}
     </nav>
   );
 }

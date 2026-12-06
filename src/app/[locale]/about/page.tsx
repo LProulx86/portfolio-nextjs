@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/layout/page-transition";
 import type { Metadata } from "next";
 import { getMessages, getTranslations } from "next-intl/server";
 import { SkillGroups } from "@/components/about/skill-groups";
@@ -34,7 +35,7 @@ export default async function About() {
   const translate = await getTranslations("about");
   const { about } = await getMessages();
   return (
-    <>
+    <PageTransition>
       <PageIntro title={navigation("about")} text={translate("lead")}>
         <div className="flex max-w-reading flex-col gap-4 text-body">
           {about.paragraphs.map((paragraph, index) => (
@@ -49,6 +50,6 @@ export default async function About() {
         <SectionHeading id={SKILLS_ID} label={translate("skills")} />
         <SkillGroups groups={about.skillGroups} />
       </section>
-    </>
+    </PageTransition>
   );
 }
