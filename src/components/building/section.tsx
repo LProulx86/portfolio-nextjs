@@ -52,6 +52,7 @@ export function BuildingSection({
           <li key={path}>
             <OutboundLink
               href={`${PROFILE.sourceUrl}/${path}`}
+              hrefLang="en"
               className="touch-target font-mono text-label text-accent color-change hover:text-text lg:pointer-fine:min-h-0 lg:pointer-fine:py-1"
             >
               {label}

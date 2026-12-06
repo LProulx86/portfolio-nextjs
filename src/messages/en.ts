@@ -173,8 +173,11 @@ export const building = {
   title: "How this site is built",
   lead: "I planned and built this site on my own in about four weeks, part-time. This page tells how: the plan, the architecture, the decisions, what changed along the way, and what was new to me.",
   glance: "At a glance",
+  stack: {
+    label: "Stack",
+    value: "Next.js {next}, React {react}, TypeScript, Tailwind CSS",
+  },
   facts: [
-    { label: "Stack", value: "Next.js 16, React 19, TypeScript, Tailwind CSS" },
     { label: "Data", value: "SQLite and Drizzle, on Fly.io in Toronto" },
     { label: "Languages", value: "English and French, on every page" },
     {

@@ -178,11 +178,11 @@ export const building: typeof english.building = {
   title: "Comment ce site est construit",
   lead: "J’ai planifié et construit ce site seul en environ quatre semaines à temps partiel. Cette page raconte comment : le plan, l’architecture, les décisions, ce qui a changé en chemin et ce qui était nouveau pour moi.",
   glance: "En un coup d’œil",
+  stack: {
+    label: "Technologies",
+    value: "Next.js {next}, React {react}, TypeScript, Tailwind CSS",
+  },
   facts: [
-    {
-      label: "Technologies",
-      value: "Next.js 16, React 19, TypeScript, Tailwind CSS",
-    },
     { label: "Données", value: "SQLite et Drizzle, sur Fly.io à Toronto" },
     { label: "Langues", value: "Anglais et français, sur chaque page" },
     {

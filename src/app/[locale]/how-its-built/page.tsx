@@ -8,6 +8,7 @@ import { BUILDING_PATH } from "@/i18n/locales";
 import { pageMetadata } from "@/i18n/page-metadata";
 import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
+import { STACK_VERSIONS } from "@/stack-versions";
 
 /**
  * Gives the title and the description of the page that tells how the site is
@@ -35,7 +36,16 @@ export default async function HowItsBuilt() {
   return (
     <PageTransition>
       <PageIntro title={translate("title")} text={translate("lead")}>
-        <BuildingFacts label={translate("glance")} facts={building.facts} />
+        <BuildingFacts
+          label={translate("glance")}
+          facts={[
+            {
+              label: translate("stack.label"),
+              value: translate("stack.value", STACK_VERSIONS),
+            },
+            ...building.facts,
+          ]}
+        />
       </PageIntro>
       <div className="page-container flex flex-col gap-12 pb-12 lg:gap-16 lg:pb-18">
         {building.sections.map((section) => (
