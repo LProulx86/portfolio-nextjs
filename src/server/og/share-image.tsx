@@ -7,21 +7,37 @@ import * as english from "@/messages/en";
 import * as french from "@/messages/fr";
 import { PROFILE } from "@/profile";
 import { BRAND_COLOURS, brandFonts } from "./brand";
+import { pngResponse } from "./png-response";
 
-const HOME_MESSAGES = { en: english.home, fr: french.home };
+const MESSAGES = { en: english, fr: french };
+
+/** The longest title drawn at the large size, in characters. */
+const LONG_TITLE = 48;
+
+type ShareCard = {
+  eyebrow: string;
+  headline: string;
+  headlineSize: number;
+  byline: string;
+  bylineSize: number;
+};
 
 /**
- * Draws the image shown when a page of the site is shared: my name, what I do
- * and where I am.
- * @param locale The language of the texts.
+ * Gives the texts of a language, for a route that has no request language.
+ * @param locale The language.
+ * @returns The translator of every message.
+ */
+export function shareTranslator(locale: Locale) {
+  return createTranslator({ locale, messages: MESSAGES[locale] });
+}
+
+/**
+ * Draws a share image: a small line on top, then a headline and a byline at
+ * the bottom, on the white of the site.
+ * @param card The texts and their sizes.
  * @returns The PNG image.
  */
-export async function shareImage(locale: Locale): Promise<ImageResponse> {
-  const translate = createTranslator({
-    locale,
-    messages: { home: HOME_MESSAGES[locale] },
-    namespace: "home",
-  });
+async function drawShareCard(card: ShareCard): Promise<ImageResponse> {
   return new ImageResponse(
     <div
       style={{
@@ -44,31 +60,96 @@ export async function shareImage(locale: Locale): Promise<ImageResponse> {
           color: BRAND_COLOURS.muted,
         }}
       >
-        {translate("location", { location: PROFILE.location })}
+        {card.eyebrow}
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div
           style={{
             fontFamily: "Instrument Serif",
-            fontSize: 150,
-            lineHeight: 1,
+            fontSize: card.headlineSize,
+            lineHeight: 1.02,
             color: BRAND_COLOURS.text,
           }}
         >
-          {PROFILE.name}
+          {card.headline}
         </div>
         <div
           style={{
+            marginTop: 16,
             fontFamily: "Instrument Serif",
-            fontSize: 84,
+            fontSize: card.bylineSize,
             lineHeight: 1.1,
             color: BRAND_COLOURS.accent,
           }}
         >
-          {translate("metaTitle")}
+          {card.byline}
         </div>
       </div>
     </div>,
     { ...SHARE_IMAGE_SIZE, fonts: await brandFonts() },
   );
+}
+
+/**
+ * Serves the default share image: my name, what I do and where I am.
+ * @param locale The language of the texts.
+ * @returns The PNG.
+ */
+export function defaultShareImage(locale: Locale): Promise<Response> {
+  const translate = shareTranslator(locale);
+  return pngResponse(`share-${locale}`, () =>
+    drawShareCard({
+      eyebrow: translate("home.location", { location: PROFILE.location }),
+      headline: PROFILE.name,
+      headlineSize: 150,
+      byline: translate("home.metaTitle"),
+      bylineSize: 84,
+    }),
+  );
+}
+
+/** The pages whose share image is their name in the navigation. */
+export type ShareSection = "work" | "about";
+
+/**
+ * Serves the share image of one page: a small line, its title and my name.
+ * @param page The texts of the page.
+ * @param page.eyebrow The small line on top.
+ * @param page.title The title of the page.
+ * @returns The PNG.
+ */
+export function pageShareImage({
+  eyebrow,
+  title,
+}: {
+  eyebrow: string;
+  title: string;
+}): Promise<Response> {
+  return pngResponse(JSON.stringify(["page", eyebrow, title]), () =>
+    drawShareCard({
+      eyebrow,
+      headline: title,
+      headlineSize: title.length > LONG_TITLE ? 84 : 108,
+      byline: PROFILE.name,
+      bylineSize: 56,
+    }),
+  );
+}
+
+/**
+ * Serves the share image of a page named in the navigation: where I am, its
+ * name and my name.
+ * @param locale The language of the texts.
+ * @param section The page.
+ * @returns The PNG.
+ */
+export function sectionShareImage(
+  locale: Locale,
+  section: ShareSection,
+): Promise<Response> {
+  const translate = shareTranslator(locale);
+  return pageShareImage({
+    eyebrow: translate("home.location", { location: PROFILE.location }),
+    title: translate(`navigation.${section}`),
+  });
 }

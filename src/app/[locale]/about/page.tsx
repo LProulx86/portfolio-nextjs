@@ -22,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
     path: "/about",
     title: `${navigation("about")} · ${PROFILE.name}`,
     description: about("lead"),
+    ownShareImage: true,
   });
 }
 

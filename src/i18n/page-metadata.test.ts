@@ -40,9 +40,22 @@ describe("pageMetadata", () => {
     expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
   });
 
-  it("shares the image of its language", () => {
+  it("falls back to the default image of its language", () => {
     expect(metadata.openGraph?.images).toEqual([
       expect.objectContaining({ url: "/fr/share.png", width: 1200 }),
     ]);
+  });
+
+  it("shares its own image, described by its title, when it has one", () => {
+    const own = pageMetadata({
+      locale: "fr",
+      path: "/work/brio",
+      title: "Brio",
+      description: "Une description.",
+      ownShareImage: true,
+    });
+    const image = { url: "/fr/work/brio/share.png", alt: "Brio" };
+    expect(own.openGraph?.images).toEqual([expect.objectContaining(image)]);
+    expect(own.twitter?.images).toEqual([expect.objectContaining(image)]);
   });
 });

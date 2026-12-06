@@ -18,7 +18,7 @@ Every public page describes itself to search engines and to the apps where a lin
 - its translated title and description, from the messages or from the case study in the database;
 - its canonical address, in its own language;
 - its language links: `en`, `fr`, and `x-default`, the path without a language, which sends the visitor to the language of their browser;
-- its Open Graph and Twitter tags, with a large card and the share image of its language.
+- its Open Graph and Twitter tags, with a large card and its share image. With `ownShareImage`, the page links to `share.png` under its own path; otherwise it links to the default image of its language.
 
 **A new public page calls `pageMetadata`**, and is added to `PUBLIC_PAGES` in `src/i18n/locales.ts`, which the sitemap and the refresh both read.
 
@@ -28,11 +28,13 @@ Next.js draws them with `next/og`, in Instrument Serif and IBM Plex Mono. The TT
 
 | File | Address | What it draws |
 | --- | --- | --- |
-| `src/app/[locale]/share.png/route.tsx` | `/en/share.png`, `/fr/share.png` | The share image of every page: my name, what I do and where, 1200 × 630 |
+| `src/app/[locale]/share.png/route.tsx` | `/en/share.png`, `/fr/share.png` | The default share image, for the home page and any page without its own: my name, what I do and where, 1200 × 630 |
+| `src/app/[locale]/work/share.png/route.tsx`, `src/app/[locale]/about/share.png/route.tsx` | `/en/work/share.png`, `/fr/about/share.png` and so on | The share image of the work and about pages: where I am, the title of the page and my name |
+| `src/app/[locale]/work/[slug]/share.png/route.tsx` | `/en/work/brio/share.png` and so on | The share image of a case study: its place in the list, its title and my name |
 | `src/app/icon.tsx` | `/icon` | The favicon: the LP monogram, 48 × 48 |
 | `src/app/apple-icon.tsx` | `/apple-icon` | The iPhone home screen icon, 180 × 180 |
 
-Each image is drawn once per server, kept in memory, and cached for a day by the browser (`src/server/og/png-response.ts`). The share image is a plain route rather than an `opengraph-image` file: that file only reaches the pages of its own folder, and its route cannot read the language through `next-intl`. An image per page comes later (issue #46).
+Each image is drawn once per server, kept in memory, and cached for a day by the browser (`src/server/og/png-response.ts`). The share images are plain routes rather than `opengraph-image` files: such a file cannot read the language through `next-intl`. A case study image is kept under its title and its place in the list, so a refreshed title gets a new drawing. All of them share one layout, in `src/server/og/share-image.tsx`.
 
 ## Sitemap, robots and Person data
 
