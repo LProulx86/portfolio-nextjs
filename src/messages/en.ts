@@ -92,7 +92,7 @@ export const about = {
   paragraphs: [
     "I’m a lead developer at Ciao, a consulting firm, where I worked on Brio for Université Laval and led a project with a team of 3 to 5 developers. Before that, I rebuilt the administration interfaces of Praxar, a learning platform, and spent two years at nventive on mobile and web apps in C# and .NET, including an open-source map module.",
     "I own a feature from analysis to the production release. I work it out with designers, product owners and the people who will use it, build it across the stack, test it, and write the documentation. A background in photography shows in how I look at layout.",
-    "This site is my Next.js work: I built it on my own to show my past projects, in English and in French. My professional front-end work is in Vue.js and Angular.",
+    "This site is my Next.js work: I built it with Claude Code as my coding assistant, to show my past projects, in English and in French. My professional front-end work is in Vue.js and Angular.",
   ],
   buildingLink: "Read how it is built.",
   skills: "Skills",
@@ -171,7 +171,7 @@ export const error = {
 
 export const building = {
   title: "How this site is built",
-  lead: "I planned and built this site on my own in about four weeks, part-time. This page tells how: the plan, the architecture, the decisions, what changed along the way, and what was new to me.",
+  lead: "I planned and built this site in about four weeks, part-time, with an AI coding assistant. This page tells how: the plan, the architecture, the decisions, what changed along the way, what was new to me, and how I worked with the assistant.",
   glance: "At a glance",
   stack: {
     label: "Stack",
@@ -276,6 +276,18 @@ export const building = {
         { label: "Pull request: cache and refreshes", path: "pull/78" },
         { label: "Pull request: accessibility", path: "pull/90" },
         { label: "Every pull request", path: "pulls?q=is%3Apr+is%3Amerged" },
+      ],
+    },
+    {
+      id: "ai",
+      heading: "Working with an AI assistant",
+      paragraphs: [
+        "I used Claude Code every day, as a coding assistant. I set the plan, made the decisions and wrote the content and design rules. It drafted the code, the tests and the docs from them, one issue at a time.",
+        "I own what was merged. Every change went through lint, types, tests and a build, then a code review before its pull request. I checked the pages myself in the browser, measured them with Lighthouse and axe, and sent back what did not hold up, such as an animation that felt jerky or a title cut off during a transition. I can explain and debug every part of the site.",
+      ],
+      links: [
+        { label: "Pull request: share images", path: "pull/94" },
+        { label: "The workflow", path: "blob/main/docs/workflow.md" },
       ],
     },
   ],
