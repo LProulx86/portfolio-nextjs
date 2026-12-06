@@ -100,7 +100,7 @@ src/server/db/       Drizzle schema and database client
 src/server/content/  server-only content reads, validated with zod
 src/server/import/   the content import
 src/server/refresh/  page refreshes and the warm-up, see docs/caching.md
-src/server/og/       the generated share image and icons
+src/server/og/       the generated share images and icons
 src/server/llms/     llms.txt
 src/server/security/ security headers and request IDs
 src/i18n/            languages, browser language, date and number formats

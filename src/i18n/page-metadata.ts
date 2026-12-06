@@ -16,6 +16,7 @@ type PageDetails = {
   path: string;
   title: string;
   description: string;
+  ownShareImage?: boolean;
 };
 
 /**
@@ -41,19 +42,22 @@ export function languageAlternates(path: string): Record<string, string> {
  * @param page.path The path without its language, such as "/work" or "".
  * @param page.title The title.
  * @param page.description The description.
- * @returns The metadata, with the share image of the language.
+ * @param page.ownShareImage Whether the page has a share image of its own,
+ * rather than the default one of its language.
+ * @returns The metadata, with the share image of the page.
  */
 export function pageMetadata({
   locale,
   path,
   title,
   description,
+  ownShareImage = false,
 }: PageDetails): Metadata {
   const url = `/${locale}${path}`;
   const image = {
-    url: `/${locale}/share.png`,
+    url: ownShareImage ? `${url}/share.png` : `/${locale}/share.png`,
     ...SHARE_IMAGE_SIZE,
-    alt: PROFILE.name,
+    alt: ownShareImage ? title : PROFILE.name,
   };
   return {
     title,

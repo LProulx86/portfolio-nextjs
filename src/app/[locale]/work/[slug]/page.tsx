@@ -64,6 +64,7 @@ export async function generateMetadata({
     path: `/work/${slug}`,
     title: `${study.title} · ${PROFILE.name}`,
     description: study.metaDescription,
+    ownShareImage: true,
   });
 }
 

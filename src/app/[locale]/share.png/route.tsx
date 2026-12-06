@@ -1,10 +1,9 @@
 import { isLocale } from "@/i18n/locales";
-import { pngResponse } from "@/server/og/png-response";
-import { shareImage } from "@/server/og/share-image";
+import { defaultShareImage } from "@/server/og/share-image";
 
 /**
- * Serves the share image of a language, the one every page links to in its
- * Open Graph and Twitter tags.
+ * Serves the default share image of a language, for the pages that have none
+ * of their own.
  * @param _request The incoming request.
  * @param context The route context.
  * @param context.params The language from the URL.
@@ -16,5 +15,5 @@ export async function GET(
 ) {
   const { locale } = await params;
   if (!isLocale(locale)) return new Response("Not found.", { status: 404 });
-  return pngResponse(`share-${locale}`, () => shareImage(locale));
+  return defaultShareImage(locale);
 }
