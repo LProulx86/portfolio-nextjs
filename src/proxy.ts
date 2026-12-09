@@ -3,6 +3,7 @@ import { isLocale } from "@/i18n/locales";
 import { preferredLocale } from "@/i18n/preferred-locale";
 import { credentialsFromEnv, isAuthorized } from "@/server/basic-auth";
 import { REQUEST_ID_HEADER, requestIdFrom } from "@/server/security/request";
+import { countVisit } from "@/server/stats/count";
 
 /** The paths the site password does not cover. */
 const OPEN_PATHS = ["/api/health", "/api/refresh"];
@@ -105,13 +106,14 @@ function passOn(request: NextRequest, requestId: string): NextResponse {
 function respond(request: NextRequest, requestId: string): NextResponse {
   if (!passesPassword(request)) return askPassword();
   if (needsLocale(request.nextUrl.pathname)) return redirectToLocale(request);
+  void countVisit(request);
   return passOn(request, requestId);
 }
 
 /**
  * Gives every request an ID in the x-request-id header of the request and of
  * the response, asks for the site password on every path but the open ones,
- * and adds the language to a path that has none.
+ * adds the language to a path that has none, and counts the visits.
  * @param request The incoming request.
  * @returns The request passed on, a redirect, or a 401 asking for the password.
  */

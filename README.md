@@ -101,13 +101,14 @@ src/server/content/  server-only content reads, validated with zod
 src/server/import/   the content import
 src/server/refresh/  page refreshes and the warm-up, see docs/caching.md
 src/server/og/       the generated share images and icons
+src/server/stats/    the visit counter and its report
 src/server/llms/     llms.txt
 src/server/security/ security headers and request IDs
 src/i18n/            languages, browser language, date and number formats
 src/messages/        interface strings, English and French
 drizzle/             generated SQL migrations
 scripts/             content import and deploy, checks, fake sample content
-docs/                issue plan, decision records, content, caching, SEO, security, accessibility, performance, motion, launch, release notes
+docs/                issue plan, decision records, content, caching, SEO, security, accessibility, performance, motion, analytics, launch, release notes
 .github/             issue and pull request templates, workflows
 ```
 
@@ -142,6 +143,7 @@ The database starts empty. Run `pnpm content:sample` to fill it with fake sample
 | `pnpm content:sample` | Loads the fake sample content into the local database |
 | `pnpm content:import` | Imports the content folder named by `CONTENT_DIR`, see [content import](docs/content-import.md). Add `--dry-run` to see what would change |
 | `pnpm content:deploy` | Imports the content folder into production on Fly, after a dry run and a confirmation |
+| `pnpm stats` | Prints the visits of the last 30 days in production, see [analytics](docs/analytics.md) |
 | `pnpm content:measure` | Times every content read against the local database |
 | `pnpm a11y:check` | Runs axe on every page of a running server, see [accessibility](docs/accessibility.md) |
 

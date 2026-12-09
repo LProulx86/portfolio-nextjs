@@ -17,7 +17,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 FROM builder-base AS build
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm build && pnpm content:build
+RUN pnpm build && pnpm content:build && pnpm stats:build
 
 # Production dependencies only, for the final image.
 FROM builder-base AS prod-deps
@@ -39,7 +39,8 @@ COPY src/server/security/headers.ts ./src/server/security/headers.ts
 COPY assets/fonts ./assets/fonts
 # The app applies these migrations when it starts (src/instrumentation.ts).
 COPY drizzle ./drizzle
-# The content import script, run with fly ssh console (docs/content-import.md).
+# The content import and visit report scripts, run with fly ssh console
+# (docs/content-import.md, docs/analytics.md).
 COPY --from=build /app/dist ./dist
 USER node
 EXPOSE 3000

@@ -68,8 +68,10 @@ origin, so HTTPS pages already load everything over HTTPS, and the directive
 would break a production build served over plain HTTP, such as the Docker
 image opened from another device. The risk of `'unsafe-inline'` stays low because the site renders no
 HTML written by visitors, renders every text as plain text, and loads no third
-party script. Adding an outside service (analytics, fonts, embeds) means
-adding its origin here.
+party script. The visit counter is a script of the site that posts to
+`/api/visit` on the same origin, so it needs no change here
+(docs/analytics.md). Adding an outside service (fonts, embeds) means adding
+its origin here.
 
 The images under `/media` get a stricter policy, `default-src 'none'; style-src 'unsafe-inline'; sandbox`,
 so an SVG opened on its own runs no script and loads nothing. A second rule in

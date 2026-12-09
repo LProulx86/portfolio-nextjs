@@ -19,6 +19,7 @@ export const footer = {
   linkedin: "LinkedIn",
   email: "Email",
   building: "How this site is built",
+  privacy: "Privacy",
   source: "Source code on GitHub",
   code: "Code MIT",
   content: "content all rights reserved",
@@ -288,6 +289,36 @@ export const building = {
       links: [
         { label: "Pull request: share images", path: "pull/94" },
         { label: "The workflow", path: "blob/main/docs/workflow.md" },
+      ],
+    },
+  ],
+};
+
+export const privacy = {
+  title: "Privacy",
+  lead: "This site counts its visits on its own server. It sets no cookies, uses no outside service, and its only script for this is its own.",
+  sections: [
+    {
+      id: "counted",
+      heading: "What is counted",
+      paragraphs: [
+        "Each time a page is opened, the CV is downloaded, or a service such as LinkedIn or Slack shows a preview of a link to the site, the server saves the time, the address of the page, and the name of the site you came from, such as linkedin.com, when your browser shares it.",
+        "A small script of the site sends the address of each page you open, with a random number that your browser keeps until you close the tab. This number only puts the pages of one visit in order: it is not linked to you, and a new tab gets a new one.",
+        "The site does not save your IP address, your browser, your device or anything else that could identify you. Search engines and other robots are not counted.",
+      ],
+    },
+    {
+      id: "kept",
+      heading: "How long it is kept",
+      paragraphs: [
+        "Each visit is deleted after 90 days. The numbers stay on the server of the site, in Toronto, and only I read them.",
+      ],
+    },
+    {
+      id: "why",
+      heading: "Why",
+      paragraphs: [
+        "To know which pages are read, and whether the site is visited after I share a link to it.",
       ],
     },
   ],

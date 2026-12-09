@@ -3,6 +3,7 @@ import {
   type AnySQLiteColumn,
   blob,
   check,
+  index,
   integer,
   primaryKey,
   sqliteTable,
@@ -10,6 +11,7 @@ import {
   unique,
 } from "drizzle-orm/sqlite-core";
 import { LOCALES } from "../../i18n/locales";
+import { TAB_ID_LENGTH } from "../../visit-beacon";
 
 export { LOCALES };
 export const STATUSES = ["draft", "published"] as const;
@@ -29,6 +31,8 @@ export const ASSET_MIME_TYPES = [
   "image/webp",
 ] as const;
 export const DOCUMENT_KINDS = ["cv"] as const;
+/** What a visit asked for: a page, the CV, or the share image of a link preview. */
+export const VISIT_KINDS = ["page", "cv", "preview"] as const;
 
 export const MAX_ASSET_BYTES = 1024 * 1024;
 export const MAX_ASSET_SIDE = 4000;
@@ -290,5 +294,29 @@ export const document = sqliteTable(
       sql`${table.byteSize} = length(${table.data}) and ${table.byteSize} between 1 and ${sql.raw(String(MAX_DOCUMENT_BYTES))}`,
     ),
     check("document_sha256", isSha256(table.sha256)),
+  ],
+);
+
+export const visit = sqliteTable(
+  "visit",
+  {
+    id: integer("id").primaryKey(),
+    visitedAt: integer("visited_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    kind: text("kind", { enum: VISIT_KINDS }).notNull(),
+    path: text("path").notNull(),
+    referrerHost: text("referrer_host"),
+    previewer: text("previewer"),
+    tabId: text("tab_id"),
+  },
+  (table) => [
+    index("visit_visited_at").on(table.visitedAt),
+    check("visit_kind", oneOf(table.kind, VISIT_KINDS)),
+    check("visit_path", sql`${table.path} glob '/*'`),
+    check(
+      "visit_tab_id",
+      sql`${table.tabId} is null or (length(${table.tabId}) = ${sql.raw(String(TAB_ID_LENGTH))} and ${table.tabId} not glob '*[^0-9a-f]*')`,
+    ),
   ],
 );
