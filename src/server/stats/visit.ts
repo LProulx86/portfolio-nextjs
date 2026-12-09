@@ -1,0 +1,190 @@
+import "server-only";
+import { z } from "zod";
+import { LOCALES, PUBLIC_PAGES } from "@/i18n/locales";
+import type { VISIT_KINDS } from "@/server/db/schema";
+import { TAB_ID_LENGTH } from "@/visit-beacon";
+
+export type VisitKind = (typeof VISIT_KINDS)[number];
+
+/** What the visit counter keeps about one request. */
+export type Visit = {
+  kind: VisitKind;
+  path: string;
+  referrerHost: string | null;
+  previewer: string | null;
+  tabId: string | null;
+};
+
+/** The largest message the script of the site sends, in characters. */
+export const MAX_BEACON_LENGTH = 1024;
+
+/** The services that read the share image to show a link preview. */
+const PREVIEWERS: [name: string, userAgent: RegExp][] = [
+  ["linkedin", /LinkedInBot/i],
+  ["slack", /Slack/i],
+  ["discord", /Discordbot/i],
+  ["teams", /SkypeUriPreview|MicrosoftPreview/i],
+  ["whatsapp", /WhatsApp/i],
+  ["telegram", /TelegramBot/i],
+  ["facebook", /facebookexternalhit|Facebot/i],
+  ["x", /Twitterbot/i],
+];
+
+/** The user agents of robots, scripts and test tools. */
+const ROBOT =
+  /bot|crawl|spider|slurp|preview|fetch|monitor|lighthouse|headless|curl|wget|python|axios|node|go-http|java\/|httpclient|facebookexternalhit|whatsapp/i;
+
+const LOCALE_PART = `/(?:${LOCALES.join("|")})`;
+const PAGE_PART = `(?:${PUBLIC_PAGES.filter(Boolean).join("|")}|/work/[a-z0-9-]+)?`;
+
+const PAGE_PATH = new RegExp(`^${LOCALE_PART}${PAGE_PART}$`);
+const CV_PATH = new RegExp(`^${LOCALE_PART}/cv\\.pdf$`);
+const SHARE_IMAGE_PATH = new RegExp(`^${LOCALE_PART}${PAGE_PART}/share\\.png$`);
+
+/** The message the script of the site sends for a page or a click on the CV. */
+const beaconSchema = z.object({
+  path: z.string().max(200),
+  tabId: z.string().regex(new RegExp(`^[0-9a-f]{${TAB_ID_LENGTH}}$`)),
+  referrer: z.string().max(500).optional(),
+});
+
+/**
+ * Tells what a path is, for the visit counter.
+ * @param path The path, without its query string.
+ * @returns The kind of visit, or null for a path the counter skips.
+ */
+export function kindOfPath(path: string): VisitKind | null {
+  if (PAGE_PATH.test(path)) return "page";
+  if (CV_PATH.test(path)) return "cv";
+  if (SHARE_IMAGE_PATH.test(path)) return "preview";
+  return null;
+}
+
+/**
+ * Names the service that asks for a share image.
+ * @param userAgent The User-Agent header.
+ * @returns Its short name, such as linkedin, or null for anything else.
+ */
+export function previewerOf(userAgent: string): string | null {
+  const found = PREVIEWERS.find(([, pattern]) => pattern.test(userAgent));
+  return found ? found[0] : null;
+}
+
+/**
+ * Tells whether a request comes from a robot or a script.
+ * @param userAgent The User-Agent header.
+ * @returns True for a robot, or when there is no user agent.
+ */
+export function isRobot(userAgent: string): boolean {
+  return userAgent === "" || ROBOT.test(userAgent);
+}
+
+/**
+ * Tells whether the browser only prepares a page the visitor may open later.
+ * @param headers The request headers.
+ * @returns True for a browser prefetch or prerender.
+ */
+function isPrefetch(headers: Headers): boolean {
+  const purpose = `${headers.get("purpose") ?? ""} ${headers.get("sec-purpose") ?? ""}`;
+  return purpose.includes("prefetch");
+}
+
+/**
+ * Reads the site a visitor came from.
+ * @param referrer The Referer header, or the referrer the script sends.
+ * @returns Its host name, such as linkedin.com, or null.
+ */
+export function referrerHostOf(
+  referrer: string | null | undefined,
+): string | null {
+  if (!referrer) return null;
+  try {
+    return new URL(referrer).hostname || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Builds the visit of a service that reads a share image.
+ * @param path The path of the share image.
+ * @param userAgent The User-Agent header.
+ * @returns The visit, or null when no known service asked for it.
+ */
+function previewVisit(path: string, userAgent: string): Visit | null {
+  const previewer = previewerOf(userAgent);
+  if (!previewer) return null;
+  return { kind: "preview", path, referrerHost: null, previewer, tabId: null };
+}
+
+/**
+ * Builds the visit of a CV opened from outside the site, such as a link in an
+ * email or an application. The script of the site counts the clicks inside it.
+ * @param path The path of the CV.
+ * @param headers The request headers.
+ * @returns The visit, or null for a robot, a partial download, or a CV opened
+ * from the site.
+ */
+function outsideCvVisit(path: string, headers: Headers): Visit | null {
+  if (isRobot(headers.get("user-agent") ?? "") || headers.has("range")) {
+    return null;
+  }
+  if (headers.get("sec-fetch-site") === "same-origin") return null;
+  const referrerHost = referrerHostOf(headers.get("referer"));
+  return { kind: "cv", path, referrerHost, previewer: null, tabId: null };
+}
+
+/**
+ * Turns a request seen by the proxy into a visit to count: a CV opened from
+ * outside the site, or a share image read by a previewer. The pages are
+ * counted by the script of the site.
+ * @param request The incoming request.
+ * @returns The visit, or null for a request the proxy does not count.
+ */
+export function visitFrom(request: Request): Visit | null {
+  if (request.method !== "GET" || isPrefetch(request.headers)) return null;
+  const path = new URL(request.url).pathname;
+  const kind = kindOfPath(path);
+  if (kind === "cv") return outsideCvVisit(path, request.headers);
+  if (kind === "preview") {
+    return previewVisit(path, request.headers.get("user-agent") ?? "");
+  }
+  return null;
+}
+
+/**
+ * Reads the message the script of the site sends.
+ * @param body The body of the request, as JSON.
+ * @returns The message, or null when it is not valid JSON of the right shape.
+ */
+function parseBeacon(body: string) {
+  try {
+    const parsed = beaconSchema.safeParse(JSON.parse(body));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Turns the message of the script of the site into a visit to count: a page
+ * or a click on the CV, with the number of the browser tab.
+ * @param body The body of the request, as JSON.
+ * @param headers The request headers.
+ * @returns The visit, or null for a robot, a wrong message, or a path that is
+ * not a page or the CV.
+ */
+export function visitFromBeacon(body: string, headers: Headers): Visit | null {
+  if (isRobot(headers.get("user-agent") ?? "")) return null;
+  const beacon = parseBeacon(body);
+  if (!beacon) return null;
+  const kind = kindOfPath(beacon.path);
+  if (kind !== "page" && kind !== "cv") return null;
+  return {
+    kind,
+    path: beacon.path,
+    referrerHost: referrerHostOf(beacon.referrer),
+    previewer: null,
+    tabId: beacon.tabId,
+  };
+}

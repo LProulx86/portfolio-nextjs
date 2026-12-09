@@ -1,6 +1,9 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { proxy } from "./proxy";
+import { countVisit } from "./server/stats/count";
+
+vi.mock("./server/stats/count", () => ({ countVisit: vi.fn() }));
 
 const PASSWORD = "correct horse";
 
@@ -79,5 +82,17 @@ describe("proxy", () => {
 
     const token = Buffer.from(`preview:${PASSWORD}`).toString("base64");
     expect(send("/", { authorization: `Basic ${token}` }).status).toBe(307);
+  });
+
+  it("counts a request it passes on, and nothing it redirects or refuses", () => {
+    vi.mocked(countVisit).mockClear();
+    send("/about", { "accept-language": "en" });
+    vi.stubEnv("BASIC_AUTH_PASSWORD", PASSWORD);
+    send("/en");
+    expect(countVisit).not.toHaveBeenCalled();
+
+    vi.stubEnv("BASIC_AUTH_PASSWORD", "");
+    send("/en/about");
+    expect(countVisit).toHaveBeenCalledOnce();
   });
 });

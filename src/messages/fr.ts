@@ -21,6 +21,7 @@ export const footer: typeof english.footer = {
   linkedin: "LinkedIn",
   email: "Courriel",
   building: "Comment ce site est construit",
+  privacy: "Confidentialité",
   source: "Code source sur GitHub",
   code: "Code MIT",
   content: "contenu tous droits réservés",
@@ -308,6 +309,36 @@ export const building: typeof english.building = {
           path: "pull/94",
         },
         { label: "La façon de travailler", path: "blob/main/docs/workflow.md" },
+      ],
+    },
+  ],
+};
+
+export const privacy: typeof english.privacy = {
+  title: "Confidentialité",
+  lead: "Ce site compte ses visites sur son propre serveur. Il ne dépose aucun témoin (cookie), n'utilise aucun service externe et compte uniquement avec son propre petit script.",
+  sections: [
+    {
+      id: "counted",
+      heading: "Ce qui est compté",
+      paragraphs: [
+        "Chaque fois qu'une page est ouverte, que le CV est téléchargé ou qu'un service comme LinkedIn ou Slack affiche l'aperçu d'un lien vers le site, le serveur enregistre l'heure, l'adresse de la page et le nom du site d'où vous venez, comme linkedin.com, si votre navigateur le transmet.",
+        "Un petit script du site envoie l'adresse de chaque page que vous ouvrez, avec un numéro tiré au hasard que votre navigateur garde jusqu'à la fermeture de l'onglet. Ce numéro sert seulement à remettre en ordre les pages d'une même visite : il n'est pas lié à vous, et un nouvel onglet en reçoit un nouveau.",
+        "Le site n'enregistre ni votre adresse IP, ni votre navigateur, ni votre appareil, ni rien d'autre qui pourrait vous identifier. Les moteurs de recherche et les autres robots ne sont pas comptés.",
+      ],
+    },
+    {
+      id: "kept",
+      heading: "Durée de conservation",
+      paragraphs: [
+        "Chaque visite est effacée après 90 jours. Les chiffres restent sur le serveur du site, à Toronto, et je suis le seul à les consulter.",
+      ],
+    },
+    {
+      id: "why",
+      heading: "Pourquoi",
+      paragraphs: [
+        "Pour savoir quelles pages sont lues, et si le site est visité après que j'en partage le lien.",
       ],
     },
   ],

@@ -125,6 +125,7 @@ describe("migrations", () => {
       "case_study_tag",
       "case_study_translation",
       "document",
+      "visit",
     ]);
     expect(names.filter((entry) => entry.type === "trigger")).toHaveLength(7);
   });

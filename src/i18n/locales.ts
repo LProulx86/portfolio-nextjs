@@ -6,8 +6,17 @@ export const DEFAULT_LOCALE: Locale = "en";
 /** The path of the page that tells how the site is built. */
 export const BUILDING_PATH = "/how-its-built";
 
+/** The path of the page that tells what the visit counter keeps. */
+export const PRIVACY_PATH = "/privacy";
+
 /** The public pages other than case studies, without their language. */
-export const PUBLIC_PAGES = ["", "/work", "/about", BUILDING_PATH];
+export const PUBLIC_PAGES = [
+  "",
+  "/work",
+  "/about",
+  BUILDING_PATH,
+  PRIVACY_PATH,
+];
 
 /** The name of each language, in that language. */
 export const LANGUAGE_NAMES: Record<Locale, string> = {

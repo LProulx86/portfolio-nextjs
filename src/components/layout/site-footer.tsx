@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { BUILDING_PATH } from "@/i18n/locales";
+import { BUILDING_PATH, PRIVACY_PATH } from "@/i18n/locales";
 import { currentLocale } from "@/i18n/request";
 import { PROFILE } from "@/profile";
 import { cvLink } from "./cv-link";
@@ -11,8 +11,8 @@ const LINK_CLASSES = `touch-target color-change text-footer-link hover:text-foot
 
 /**
  * Renders the footer of every page.
- * @returns The contact links, the source code, how the site is built and the
- * licence notice.
+ * @returns The contact links, the source code, how the site is built, the
+ * privacy page and the licence notice.
  */
 export async function SiteFooter() {
   const translate = await getTranslations("footer");
@@ -49,11 +49,16 @@ export async function SiteFooter() {
               </OutboundLink>
             </li>
           ))}
-          <li>
-            <Link href={`/${locale}${BUILDING_PATH}`} className={LINK_CLASSES}>
-              {translate("building")}
-            </Link>
-          </li>
+          {[
+            { path: BUILDING_PATH, label: translate("building") },
+            { path: PRIVACY_PATH, label: translate("privacy") },
+          ].map(({ path, label }) => (
+            <li key={path}>
+              <Link href={`/${locale}${path}`} className={LINK_CLASSES}>
+                {label}
+              </Link>
+            </li>
+          ))}
         </ul>
         <p className="flex flex-wrap items-center gap-3 text-footer-muted lg:gap-x-2 lg:gap-y-0">
           <OutboundLink href={licenceUrl} className={LINK_CLASSES}>

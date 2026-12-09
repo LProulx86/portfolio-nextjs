@@ -1,6 +1,7 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import { PROFILE } from "@/profile";
+import { KEPT_DAYS } from "@/server/stats/record";
 import * as english from "./en";
 import * as french from "./fr";
 
@@ -84,4 +85,14 @@ describe("about texts", () => {
       english.about.paragraphs.length,
     );
   });
+});
+
+describe("privacy texts", () => {
+  it.each([english, french])(
+    "give the number of days a visit is kept",
+    (messages) => {
+      const kept = messages.privacy.sections.find(({ id }) => id === "kept");
+      expect(kept?.paragraphs.join(" ")).toContain(` ${KEPT_DAYS} `);
+    },
+  );
 });
