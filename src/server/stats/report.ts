@@ -87,7 +87,9 @@ export function groupJourneys(visits: SavedVisit[]): Journey[] {
   visits.forEach((counted, index) => {
     if (counted.kind === "preview") return;
     const key = counted.tabId ?? `outside-${index}`;
-    journeys.set(key, [...(journeys.get(key) ?? []), counted]);
+    const journey = journeys.get(key);
+    if (journey) journey.push(counted);
+    else journeys.set(key, [counted]);
   });
   return [...journeys.values()].sort((a, b) => lastTime(b) - lastTime(a));
 }

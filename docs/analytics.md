@@ -19,16 +19,16 @@ A row keeps the time, the path without its query string, the host name of the re
 
 `src/components/layout/visit-beacon.tsx`, in the layout of every page, sends `{ path, tabId, referrer }` to `/api/visit` with `navigator.sendBeacon`:
 
-- `tabId` is 16 random hexadecimal digits kept in `sessionStorage`, so it lasts until the tab closes, and a new tab gets a new one. It only links the pages of one visit.
-- `referrer` is `document.referrer`, sent only with the first page of the tab.
+- `tabId` is 16 random hexadecimal digits kept in `sessionStorage`, so a new tab gets a new one. It only links the pages of one visit.
+- `referrer` is `document.referrer`, sent only with the first page of a load that follows a link from another site (not a reload or a move in the history). That page also draws a new `tabId`, so a visitor who leaves and comes back in the same tab starts a new journey.
 
-The route checks the message with zod, skips robots, paths that are not a page or the CV, and bodies over 1 KB, and always answers 204.
+The route refuses with 413 a body with no `Content-Length` or over 1 KB, before reading it. It checks the message with zod, skips robots and paths that are not a page or the CV, saves at most 120 visits a minute (`MAX_BEACONS_PER_MINUTE` in `src/server/stats/beacon.ts`), and answers 204.
 
 Next.js removes its router headers (`rsc`, `next-router-prefetch`) before the proxy runs, so the proxy cannot tell a click on an internal link from a prefetch. That is why the pages are counted by the script.
 
 ### Not counted
 
-Visitors without JavaScript, prefetches, robots and scripts (from their user agent), partial downloads of the CV, and every other path. The rules are in `src/server/stats/visit.ts`. Lighthouse runs, such as PageSpeed Insights, can still be counted. Anyone can post a fake visit to `/api/visit`; it only adds noise to the report.
+Visitors without JavaScript, the CV opened from the site without a click (the context menu, or a link dragged to the tab bar), prefetches, robots and scripts (from their user agent), partial downloads of the CV, and every other path. The rules are in `src/server/stats/visit.ts`. Lighthouse runs, such as PageSpeed Insights, can still be counted. Anyone can post a fake visit to `/api/visit`; the limit per minute keeps that noise small.
 
 Each visit is deleted after 90 days (`KEPT_DAYS` in `src/server/stats/record.ts`), at most once a day, when a new visit is saved. In the proxy, a failure to save a visit is logged as `visit_not_counted` and never fails the request.
 

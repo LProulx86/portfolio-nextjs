@@ -58,7 +58,7 @@ Nothing confidential goes on the site. A client or project is named only when th
 | Foundations | Decisions, scaffold, CI, local environment, deployment | Done |
 | v0.1 Public site | Database and data layer, a site that renders them in English and French, three case studies, CV. Accessible, fast, secure, public | Done, released as v0.1.0 |
 | v0.2 Write side and polish | Admin login, content editing, contact form and inbox, backups, themes, motion, automated tests, share images | Not started |
-| Later | Fourth case study, a "how this site is built" page, analytics decision | Not started |
+| Later | Fourth case study, a "how this site is built" page, analytics | In progress |
 
 The full breakdown is in [docs/issue-plan.md](docs/issue-plan.md). Live status is on the [milestones](https://github.com/LProulx86/portfolio-nextjs/milestones) and [issues](https://github.com/LProulx86/portfolio-nextjs/issues) pages.
 

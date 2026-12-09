@@ -35,6 +35,6 @@ Option D. It answers the three questions, and the path of each visit through the
 - A visit keeps only its time, its path, the host name of the referrer, the random number of its tab and, for a link preview, the name of the service. No IP address, no user agent, nothing that lasts past the tab. Each visit is deleted after 90 days.
 - The privacy page in both languages tells what is kept, and the footer links to it.
 - The numbers are read in the terminal, with `pnpm stats` (docs/analytics.md). A page with charts could read the same table later.
-- The pages are counted by the script, because Next.js hides from the proxy whether a request is a click on an internal link or a prefetch. A visitor without JavaScript is not counted, and anyone can send a fake visit to `/api/visit`, which only adds noise to my own numbers.
+- The pages are counted by the script, because Next.js hides from the proxy whether a request is a click on an internal link or a prefetch. A visitor without JavaScript is not counted, and anyone can send a fake visit to `/api/visit`. A limit of visits per minute keeps that noise, and the size of the table, small.
 - Robots that pass as browsers are counted, so the numbers are a trend, not an exact count.
 - I would revisit it if I need numbers I cannot read from one table, such as visits per person.

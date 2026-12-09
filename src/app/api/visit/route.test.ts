@@ -12,13 +12,24 @@ const TAB_ID = "0123456789abcdef";
  * Sends a message of the script of the site.
  * @param body The body.
  * @param userAgent The User-Agent header.
+ * @param length The Content-Length header, the length of the body by default,
+ * or null for none.
  * @returns The response.
  */
-function send(body: string, userAgent = BROWSER): Promise<Response> {
+function send(
+  body: string,
+  userAgent = BROWSER,
+  length: string | null = String(Buffer.byteLength(body)),
+): Promise<Response> {
+  const headers = new Headers({
+    "user-agent": userAgent,
+    "content-type": "text/plain",
+  });
+  if (length !== null) headers.set("content-length", length);
   return POST(
     new Request("https://site.test/api/visit", {
       method: "POST",
-      headers: { "user-agent": userAgent, "content-type": "text/plain" },
+      headers,
       body,
     }),
   );
@@ -74,6 +85,16 @@ describe("POST /api/visit", () => {
       }),
     );
     expect(response.status).toBe(413);
+    expect(recordVisit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["no length", null],
+    ["a length that is no number", "abc"],
+    ["an empty body", "0"],
+  ])("refuses a body with %s", async (_, length) => {
+    const body = JSON.stringify({ path: "/en", tabId: TAB_ID });
+    expect((await send(body, BROWSER, length)).status).toBe(413);
     expect(recordVisit).not.toHaveBeenCalled();
   });
 });

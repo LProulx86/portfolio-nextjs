@@ -316,7 +316,7 @@ export const building: typeof english.building = {
 
 export const privacy: typeof english.privacy = {
   title: "Confidentialité",
-  lead: "Ce site compte ses visites sur son propre serveur. Il ne dépose aucun témoin (cookie), n'utilise aucun service externe, et le seul script qui sert à compter est le sien.",
+  lead: "Ce site compte ses visites sur son propre serveur. Il ne dépose aucun témoin (cookie), n'utilise aucun service externe et compte uniquement avec son propre petit script.",
   sections: [
     {
       id: "counted",

@@ -16,6 +16,9 @@ let lastSentPath: string | null = null;
 /** The number of the tab when sessionStorage is not available. */
 let tabIdInMemory: string | null = null;
 
+/** Whether this page load has sent its first visit, with its referrer. */
+let firstVisitSent = false;
+
 /**
  * Draws a random number for the browser tab.
  * @returns TAB_ID_LENGTH hexadecimal digits.
@@ -28,31 +31,51 @@ function newTabId(): string {
 }
 
 /**
- * Reads the number of the browser tab, or draws one for a new tab.
- * @returns The number, and whether it was just drawn.
+ * Reads the number of the browser tab, or draws a new one.
+ * @param renew Whether to draw a new number even when the tab has one.
+ * @returns The number.
  */
-function readTabId(): { tabId: string; isNew: boolean } {
+function readTabId(renew: boolean): string {
   try {
     const saved = sessionStorage.getItem(TAB_ID_KEY);
-    if (saved) return { tabId: saved, isNew: false };
+    if (saved && !renew) return saved;
     const tabId = newTabId();
     sessionStorage.setItem(TAB_ID_KEY, tabId);
-    return { tabId, isNew: true };
+    return tabId;
   } catch {
-    const isNew = tabIdInMemory === null;
-    tabIdInMemory ??= newTabId();
-    return { tabId: tabIdInMemory, isNew };
+    if (!tabIdInMemory || renew) tabIdInMemory = newTabId();
+    return tabIdInMemory;
   }
 }
 
 /**
- * Sends a visit to the counter of the site, with the site the visitor came
- * from on the first page of the tab.
+ * Gives the other site a page load comes from, when the visitor followed a
+ * link to it rather than reloading or going back.
+ * @returns The referrer, or undefined for none, the site itself, a reload or
+ * a move in the history.
+ */
+function outsideReferrer(): string | undefined {
+  const [navigation] = performance.getEntriesByType("navigation");
+  if (
+    navigation &&
+    (navigation as PerformanceNavigationTiming).type !== "navigate"
+  ) {
+    return undefined;
+  }
+  if (!document.referrer) return undefined;
+  const host = new URL(document.referrer).host;
+  return host === location.host ? undefined : document.referrer;
+}
+
+/**
+ * Sends a visit to the counter of the site. The first visit of a page load
+ * that comes from another site starts a new journey, with that site.
  * @param path The path of the page or of the CV.
  */
 function sendVisit(path: string): void {
-  const { tabId, isNew } = readTabId();
-  const referrer = isNew && document.referrer ? document.referrer : undefined;
+  const referrer = firstVisitSent ? undefined : outsideReferrer();
+  firstVisitSent = true;
+  const tabId = readTabId(referrer !== undefined);
   navigator.sendBeacon(
     VISIT_BEACON_PATH,
     JSON.stringify({ path, tabId, referrer }),

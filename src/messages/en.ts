@@ -296,7 +296,7 @@ export const building = {
 
 export const privacy = {
   title: "Privacy",
-  lead: "This site counts its visits on its own server. It sets no cookies, uses no outside service, and its only script for this is its own.",
+  lead: "This site counts its visits on its own server. It sets no cookies, uses no outside service, and counts with its own small script only.",
   sections: [
     {
       id: "counted",
