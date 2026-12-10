@@ -36,6 +36,13 @@
       "when": 1796778198412,
       "tag": "0004_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796825353248,
+      "tag": "0005_visit_time_zone",
+      "breakpoints": true
     }
   ]
 }

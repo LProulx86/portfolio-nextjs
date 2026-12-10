@@ -11,7 +11,7 @@ import {
   unique,
 } from "drizzle-orm/sqlite-core";
 import { LOCALES } from "../../i18n/locales";
-import { TAB_ID_LENGTH } from "../../visit-beacon";
+import { MAX_TIME_ZONE_LENGTH, TAB_ID_LENGTH } from "../../visit-beacon";
 
 export { LOCALES };
 export const STATUSES = ["draft", "published"] as const;
@@ -309,6 +309,7 @@ export const visit = sqliteTable(
     referrerHost: text("referrer_host"),
     previewer: text("previewer"),
     tabId: text("tab_id"),
+    timeZone: text("time_zone"),
   },
   (table) => [
     index("visit_visited_at").on(table.visitedAt),
@@ -317,6 +318,10 @@ export const visit = sqliteTable(
     check(
       "visit_tab_id",
       sql`${table.tabId} is null or (length(${table.tabId}) = ${sql.raw(String(TAB_ID_LENGTH))} and ${table.tabId} not glob '*[^0-9a-f]*')`,
+    ),
+    check(
+      "visit_time_zone",
+      sql`${table.timeZone} is null or length(${table.timeZone}) <= ${sql.raw(String(MAX_TIME_ZONE_LENGTH))}`,
     ),
   ],
 );

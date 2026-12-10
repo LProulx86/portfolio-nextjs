@@ -119,6 +119,7 @@ describe("visitFrom", () => {
       referrerHost: "jobs.ashbyhq.com",
       previewer: null,
       tabId: null,
+      timeZone: null,
     });
   });
 
@@ -147,6 +148,7 @@ describe("visitFrom", () => {
       referrerHost: null,
       previewer: "linkedin",
       tabId: null,
+      timeZone: null,
     });
   });
 
@@ -182,11 +184,12 @@ describe("visitFromBeacon", () => {
   const TAB_ID = "0123456789abcdef";
   const HEADERS = new Headers({ "user-agent": BROWSER });
 
-  it("counts a page with the tab and the host it came from", () => {
+  it("counts a page with the tab, the host it came from and the time zone", () => {
     const body = JSON.stringify({
       path: "/en",
       tabId: TAB_ID,
       referrer: "https://www.linkedin.com/feed/",
+      timeZone: "America/Toronto",
     });
     expect(visitFromBeacon(body, HEADERS)).toEqual({
       kind: "page",
@@ -194,7 +197,17 @@ describe("visitFromBeacon", () => {
       referrerHost: "www.linkedin.com",
       previewer: null,
       tabId: TAB_ID,
+      timeZone: "America/Toronto",
     });
+  });
+
+  it("keeps the visit but drops a time zone that is not a name", () => {
+    const body = JSON.stringify({
+      path: "/en",
+      tabId: TAB_ID,
+      timeZone: "<script>",
+    });
+    expect(visitFromBeacon(body, HEADERS)?.timeZone).toBeNull();
   });
 
   it("counts a click on the CV", () => {

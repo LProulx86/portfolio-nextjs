@@ -68,6 +68,19 @@ function outsideReferrer(): string | undefined {
 }
 
 /**
+ * Reads the time zone of the browser, which tells roughly where the visitor
+ * is.
+ * @returns Its name, such as America/Toronto, or undefined when unknown.
+ */
+function browserTimeZone(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Sends a visit to the counter of the site. The first visit of a page load
  * that comes from another site starts a new journey, with that site.
  * @param path The path of the page or of the CV.
@@ -78,7 +91,7 @@ function sendVisit(path: string): void {
   const tabId = readTabId(referrer !== undefined);
   navigator.sendBeacon(
     VISIT_BEACON_PATH,
-    JSON.stringify({ path, tabId, referrer }),
+    JSON.stringify({ path, tabId, referrer, timeZone: browserTimeZone() }),
   );
 }
 
@@ -98,7 +111,7 @@ function countCvClick(event: MouseEvent): void {
 /**
  * Counts each page the visitor opens, and each click on the CV, with a random
  * number kept until the tab closes, so the pages of one visit can be read in
- * order.
+ * order, and the time zone of the browser.
  * @returns Nothing visible.
  */
 export function VisitBeacon() {

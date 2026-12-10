@@ -1,4 +1,5 @@
 import "server-only";
+import { runMigrations } from "@/server/db/migrate";
 import { databasePath, openDatabase } from "@/server/db/open";
 import { siteUrl } from "@/site-url";
 import { KEPT_DAYS } from "./record";
@@ -62,8 +63,13 @@ export function runStatsCli(args: string[]): number {
   }
   const db = openDatabase(databasePath());
   const since = new Date(Date.now() - options.days * ONE_DAY_IN_MS);
-  const visits = readVisits(db, since);
-  db.$client.close();
+  let visits;
+  try {
+    runMigrations(db);
+    visits = readVisits(db, since);
+  } finally {
+    db.$client.close();
+  }
   process.stdout.write(
     options.csv
       ? visitsToCsv(visits)

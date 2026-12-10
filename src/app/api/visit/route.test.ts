@@ -40,12 +40,13 @@ afterEach(() => {
 });
 
 describe("POST /api/visit", () => {
-  it("counts a page with the tab and the referrer host", async () => {
+  it("counts a page with the tab, the referrer host and the time zone", async () => {
     const response = await send(
       JSON.stringify({
         path: "/en/work/brio",
         tabId: TAB_ID,
         referrer: "https://www.linkedin.com/feed/",
+        timeZone: "Europe/Paris",
       }),
     );
     expect(response.status).toBe(204);
@@ -55,6 +56,7 @@ describe("POST /api/visit", () => {
       referrerHost: "www.linkedin.com",
       previewer: null,
       tabId: TAB_ID,
+      timeZone: "Europe/Paris",
     });
   });
 

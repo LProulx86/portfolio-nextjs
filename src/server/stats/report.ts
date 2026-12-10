@@ -20,6 +20,9 @@ const LATEST_COUNT = 20;
 /** The label of a journey with no other site before it. */
 const DIRECT = "(direct)";
 
+/** The label of a journey with no time zone, such as a CV opened from outside. */
+const UNKNOWN_PLACE = "(unknown)";
+
 const ONE_MINUTE_IN_MS = 60 * 1000;
 
 const TIME_FORMAT = new Intl.DateTimeFormat("sv-SE", {
@@ -38,6 +41,7 @@ const CSV_COLUMNS = [
   "referrer_host",
   "previewer",
   "tab_id",
+  "time_zone",
 ] as const;
 
 /**
@@ -55,6 +59,7 @@ export function readVisits(db: Db, since: Date): SavedVisit[] {
       referrerHost: visit.referrerHost,
       previewer: visit.previewer,
       tabId: visit.tabId,
+      timeZone: visit.timeZone,
     })
     .from(visit)
     .where(gte(visit.visitedAt, since))
@@ -115,6 +120,16 @@ export function sourceOf(journey: Journey, ownHost: string): string {
 }
 
 /**
+ * Tells roughly where the visitor of a journey was.
+ * @param journey The journey.
+ * @returns The time zone of its browser, such as America/Toronto, or
+ * (unknown).
+ */
+export function placeOf(journey: Journey): string {
+  return journey.find(({ timeZone }) => timeZone)?.timeZone ?? UNKNOWN_PLACE;
+}
+
+/**
  * Writes a time in the time zone of the report.
  * @param time The time.
  * @returns For example 2026-12-08 14:03.
@@ -145,10 +160,16 @@ function countTable(title: string, counts: Count[]): string[] {
  * Writes one journey on a line.
  * @param journey The journey.
  * @param ownHost The host name of the site.
- * @returns The time it started, where it came from, each path in order, and
- * how long it lasted.
+ * @param placeWidth The width the time zone is padded to, so the lines of a
+ * list start their paths at the same column.
+ * @returns The time it started, the time zone of the visitor, where it came
+ * from, each path in order, and how long it lasted.
  */
-export function journeyLine(journey: Journey, ownHost: string): string {
+export function journeyLine(
+  journey: Journey,
+  ownHost: string,
+  placeWidth = 0,
+): string {
   const start = journey[0].visitedAt;
   const minutes = Math.round(
     (lastTime(journey) - start.getTime()) / ONE_MINUTE_IN_MS,
@@ -158,7 +179,7 @@ export function journeyLine(journey: Journey, ownHost: string): string {
     ...journey.map(({ path }) => path),
   ];
   const duration = minutes > 0 ? `  (${minutes} min)` : "";
-  return `  ${formatTime(start)}  ${steps.join(" → ")}${duration}`;
+  return `  ${formatTime(start)}  ${placeOf(journey).padEnd(placeWidth)}  ${steps.join(" → ")}${duration}`;
 }
 
 /**
@@ -188,9 +209,14 @@ export function formatReport(
   const previewers = visits.flatMap(({ previewer }) => previewer ?? []);
   const journeys = groupJourneys(visits);
   const sources = journeys.map((journey) => sourceOf(journey, ownHost));
-  const latest = journeys
-    .slice(0, LATEST_COUNT)
-    .map((journey) => journeyLine(journey, ownHost));
+  const latestJourneys = journeys.slice(0, LATEST_COUNT);
+  const placeWidth = Math.max(
+    0,
+    ...latestJourneys.map((journey) => placeOf(journey).length),
+  );
+  const latest = latestJourneys.map((journey) =>
+    journeyLine(journey, ownHost, placeWidth),
+  );
   return [
     `Visits of the last ${days} days (times in ${TIME_ZONE})`,
     "",
@@ -198,6 +224,7 @@ export function formatReport(
     ...countTable("CV downloads", countBy(pathsOf(visits, "cv"))),
     ...countTable("Link previews", countBy(previewers)),
     ...countTable("Came from", countBy(sources)),
+    ...countTable("Where (time zone)", countBy(journeys.map(placeOf))),
     `Latest ${LATEST_COUNT} journeys`,
     ...(latest.length ? latest : ["  -"]),
   ].join("\n");
@@ -219,7 +246,7 @@ function csvField(value: string): string {
  */
 export function visitsToCsv(visits: SavedVisit[]): string {
   const lines = visits.map(
-    ({ visitedAt, kind, path, referrerHost, previewer, tabId }) =>
+    ({ visitedAt, kind, path, referrerHost, previewer, tabId, timeZone }) =>
       [
         visitedAt.toISOString(),
         kind,
@@ -227,6 +254,7 @@ export function visitsToCsv(visits: SavedVisit[]): string {
         referrerHost ?? "",
         previewer ?? "",
         tabId ?? "",
+        timeZone ?? "",
       ]
         .map(csvField)
         .join(","),
