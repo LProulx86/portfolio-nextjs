@@ -1,0 +1,1 @@
+ALTER TABLE `visit` ADD `engaged` integer DEFAULT false NOT NULL;

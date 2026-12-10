@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { recordVisit } from "@/server/stats/record";
+import { markEngaged, recordVisit } from "@/server/stats/record";
 import { POST } from "./route";
 
 vi.mock("@/server/db/client", () => ({ db: {} }));
-vi.mock("@/server/stats/record", () => ({ recordVisit: vi.fn() }));
+vi.mock("@/server/stats/record", () => ({
+  markEngaged: vi.fn(),
+  recordVisit: vi.fn(),
+}));
 
 const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/142.0";
 const TAB_ID = "0123456789abcdef";
@@ -37,6 +40,7 @@ function send(
 
 afterEach(() => {
   vi.mocked(recordVisit).mockReset();
+  vi.mocked(markEngaged).mockReset();
 });
 
 describe("POST /api/visit", () => {
@@ -70,6 +74,20 @@ describe("POST /api/visit", () => {
     ["a share image", JSON.stringify({ path: "/en/share.png", tabId: TAB_ID })],
   ])("answers 204 and counts nothing for %s", async (_, body) => {
     expect((await send(body)).status).toBe(204);
+    expect(recordVisit).not.toHaveBeenCalled();
+  });
+
+  it("marks a page as engaged, without counting a new visit", async () => {
+    const body = JSON.stringify({
+      path: "/en/about",
+      tabId: TAB_ID,
+      engaged: true,
+    });
+    expect((await send(body)).status).toBe(204);
+    expect(markEngaged).toHaveBeenCalledWith(
+      {},
+      { tabId: TAB_ID, path: "/en/about" },
+    );
     expect(recordVisit).not.toHaveBeenCalled();
   });
 

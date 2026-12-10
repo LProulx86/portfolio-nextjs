@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestDb } from "@/server/db/testing";
 import { visit } from "@/server/db/schema";
-import { KEPT_DAYS, keptSince, recordVisit } from "./record";
+import { KEPT_DAYS, keptSince, markEngaged, recordVisit } from "./record";
 import type { Visit } from "./visit";
 
 const PAGE: Visit = {
@@ -36,7 +36,7 @@ describe("recordVisit", () => {
     const now = new Date("2026-12-08T12:00:00Z");
     recordVisit(testDb.db, PAGE, now);
     expect(testDb.db.select().from(visit).all()).toEqual([
-      { id: 1, visitedAt: now, ...PAGE },
+      { id: 1, visitedAt: now, ...PAGE, engaged: false },
     ]);
   });
 
@@ -60,5 +60,28 @@ describe("recordVisit", () => {
 
   it("refuses a path that does not start with a slash", () => {
     expect(() => recordVisit(testDb.db, { ...PAGE, path: "en" })).toThrow();
+  });
+});
+
+describe("markEngaged", () => {
+  const TAB = "aaaaaaaaaaaaaaaa";
+
+  it("marks only the latest visit of the page in the tab", () => {
+    const tabPage = { ...PAGE, tabId: TAB };
+    recordVisit(testDb.db, tabPage);
+    recordVisit(testDb.db, { ...tabPage, path: "/en/about" });
+    recordVisit(testDb.db, tabPage);
+    recordVisit(testDb.db, { ...PAGE, tabId: "bbbbbbbbbbbbbbbb" });
+    markEngaged(testDb.db, { tabId: TAB, path: "/en" });
+    const engaged = testDb.db
+      .select({ id: visit.id, engaged: visit.engaged })
+      .from(visit)
+      .all();
+    expect(engaged).toEqual([
+      { id: 1, engaged: false },
+      { id: 2, engaged: false },
+      { id: 3, engaged: true },
+      { id: 4, engaged: false },
+    ]);
   });
 });

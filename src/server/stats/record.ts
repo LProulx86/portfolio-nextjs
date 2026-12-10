@@ -1,8 +1,8 @@
 import "server-only";
-import { lt } from "drizzle-orm";
+import { and, desc, eq, inArray, lt } from "drizzle-orm";
 import type { Db } from "@/server/db/open";
 import { visit } from "@/server/db/schema";
-import type { Visit } from "./visit";
+import type { Engagement, Visit } from "./visit";
 
 /** How long the counter keeps a visit. */
 export const KEPT_DAYS = 90;
@@ -46,4 +46,25 @@ export function recordVisit(db: Db, counted: Visit, now = new Date()): void {
     .values({ ...counted, visitedAt: now })
     .run();
   deleteOldVisits(db, now);
+}
+
+/**
+ * Marks the latest visit of a page in a browser tab as engaged: the visitor
+ * clicked, touched, pressed a key or turned the wheel on it.
+ * @param db The database.
+ * @param engagement The page to mark.
+ * @param engagement.tabId The number of the browser tab.
+ * @param engagement.path The path of the page.
+ */
+export function markEngaged(db: Db, { tabId, path }: Engagement): void {
+  const latest = db
+    .select({ id: visit.id })
+    .from(visit)
+    .where(and(eq(visit.tabId, tabId), eq(visit.path, path)))
+    .orderBy(desc(visit.id))
+    .limit(1);
+  db.update(visit)
+    .set({ engaged: true })
+    .where(inArray(visit.id, latest))
+    .run();
 }

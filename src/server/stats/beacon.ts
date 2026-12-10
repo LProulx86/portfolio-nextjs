@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/server/db/client";
-import { recordVisit } from "./record";
-import { visitFromBeacon } from "./visit";
+import { markEngaged, recordVisit } from "./record";
+import { messageFromBeacon } from "./visit";
 
 /** The most visits the script of the site may save in one minute. */
 export const MAX_BEACONS_PER_MINUTE = 120;
@@ -39,11 +39,13 @@ const allowBeacon = createMinuteLimit(MAX_BEACONS_PER_MINUTE);
 
 /**
  * Saves the page or the click on the CV that the script of the site sends,
- * when it counts and the minute has room left.
+ * or marks a page as engaged, when it counts and the minute has room left.
  * @param body The body of the request, as JSON.
  * @param headers The request headers.
  */
 export function countBeacon(body: string, headers: Headers): void {
-  const visit = visitFromBeacon(body, headers);
-  if (visit && allowBeacon(Date.now())) recordVisit(db, visit);
+  const message = messageFromBeacon(body, headers);
+  if (!message || !allowBeacon(Date.now())) return;
+  if (message.kind === "engagement") markEngaged(db, message.engagement);
+  else recordVisit(db, message.visit);
 }

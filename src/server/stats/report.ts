@@ -4,7 +4,7 @@ import type { Db } from "@/server/db/open";
 import { visit } from "@/server/db/schema";
 import type { Visit } from "./visit";
 
-export type SavedVisit = Visit & { visitedAt: Date };
+export type SavedVisit = Visit & { visitedAt: Date; engaged: boolean };
 
 type Count = [label: string, count: number];
 
@@ -22,6 +22,9 @@ const DIRECT = "(direct)";
 
 /** The label of a journey with no time zone, such as a CV opened from outside. */
 const UNKNOWN_PLACE = "(unknown)";
+
+/** The mark of a journey where the visitor interacted with a page. */
+const ENGAGED_MARK = "✓";
 
 const ONE_MINUTE_IN_MS = 60 * 1000;
 
@@ -42,6 +45,7 @@ const CSV_COLUMNS = [
   "previewer",
   "tab_id",
   "time_zone",
+  "engaged",
 ] as const;
 
 /**
@@ -60,6 +64,7 @@ export function readVisits(db: Db, since: Date): SavedVisit[] {
       previewer: visit.previewer,
       tabId: visit.tabId,
       timeZone: visit.timeZone,
+      engaged: visit.engaged,
     })
     .from(visit)
     .where(gte(visit.visitedAt, since))
@@ -130,6 +135,15 @@ export function placeOf(journey: Journey): string {
 }
 
 /**
+ * Tells whether the visitor of a journey clicked, touched, typed or scrolled.
+ * @param journey The journey.
+ * @returns True when at least one of its pages is engaged.
+ */
+export function isEngaged(journey: Journey): boolean {
+  return journey.some(({ engaged }) => engaged);
+}
+
+/**
  * Writes a time in the time zone of the report.
  * @param time The time.
  * @returns For example 2026-12-08 14:03.
@@ -162,8 +176,9 @@ function countTable(title: string, counts: Count[]): string[] {
  * @param ownHost The host name of the site.
  * @param placeWidth The width the time zone is padded to, so the lines of a
  * list start their paths at the same column.
- * @returns The time it started, the time zone of the visitor, where it came
- * from, each path in order, and how long it lasted.
+ * @returns The time it started, a mark when the visitor interacted, the time
+ * zone of the visitor, where it came from, each path in order, and how long
+ * it lasted.
  */
 export function journeyLine(
   journey: Journey,
@@ -179,7 +194,8 @@ export function journeyLine(
     ...journey.map(({ path }) => path),
   ];
   const duration = minutes > 0 ? `  (${minutes} min)` : "";
-  return `  ${formatTime(start)}  ${placeOf(journey).padEnd(placeWidth)}  ${steps.join(" → ")}${duration}`;
+  const mark = isEngaged(journey) ? ENGAGED_MARK : " ";
+  return `  ${formatTime(start)}  ${mark}  ${placeOf(journey).padEnd(placeWidth)}  ${steps.join(" → ")}${duration}`;
 }
 
 /**
@@ -208,6 +224,8 @@ export function formatReport(
 ): string {
   const previewers = visits.flatMap(({ previewer }) => previewer ?? []);
   const journeys = groupJourneys(visits);
+  const inTabs = journeys.filter(([first]) => first.tabId);
+  const engaged = inTabs.filter(isEngaged).length;
   const sources = journeys.map((journey) => sourceOf(journey, ownHost));
   const latestJourneys = journeys.slice(0, LATEST_COUNT);
   const placeWidth = Math.max(
@@ -225,6 +243,10 @@ export function formatReport(
     ...countTable("Link previews", countBy(previewers)),
     ...countTable("Came from", countBy(sources)),
     ...countTable("Where (time zone)", countBy(journeys.map(placeOf))),
+    ...countTable("Journeys in a browser tab", [
+      [`${ENGAGED_MARK} clicked, touched, typed or scrolled`, engaged],
+      ["  no interaction", inTabs.length - engaged],
+    ]),
     `Latest ${LATEST_COUNT} journeys`,
     ...(latest.length ? latest : ["  -"]),
   ].join("\n");
@@ -246,7 +268,16 @@ function csvField(value: string): string {
  */
 export function visitsToCsv(visits: SavedVisit[]): string {
   const lines = visits.map(
-    ({ visitedAt, kind, path, referrerHost, previewer, tabId, timeZone }) =>
+    ({
+      visitedAt,
+      kind,
+      path,
+      referrerHost,
+      previewer,
+      tabId,
+      timeZone,
+      engaged,
+    }) =>
       [
         visitedAt.toISOString(),
         kind,
@@ -255,6 +286,7 @@ export function visitsToCsv(visits: SavedVisit[]): string {
         previewer ?? "",
         tabId ?? "",
         timeZone ?? "",
+        engaged ? "1" : "0",
       ]
         .map(csvField)
         .join(","),
