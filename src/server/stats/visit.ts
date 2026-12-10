@@ -16,6 +16,9 @@ export type Visit = {
   timeZone: string | null;
 };
 
+/** A page of a browser tab where the visitor clicked, touched, pressed a key or turned the wheel. */
+export type Engagement = { tabId: string; path: string };
+
 /** The largest message the script of the site sends, in characters. */
 export const MAX_BEACON_LENGTH = 1024;
 
@@ -45,7 +48,10 @@ const SHARE_IMAGE_PATH = new RegExp(`^${LOCALE_PART}${PAGE_PART}/share\\.png$`);
 /** A time zone name of the browser, such as America/Toronto or UTC. */
 const TIME_ZONE = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
 
-/** The message the script of the site sends for a page or a click on the CV. */
+/**
+ * The message the script of the site sends for a page, a click on the CV, or
+ * the first interaction with a page.
+ */
 const beaconSchema = z.object({
   path: z.string().max(200),
   tabId: z.string().regex(new RegExp(`^[0-9a-f]{${TAB_ID_LENGTH}}$`)),
@@ -56,6 +62,7 @@ const beaconSchema = z.object({
     .regex(TIME_ZONE)
     .optional()
     .catch(undefined),
+  engaged: z.literal(true).optional(),
 });
 
 /**
@@ -176,12 +183,22 @@ export function visitFrom(request: Request): Visit | null {
   return null;
 }
 
+/** The message of the script of the site, once read: a visit to count or a page to mark as engaged. */
+export type BeaconMessage =
+  | { kind: "visit"; visit: Visit }
+  | { kind: "engagement"; engagement: Engagement };
+
+type Beacon = z.infer<typeof beaconSchema>;
+
 /**
  * Reads the message the script of the site sends.
  * @param body The body of the request, as JSON.
- * @returns The message, or null when it is not valid JSON of the right shape.
+ * @param headers The request headers.
+ * @returns The message, or null for a robot or when it is not valid JSON of
+ * the right shape.
  */
-function parseBeacon(body: string) {
+function parseBeacon(body: string, headers: Headers): Beacon | null {
+  if (isRobot(headers.get("user-agent") ?? "")) return null;
   try {
     const parsed = beaconSchema.safeParse(JSON.parse(body));
     return parsed.success ? parsed.data : null;
@@ -191,17 +208,24 @@ function parseBeacon(body: string) {
 }
 
 /**
- * Turns the message of the script of the site into a visit to count: a page
- * or a click on the CV, with the number of the browser tab and its time zone.
- * @param body The body of the request, as JSON.
- * @param headers The request headers.
- * @returns The visit, or null for a robot, a wrong message, or a path that is
- * not a page or the CV.
+ * Turns the message sent on the first click, touch, key or wheel turn on a
+ * page into the page to mark as engaged.
+ * @param beacon The message.
+ * @returns The tab and the path of the page, or null for a path that is not a
+ * page.
  */
-export function visitFromBeacon(body: string, headers: Headers): Visit | null {
-  if (isRobot(headers.get("user-agent") ?? "")) return null;
-  const beacon = parseBeacon(body);
-  if (!beacon) return null;
+function engagementOf(beacon: Beacon): Engagement | null {
+  if (kindOfPath(beacon.path) !== "page") return null;
+  return { tabId: beacon.tabId, path: beacon.path };
+}
+
+/**
+ * Turns the message sent for a page or a click on the CV into a visit to
+ * count, with the number of the browser tab and its time zone.
+ * @param beacon The message.
+ * @returns The visit, or null for a path that is not a page or the CV.
+ */
+function visitOf(beacon: Beacon): Visit | null {
   const kind = kindOfPath(beacon.path);
   if (kind !== "page" && kind !== "cv") return null;
   return {
@@ -212,4 +236,26 @@ export function visitFromBeacon(body: string, headers: Headers): Visit | null {
     tabId: beacon.tabId,
     timeZone: beacon.timeZone ?? null,
   };
+}
+
+/**
+ * Reads the message of the script of the site once, as a visit to count or a
+ * page to mark as engaged.
+ * @param body The body of the request, as JSON.
+ * @param headers The request headers.
+ * @returns The message, or null for a robot, a wrong message, or a path the
+ * counter does not keep.
+ */
+export function messageFromBeacon(
+  body: string,
+  headers: Headers,
+): BeaconMessage | null {
+  const beacon = parseBeacon(body, headers);
+  if (!beacon) return null;
+  if (beacon.engaged) {
+    const engagement = engagementOf(beacon);
+    return engagement && { kind: "engagement", engagement };
+  }
+  const visit = visitOf(beacon);
+  return visit && { kind: "visit", visit };
 }

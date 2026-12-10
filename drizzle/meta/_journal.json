@@ -43,6 +43,13 @@
       "when": 1796825353248,
       "tag": "0005_visit_time_zone",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796911607986,
+      "tag": "0006_visit_engaged",
+      "breakpoints": true
     }
   ]
 }

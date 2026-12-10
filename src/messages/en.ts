@@ -304,7 +304,7 @@ export const privacy = {
       paragraphs: [
         "Each time a page is opened, the CV is downloaded, or a service such as LinkedIn or Slack shows a preview of a link to the site, the server saves the time, the address of the page, and the name of the site you came from, such as linkedin.com, when your browser shares it.",
         "A small script of the site sends the address of each page you open, with a random number that your browser keeps until you close the tab. This number only puts the pages of one visit in order: it is not linked to you, and a new tab gets a new one.",
-        "The script also sends the time zone set on your device, such as America/Toronto. It only shows a large region, such as eastern Canada or France, never where you are exactly.",
+        "The script also sends the time zone set on your device, such as America/Toronto. It only shows a large region, such as eastern Canada or France, never where you are exactly. It also notes whether you clicked, touched, typed or scrolled on a page, only to tell people from robots.",
         "Apart from that, the site does not save your IP address, the name of your browser or device, or anything else that could identify you. Search engines and other robots are not counted.",
       ],
     },

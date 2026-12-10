@@ -310,6 +310,7 @@ export const visit = sqliteTable(
     previewer: text("previewer"),
     tabId: text("tab_id"),
     timeZone: text("time_zone"),
+    engaged: integer("engaged", { mode: "boolean" }).notNull().default(false),
   },
   (table) => [
     index("visit_visited_at").on(table.visitedAt),

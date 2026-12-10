@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   isRobot,
   kindOfPath,
+  messageFromBeacon,
   previewerOf,
   referrerHostOf,
   visitFrom,
-  visitFromBeacon,
 } from "./visit";
 
 const BROWSER =
@@ -180,9 +180,10 @@ describe("visitFrom", () => {
   });
 });
 
-describe("visitFromBeacon", () => {
+describe("messageFromBeacon", () => {
   const TAB_ID = "0123456789abcdef";
   const HEADERS = new Headers({ "user-agent": BROWSER });
+  const ROBOT = new Headers({ "user-agent": "Googlebot/2.1" });
 
   it("counts a page with the tab, the host it came from and the time zone", () => {
     const body = JSON.stringify({
@@ -191,13 +192,16 @@ describe("visitFromBeacon", () => {
       referrer: "https://www.linkedin.com/feed/",
       timeZone: "America/Toronto",
     });
-    expect(visitFromBeacon(body, HEADERS)).toEqual({
-      kind: "page",
-      path: "/en",
-      referrerHost: "www.linkedin.com",
-      previewer: null,
-      tabId: TAB_ID,
-      timeZone: "America/Toronto",
+    expect(messageFromBeacon(body, HEADERS)).toEqual({
+      kind: "visit",
+      visit: {
+        kind: "page",
+        path: "/en",
+        referrerHost: "www.linkedin.com",
+        previewer: null,
+        tabId: TAB_ID,
+        timeZone: "America/Toronto",
+      },
     });
   });
 
@@ -207,12 +211,28 @@ describe("visitFromBeacon", () => {
       tabId: TAB_ID,
       timeZone: "<script>",
     });
-    expect(visitFromBeacon(body, HEADERS)?.timeZone).toBeNull();
+    expect(messageFromBeacon(body, HEADERS)).toMatchObject({
+      visit: { timeZone: null },
+    });
   });
 
   it("counts a click on the CV", () => {
     const body = JSON.stringify({ path: "/fr/cv.pdf", tabId: TAB_ID });
-    expect(visitFromBeacon(body, HEADERS)?.kind).toBe("cv");
+    expect(messageFromBeacon(body, HEADERS)).toMatchObject({
+      visit: { kind: "cv" },
+    });
+  });
+
+  it("gives the tab and the page the visitor interacted with", () => {
+    const body = JSON.stringify({
+      path: "/fr/about",
+      tabId: TAB_ID,
+      engaged: true,
+    });
+    expect(messageFromBeacon(body, HEADERS)).toEqual({
+      kind: "engagement",
+      engagement: { tabId: TAB_ID, path: "/fr/about" },
+    });
   });
 
   it.each([
@@ -222,14 +242,17 @@ describe("visitFromBeacon", () => {
     JSON.stringify({ path: "/en", tabId: "0123456789ABCDEF" }),
     JSON.stringify({ path: "/en/missing", tabId: TAB_ID }),
     JSON.stringify({ path: "/en/share.png", tabId: TAB_ID }),
+    JSON.stringify({ path: "/en", tabId: TAB_ID, engaged: false }),
+    JSON.stringify({ path: "/en/cv.pdf", tabId: TAB_ID, engaged: true }),
+    JSON.stringify({ path: "/en/missing", tabId: TAB_ID, engaged: true }),
   ])("skips %s", (body) => {
-    expect(visitFromBeacon(body, HEADERS)).toBeNull();
+    expect(messageFromBeacon(body, HEADERS)).toBeNull();
   });
 
-  it("skips a robot", () => {
-    const body = JSON.stringify({ path: "/en", tabId: TAB_ID });
-    expect(
-      visitFromBeacon(body, new Headers({ "user-agent": "Googlebot/2.1" })),
-    ).toBeNull();
+  it.each([
+    JSON.stringify({ path: "/en", tabId: TAB_ID }),
+    JSON.stringify({ path: "/en", tabId: TAB_ID, engaged: true }),
+  ])("skips %s from a robot", (body) => {
+    expect(messageFromBeacon(body, ROBOT)).toBeNull();
   });
 });

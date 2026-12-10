@@ -324,7 +324,7 @@ export const privacy: typeof english.privacy = {
       paragraphs: [
         "Chaque fois qu'une page est ouverte, que le CV est téléchargé ou qu'un service comme LinkedIn ou Slack affiche l'aperçu d'un lien vers le site, le serveur enregistre l'heure, l'adresse de la page et le nom du site d'où vous venez, comme linkedin.com, si votre navigateur le transmet.",
         "Un petit script du site envoie l'adresse de chaque page que vous ouvrez, avec un numéro tiré au hasard que votre navigateur garde jusqu'à la fermeture de l'onglet. Ce numéro sert seulement à remettre en ordre les pages d'une même visite : il n'est pas lié à vous, et un nouvel onglet en reçoit un nouveau.",
-        "Le script envoie aussi le fuseau horaire réglé sur votre appareil, comme America/Toronto. Il indique seulement une grande région, comme l'est du Canada ou la France, jamais l'endroit exact où vous êtes.",
+        "Le script envoie aussi le fuseau horaire réglé sur votre appareil, comme America/Toronto. Il indique seulement une grande région, comme l'est du Canada ou la France, jamais l'endroit exact où vous êtes. Il note aussi si vous avez cliqué, touché l'écran, tapé au clavier ou fait défiler une page, seulement pour distinguer les personnes des robots.",
         "À part cela, le site n'enregistre ni votre adresse IP, ni le nom de votre navigateur ou de votre appareil, ni rien d'autre qui pourrait vous identifier. Les moteurs de recherche et les autres robots ne sont pas comptés.",
       ],
     },

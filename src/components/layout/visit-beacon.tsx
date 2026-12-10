@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { TAB_ID_LENGTH, VISIT_BEACON_PATH } from "@/visit-beacon";
+import { shouldCount } from "./visit-filter";
 
 /** The sessionStorage key of the number of the browser tab. */
 const TAB_ID_KEY = "visit-tab";
@@ -18,6 +19,14 @@ let tabIdInMemory: string | null = null;
 
 /** Whether this page load has sent its first visit, with its referrer. */
 let firstVisitSent = false;
+
+/** The events that show a person is using the page. */
+const INTERACTIONS = ["pointerdown", "keydown", "wheel"] as const;
+
+const LISTENER_OPTIONS = { capture: true, passive: true };
+
+/** The page already marked as engaged, so each page sends it once. */
+let engagedPath: string | null = null;
 
 /**
  * Draws a random number for the browser tab.
@@ -86,12 +95,31 @@ function browserTimeZone(): string | undefined {
  * @param path The path of the page or of the CV.
  */
 function sendVisit(path: string): void {
+  if (!shouldCount()) return;
   const referrer = firstVisitSent ? undefined : outsideReferrer();
   firstVisitSent = true;
   const tabId = readTabId(referrer !== undefined);
   navigator.sendBeacon(
     VISIT_BEACON_PATH,
     JSON.stringify({ path, tabId, referrer, timeZone: browserTimeZone() }),
+  );
+}
+
+/**
+ * Marks the current page as engaged on its first click, touch, key or wheel
+ * turn.
+ */
+function countInteraction(): void {
+  if (!lastSentPath || engagedPath === lastSentPath) return;
+  engagedPath = lastSentPath;
+  if (!shouldCount()) return;
+  navigator.sendBeacon(
+    VISIT_BEACON_PATH,
+    JSON.stringify({
+      path: lastSentPath,
+      tabId: readTabId(false),
+      engaged: true,
+    }),
   );
 }
 
@@ -111,7 +139,8 @@ function countCvClick(event: MouseEvent): void {
 /**
  * Counts each page the visitor opens, and each click on the CV, with a random
  * number kept until the tab closes, so the pages of one visit can be read in
- * order, and the time zone of the browser.
+ * order, the time zone of the browser, and whether the visitor interacted
+ * with each page.
  * @returns Nothing visible.
  */
 export function VisitBeacon() {
@@ -120,15 +149,22 @@ export function VisitBeacon() {
   useEffect(() => {
     if (pathname === lastSentPath) return;
     lastSentPath = pathname;
+    engagedPath = null;
     sendVisit(pathname);
   }, [pathname]);
 
   useEffect(() => {
     document.addEventListener("click", countCvClick);
     document.addEventListener("auxclick", countCvClick);
+    for (const type of INTERACTIONS) {
+      document.addEventListener(type, countInteraction, LISTENER_OPTIONS);
+    }
     return () => {
       document.removeEventListener("click", countCvClick);
       document.removeEventListener("auxclick", countCvClick);
+      for (const type of INTERACTIONS) {
+        document.removeEventListener(type, countInteraction, LISTENER_OPTIONS);
+      }
     };
   }, []);
 
