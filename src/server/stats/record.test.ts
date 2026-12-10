@@ -10,6 +10,7 @@ const PAGE: Visit = {
   referrerHost: null,
   previewer: null,
   tabId: null,
+  timeZone: null,
 };
 
 let testDb: ReturnType<typeof createTestDb>;

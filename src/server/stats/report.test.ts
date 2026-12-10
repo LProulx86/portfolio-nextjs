@@ -7,6 +7,7 @@ import {
   formatTime,
   groupJourneys,
   journeyLine,
+  placeOf,
   readVisits,
   type SavedVisit,
   sourceOf,
@@ -31,16 +32,26 @@ function saved(minute: number, fields: Partial<SavedVisit> = {}): SavedVisit {
     referrerHost: null,
     previewer: null,
     tabId: null,
+    timeZone: null,
     ...fields,
   };
 }
 
 const VISITS: SavedVisit[] = [
-  saved(3, { tabId: TAB_A, referrerHost: "www.linkedin.com" }),
-  saved(4, { tabId: TAB_B, path: "/fr" }),
+  saved(3, {
+    tabId: TAB_A,
+    referrerHost: "www.linkedin.com",
+    timeZone: "America/Toronto",
+  }),
+  saved(4, { tabId: TAB_B, path: "/fr", timeZone: "Europe/Paris" }),
   saved(5, { tabId: TAB_A, path: "/en/work/brio" }),
   saved(6, { kind: "preview", path: "/en/share.png", previewer: "linkedin" }),
-  saved(7, { tabId: TAB_A, kind: "cv", path: "/en/cv.pdf" }),
+  saved(7, {
+    tabId: TAB_A,
+    kind: "cv",
+    path: "/en/cv.pdf",
+    timeZone: "America/Toronto",
+  }),
   saved(8, { kind: "cv", path: "/en/cv.pdf", referrerHost: "mail.google.com" }),
 ];
 
@@ -106,17 +117,26 @@ describe("sourceOf", () => {
   });
 });
 
+describe("placeOf", () => {
+  it("gives the first time zone of a journey, or (unknown) for none", () => {
+    expect(placeOf([saved(0), saved(1, { timeZone: "Asia/Tokyo" })])).toBe(
+      "Asia/Tokyo",
+    );
+    expect(placeOf([saved(0)])).toBe("(unknown)");
+  });
+});
+
 describe("journeyLine", () => {
-  it("writes the start, the source, each path and the length", () => {
+  it("writes the start, the time zone, the source, each path and the length", () => {
     const [, journey] = groupJourneys(VISITS);
     expect(journeyLine(journey, OWN_HOST)).toBe(
-      "  2026-12-08 14:03  www.linkedin.com → /en → /en/work/brio → /en/cv.pdf  (4 min)",
+      "  2026-12-08 14:03  America/Toronto  www.linkedin.com → /en → /en/work/brio → /en/cv.pdf  (4 min)",
     );
   });
 
   it("leaves out the length of a journey shorter than a minute", () => {
     expect(journeyLine([VISITS[1]], OWN_HOST)).toBe(
-      "  2026-12-08 14:04  (direct) → /fr",
+      "  2026-12-08 14:04  Europe/Paris  (direct) → /fr",
     );
   });
 });
@@ -130,7 +150,7 @@ describe("formatTime", () => {
 });
 
 describe("formatReport", () => {
-  it("lists the pages, the CV, the previews, the sources and the journeys", () => {
+  it("lists the pages, the CV, the previews, the sources, the places and the aligned journeys", () => {
     const report = formatReport(VISITS, { days: 30, ownHost: OWN_HOST });
     expect(report).toContain("Visits of the last 30 days");
     expect(report).toMatch(
@@ -142,9 +162,9 @@ describe("formatReport", () => {
       /Came from\n {2}\(direct\)\s+1\n {2}mail\.google\.com\s+1\n {2}www\.linkedin\.com\s+1/,
     );
     expect(report.split("\n").slice(-3)).toEqual([
-      "  2026-12-08 14:08  mail.google.com → /en/cv.pdf",
-      "  2026-12-08 14:03  www.linkedin.com → /en → /en/work/brio → /en/cv.pdf  (4 min)",
-      "  2026-12-08 14:04  (direct) → /fr",
+      "  2026-12-08 14:08  (unknown)        mail.google.com → /en/cv.pdf",
+      "  2026-12-08 14:03  America/Toronto  www.linkedin.com → /en → /en/work/brio → /en/cv.pdf  (4 min)",
+      "  2026-12-08 14:04  Europe/Paris     (direct) → /fr",
     ]);
   });
 
@@ -159,9 +179,9 @@ describe("visitsToCsv", () => {
   it("writes a header and one line per visit, in UTC", () => {
     expect(visitsToCsv([VISITS[3], VISITS[4]])).toBe(
       [
-        "visited_at,kind,path,referrer_host,previewer,tab_id",
-        "2026-12-08T19:06:00.000Z,preview,/en/share.png,,linkedin,",
-        `2026-12-08T19:07:00.000Z,cv,/en/cv.pdf,,,${TAB_A}`,
+        "visited_at,kind,path,referrer_host,previewer,tab_id,time_zone",
+        "2026-12-08T19:06:00.000Z,preview,/en/share.png,,linkedin,,",
+        `2026-12-08T19:07:00.000Z,cv,/en/cv.pdf,,,${TAB_A},America/Toronto`,
         "",
       ].join("\n"),
     );

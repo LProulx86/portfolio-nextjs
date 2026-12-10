@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { LOCALES, PUBLIC_PAGES } from "@/i18n/locales";
 import type { VISIT_KINDS } from "@/server/db/schema";
-import { TAB_ID_LENGTH } from "@/visit-beacon";
+import { MAX_TIME_ZONE_LENGTH, TAB_ID_LENGTH } from "@/visit-beacon";
 
 export type VisitKind = (typeof VISIT_KINDS)[number];
 
@@ -13,6 +13,7 @@ export type Visit = {
   referrerHost: string | null;
   previewer: string | null;
   tabId: string | null;
+  timeZone: string | null;
 };
 
 /** The largest message the script of the site sends, in characters. */
@@ -41,11 +42,20 @@ const PAGE_PATH = new RegExp(`^${LOCALE_PART}${PAGE_PART}$`);
 const CV_PATH = new RegExp(`^${LOCALE_PART}/cv\\.pdf$`);
 const SHARE_IMAGE_PATH = new RegExp(`^${LOCALE_PART}${PAGE_PART}/share\\.png$`);
 
+/** A time zone name of the browser, such as America/Toronto or UTC. */
+const TIME_ZONE = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)*$/;
+
 /** The message the script of the site sends for a page or a click on the CV. */
 const beaconSchema = z.object({
   path: z.string().max(200),
   tabId: z.string().regex(new RegExp(`^[0-9a-f]{${TAB_ID_LENGTH}}$`)),
   referrer: z.string().max(500).optional(),
+  timeZone: z
+    .string()
+    .max(MAX_TIME_ZONE_LENGTH)
+    .regex(TIME_ZONE)
+    .optional()
+    .catch(undefined),
 });
 
 /**
@@ -114,7 +124,14 @@ export function referrerHostOf(
 function previewVisit(path: string, userAgent: string): Visit | null {
   const previewer = previewerOf(userAgent);
   if (!previewer) return null;
-  return { kind: "preview", path, referrerHost: null, previewer, tabId: null };
+  return {
+    kind: "preview",
+    path,
+    referrerHost: null,
+    previewer,
+    tabId: null,
+    timeZone: null,
+  };
 }
 
 /**
@@ -131,7 +148,14 @@ function outsideCvVisit(path: string, headers: Headers): Visit | null {
   }
   if (headers.get("sec-fetch-site") === "same-origin") return null;
   const referrerHost = referrerHostOf(headers.get("referer"));
-  return { kind: "cv", path, referrerHost, previewer: null, tabId: null };
+  return {
+    kind: "cv",
+    path,
+    referrerHost,
+    previewer: null,
+    tabId: null,
+    timeZone: null,
+  };
 }
 
 /**
@@ -168,7 +192,7 @@ function parseBeacon(body: string) {
 
 /**
  * Turns the message of the script of the site into a visit to count: a page
- * or a click on the CV, with the number of the browser tab.
+ * or a click on the CV, with the number of the browser tab and its time zone.
  * @param body The body of the request, as JSON.
  * @param headers The request headers.
  * @returns The visit, or null for a robot, a wrong message, or a path that is
@@ -186,5 +210,6 @@ export function visitFromBeacon(body: string, headers: Headers): Visit | null {
     referrerHost: referrerHostOf(beacon.referrer),
     previewer: null,
     tabId: beacon.tabId,
+    timeZone: beacon.timeZone ?? null,
   };
 }
